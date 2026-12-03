@@ -43,8 +43,8 @@
 }
 
 [data-lq][data-lq-overlay][data-drawn="whole"] {
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 [data-lq][data-lq-overlay] :is(
@@ -128,10 +128,11 @@
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  [data-lq][data-lq-overlay] {
+  [data-lq][data-lq-overlay],
+  [data-lq][data-slot="popover-content"].lg-glass {
     background: var(--lg-surface);
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   [data-lq][data-lq-overlay] > .lg-drawn { display: none; }
 }
