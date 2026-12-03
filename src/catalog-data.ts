@@ -12,7 +12,7 @@ export const groups = {
 export const entries = categories.flatMap(category => catalog[category].map(entry => ({ category, entry })));
 export const detailUrl = (category: Category, entry: Entry) => "/" + category + "/" + entry.slug;
 export const run = (...names: string[]) => {
-  const origin = import.meta.env.VITE_REGISTRY_URL ?? window.location.origin;
+  const origin = (import.meta.env.VITE_REGISTRY_URL || catalog.registryOrigin).replace(/\/+$/, "");
   return "npx shadcn@latest add " + names.map(name => origin + "/r/" + name + ".json").join(" ");
 };
 

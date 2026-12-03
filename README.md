@@ -104,11 +104,7 @@ npm ci
 npm run dev
 ```
 
-Open the [local docs](http://127.0.0.1:4173/). The copyable commands use the local server, and its registry resolves dependencies from the same address.
-
-```sh
-npx shadcn@latest add http://127.0.0.1:4173/r/button.json
-```
+Open the [local docs](http://127.0.0.1:4173/). Install commands use the public registry even when you browse locally. To test unpublished items, set `VITE_REGISTRY_URL` to your local server URL before starting Vite.
 
 ## Catalog and hosting
 
