@@ -3,7 +3,7 @@ import * as React from "react";
 import { cn } from "./component-utils";
 
 const cardVariants = {
-  raised: "border-transparent bg-[var(--lg-surface)] shadow-[var(--lq-panel-shadow)]",
+  raised: "border-[color:var(--lq-glass-edge)] bg-[var(--lg-surface)] shadow-[inset_0_1px_var(--lq-rim-light),var(--lq-panel-shadow)]",
   accent: "border-transparent bg-[var(--lg-accent)] text-[var(--lg-accent-foreground)] shadow-[var(--lq-panel-shadow)] [&_[data-slot=card-description]]:text-[var(--lg-accent-foreground)]",
   soft: "bg-[var(--lq-soft)] shadow-none",
   inset: "bg-[var(--lg-surface)] shadow-[var(--lq-inset-shadow)]",

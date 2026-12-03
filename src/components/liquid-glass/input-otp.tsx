@@ -83,7 +83,8 @@ function InputOTPSlot({
       data-lq="" data-slot="input-otp-slot"
       data-active={isActive}
       className={cn(
-        "relative flex h-10 w-10 min-w-0 shrink items-center justify-center rounded-[var(--lg-radius)] border border-[color:color-mix(in_srgb,var(--lg-muted)_55%,var(--lg-surface))] bg-[var(--lq-inset)] text-sm font-semibold tabular-nums text-[var(--lg-foreground)] [box-shadow:var(--lq-inset-shadow)] outline-none transition-[border-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none data-[active=true]:z-10 data-[active=true]:border-[var(--lg-focus)] data-[active=true]:ring-2 data-[active=true]:ring-[color:var(--lg-focus)]/40 data-[active=true]:[box-shadow:var(--lq-inset-shadow)]",
+        "relative flex h-10 w-10 min-w-0 shrink items-center justify-center rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] text-sm font-semibold tabular-nums text-[var(--lg-foreground)] [box-shadow:inset_0_1px_2px_var(--lq-edge-shadow)] outline-none transition-[background-color,border-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none data-[active=true]:z-10 data-[active=true]:border-[color:var(--lg-focus)] data-[active=true]:outline-1 data-[active=true]:outline-solid data-[active=true]:outline-[color:var(--lg-focus)]",
+        isActive ? "bg-[var(--lq-selected)]" : char ? "bg-[var(--lg-surface)]" : "bg-[var(--lq-inset)]",
         className,
       )}
       {...props}

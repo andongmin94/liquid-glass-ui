@@ -15,7 +15,7 @@ export default function SonnerDemo() {
   }
   return <div className="grid justify-items-center gap-3">
     <Sonner.Toaster />
-    <p role="status" className="text-sm tabular-nums">{records ? records + " records imported." : "No records imported."}</p>
+    <p role="status" className="rounded-full bg-[var(--lg-surface)] px-3 py-1 text-sm tabular-nums text-[var(--lg-foreground)]">{records ? records + " records imported." : "No records imported."}</p>
     <Button.Button onClick={importRecords}>Import three records</Button.Button>
   </div>;
 }

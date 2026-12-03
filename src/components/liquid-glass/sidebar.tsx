@@ -267,7 +267,7 @@ function Sidebar({
           "border-[color:var(--lg-border)] bg-[var(--lg-surface)]",
           side === "left" ? "border-r" : "border-l",
         )
-      : "m-2 rounded-[var(--lq-panel-radius)] border border-transparent bg-[var(--lg-surface)] [box-shadow:var(--lq-control-shadow)]";
+      : "m-2 rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] [box-shadow:var(--lg-shadow)]";
 
   return (
     <aside
@@ -443,9 +443,9 @@ function menuClassName(
   className?: string,
 ) {
   return cn(
-    "flex h-9 w-full min-w-0 items-center gap-2 overflow-hidden rounded-[var(--lg-radius)] px-3 text-left text-sm font-medium text-[var(--lg-foreground)] outline-none transition-[background-color,box-shadow,color] duration-[var(--lq-duration)] motion-reduce:transition-none hover:bg-[var(--lq-soft)] focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] disabled:pointer-events-none disabled:opacity-50",
+    "flex h-9 w-full min-w-0 items-center gap-2 overflow-hidden rounded-[var(--lg-radius)] px-3 text-left text-sm font-medium text-[var(--lg-foreground)] outline-none transition-[background-color,box-shadow,color] duration-[var(--lq-duration)] motion-reduce:transition-none hover:bg-[var(--lq-soft)] active:bg-[var(--lq-selected)] active:shadow-[var(--lq-inset-shadow)] focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] disabled:pointer-events-none disabled:opacity-50",
     isActive &&
-      "bg-[var(--lg-surface)] text-[var(--lg-accent)] [box-shadow:var(--lq-inset-shadow)]",
+      "bg-[var(--lq-soft)] text-[var(--lg-accent)] [box-shadow:inset_2px_0_var(--lg-accent)] rtl:[box-shadow:inset_-2px_0_var(--lg-accent)]",
     collapsed &&
       "justify-center px-2 [&>span:last-child]:sr-only",
     className,
@@ -469,6 +469,7 @@ function SidebarMenuButton({
       type="button"
       data-lq="" data-slot="sidebar-menu-button"
       data-active={isActive}
+      aria-current={isActive ? "page" : undefined}
       aria-label={ariaLabel ?? (collapsed ? tooltip : undefined)}
       className={menuClassName(collapsed, isActive, className)}
       {...props}

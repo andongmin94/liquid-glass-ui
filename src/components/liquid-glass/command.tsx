@@ -32,6 +32,7 @@ import { Command as CommandPrimitive } from "cmdk";
 import { Search } from "lucide-react";
 
 import { cn } from "./component-utils";
+import { tactilePress } from "./tactile-press";
 import { GlassSurface } from "./glass-theme";
 import {
   Dialog,
@@ -174,7 +175,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
         "lq-command-item relative flex min-h-10 min-w-0 cursor-default items-center gap-2.5 px-2.5 py-1.5 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
         className,
       )}
-      {...props}
+      {...props} {...tactilePress(props)}
     />
   );
 }

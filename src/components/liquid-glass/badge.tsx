@@ -6,7 +6,7 @@ const badgeVariants = {
   default:
     "border-[color:var(--lg-border)] bg-[var(--lg-surface)] text-[var(--lg-foreground)] shadow-none",
   primary:
-    "border-transparent bg-[var(--lq-selected)] text-[var(--lg-accent)] shadow-none",
+    "border-[color:color-mix(in_srgb,var(--lg-accent)_55%,var(--lg-surface))] bg-[var(--lq-selected)] text-[var(--lg-accent)] shadow-none",
   soft: "border-transparent bg-[var(--lq-inset)] text-[var(--lg-muted)]",
   outline: "border-[color:var(--lg-border)] bg-transparent text-[var(--lg-foreground)]",
   destructive:

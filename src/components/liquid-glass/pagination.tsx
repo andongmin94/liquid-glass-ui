@@ -24,7 +24,7 @@ function PaginationContent({
   return (
     <ul
       data-lq="" data-slot="pagination-content"
-      className={cn("m-0 flex max-w-full flex-wrap items-center justify-center gap-1 p-0 list-none", className)}
+      className={cn("m-0 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-[var(--lg-radius)] bg-[var(--lg-surface)] p-1 list-none", className)}
       {...props}
     />
   );
@@ -41,20 +41,30 @@ type PaginationLinkProps = React.ComponentProps<"a"> & {
 function PaginationLink({
   className,
   isActive = false,
+  "aria-disabled": ariaDisabled,
+  onClick,
+  tabIndex,
   ...props
 }: PaginationLinkProps) {
+  const disabled = ariaDisabled === true || ariaDisabled === "true";
   return (
     <a
       aria-current={isActive ? "page" : undefined}
+      aria-disabled={ariaDisabled}
+      tabIndex={tabIndex ?? (disabled ? -1 : undefined)}
       data-lq="" data-slot="pagination-link"
       data-active={isActive || undefined}
       className={cn(
-        "inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--lg-radius)] border text-sm font-semibold leading-5 tabular-nums aria-disabled:opacity-40 aria-disabled:shadow-none outline-none transition-[box-shadow,color,background-color] duration-[var(--lq-duration)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-[var(--lg-focus)]",
+        "inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--lg-radius)] border text-sm font-semibold leading-5 tabular-nums aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:shadow-none outline-none transition-[box-shadow,color,background-color] duration-[var(--lq-duration)] motion-reduce:transition-none not-aria-disabled:active:bg-[var(--lq-selected)] not-aria-disabled:active:shadow-[var(--lq-inset-shadow)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-[var(--lg-focus)]",
         isActive
-          ? "border-transparent bg-[var(--lg-surface)] text-[var(--lg-accent)] [box-shadow:var(--lq-control-shadow)]"
-          : "border-transparent bg-transparent text-[var(--lg-foreground)] hover:bg-[var(--lg-surface)] hover:[box-shadow:var(--lq-inset-shadow)]",
+          ? "border-[color:var(--lg-border)] bg-[var(--lq-soft)] text-[var(--lg-accent)] [box-shadow:var(--lq-control-shadow)]"
+          : "border-transparent bg-transparent text-[var(--lg-foreground)] not-aria-disabled:hover:bg-[var(--lq-soft)]",
         className,
       )}
+      onClick={event => {
+        if (disabled) event.preventDefault();
+        else onClick?.(event);
+      }}
       {...props}
     />
   );

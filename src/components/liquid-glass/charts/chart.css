@@ -293,7 +293,7 @@
   font-size: 0.8125rem;
   line-height: 1.35;
   overflow-wrap: anywhere;
-  box-shadow: var(--lg-shadow, 0 7px 22px #05162926);
+  box-shadow: inset 0 1px var(--lq-rim-light, transparent), 0 3px 12px var(--lg-shadow-color, #05162926);
 }
 
 .lq-chart-tooltip > strong {

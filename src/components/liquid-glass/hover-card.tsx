@@ -5,10 +5,12 @@ import { useGlassPortal } from "./glass-theme";
 import { PreviewCard as Primitive } from "@base-ui/react/preview-card";
 import { useDirection } from "@base-ui/react/direction-provider";
 import { mergeClassName } from "./component-utils";
+import "./glass-overlay.css";
+import { tactilePress } from "./tactile-press";
 
 const HoverCard = Primitive.Root;
 function HoverCardTrigger<Payload>(props: Primitive.Trigger.Props<Payload>) {
-  return <Primitive.Trigger data-lq="" data-slot="hover-card-trigger" {...props} />;
+  return <Primitive.Trigger data-lq="" data-slot="hover-card-trigger" {...props} {...tactilePress(props)} />;
 }
 
 type HoverCardContentProps = Primitive.Popup.Props &
@@ -19,8 +21,8 @@ function HoverCardContent({ className, side = "bottom", align = "center", sideOf
   return (
     <Primitive.Portal container={useGlassPortal()}>
       <Primitive.Positioner dir={direction} side={side} align={align} sideOffset={sideOffset} alignOffset={alignOffset} className="z-50 outline-none">
-        <Primitive.Popup dir={direction} data-lq="" render={<Glass />} data-slot="hover-card-content" className={mergeClassName<Primitive.Popup.State>(
-          "grid w-80 min-w-0 max-w-[min(calc(100vw-2rem),var(--available-width))] max-h-[var(--available-height)] gap-3 grid-cols-[minmax(0,1fr)] [overflow-wrap:anywhere] overflow-y-auto rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-5 text-sm leading-relaxed text-[var(--lg-foreground)] [box-shadow:var(--lg-shadow)] outline-none transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0", className,
+        <Primitive.Popup dir={direction} data-lq="" render={<Glass />} data-lq-overlay="" data-slot="hover-card-content" className={mergeClassName<Primitive.Popup.State>(
+          "grid w-80 min-w-0 max-w-[min(calc(100vw-2rem),var(--available-width))] max-h-[var(--available-height)] gap-3 grid-cols-[minmax(0,1fr)] [overflow-wrap:anywhere] overflow-y-auto rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-5 text-sm leading-relaxed text-[var(--lg-foreground)] [box-shadow:var(--lg-shadow)] outline-none", className,
         )} {...props} />
       </Primitive.Positioner>
     </Primitive.Portal>

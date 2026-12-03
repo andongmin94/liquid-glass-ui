@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { cn } from "./component-utils";
+import { tactilePress } from "./tactile-press";
 import "./switch.css";
 
 interface SwitchProps
@@ -34,6 +35,7 @@ function Switch({
           onCheckedChange?.(event.currentTarget.checked);
         }}
         {...props}
+        {...tactilePress(props)}
       />
       <span
         aria-hidden="true"

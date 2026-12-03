@@ -29,7 +29,7 @@ function AccordionItem({
     <AccordionPrimitive.Item
       data-lq="" data-slot="accordion-item"
       className={mergeClassName<AccordionPrimitive.Item.State>(
-        "mb-2 overflow-hidden rounded-[var(--lg-radius)] border border-transparent border-b-[color:var(--lg-border)] bg-transparent data-[open]:rounded-[var(--lq-panel-radius)] data-[open]:border-transparent data-[open]:bg-[var(--lg-surface)] data-[open]:[box-shadow:var(--lq-inset-shadow)] last:mb-0",
+        "mb-2 overflow-hidden rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] data-[open]:rounded-[var(--lq-panel-radius)] data-[open]:[box-shadow:var(--lq-inset-shadow)] last:mb-0",
         className,
       )}
       {...props}
@@ -47,13 +47,13 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-lq="" data-slot="accordion-trigger"
         className={mergeClassName<AccordionPrimitive.Trigger.State>(
-          "group/accordion-trigger flex min-w-0 flex-1 items-center justify-between gap-4 px-4 py-3.5 text-left text-sm font-semibold text-[var(--lg-foreground)] outline-none [overflow-wrap:anywhere] transition-[color,background-color] duration-[var(--lq-duration)] motion-reduce:transition-none hover:text-[var(--lg-accent)] active:bg-[var(--lq-soft)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--lg-focus)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+          "group/accordion-trigger flex min-w-0 flex-1 items-center justify-between gap-4 px-4 py-3.5 text-left text-sm font-semibold text-[var(--lg-foreground)] outline-none [overflow-wrap:anywhere] transition-[color,background-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none hover:bg-[var(--lq-soft)] aria-expanded:text-[var(--lg-accent)] active:bg-[var(--lq-selected)] active:shadow-[var(--lq-inset-shadow)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--lg-focus)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
           className,
         )}
         {...props}
       >
         {children}
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="accordion-indicator pointer-events-none size-4 shrink-0 text-[var(--lg-accent)]"><path d="M5 12h14" /><path data-lq="" data-slot="disclosure-stem" d="M12 5v14" className="origin-center transition-transform duration-[var(--lq-duration)] motion-reduce:transition-none group-aria-expanded/accordion-trigger:scale-y-0" /></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="accordion-indicator pointer-events-none size-4 shrink-0 text-[var(--lg-accent)]"><path d="M5 12h14" /><path data-lq="" data-slot="disclosure-stem" d="M12 5v14" className="origin-center transition-[scale] duration-[var(--lq-duration)] motion-reduce:transition-none group-aria-expanded/accordion-trigger:scale-y-0" /></svg>
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );

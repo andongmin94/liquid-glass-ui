@@ -47,7 +47,7 @@ function TabsTrigger({
     <TabsPrimitive.Tab
       data-lq="" data-slot="tabs-trigger"
       className={mergeClassName<TabsPrimitive.Tab.State>(
-        "relative z-10 inline-flex min-h-8 max-w-full flex-[1_0_auto] leading-5 tracking-normal items-center justify-center gap-1.5 rounded-[var(--lq-small-radius)] border border-transparent px-4 py-1 text-center text-sm font-semibold whitespace-normal [overflow-wrap:anywhere] text-[var(--lg-muted)] outline-hidden transition-colors duration-[var(--lq-duration)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--lg-focus)] hover:not-data-disabled:text-[var(--lg-foreground)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[active]:text-[var(--lg-foreground)] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+        "relative z-10 inline-flex min-h-8 max-w-full flex-[1_0_auto] leading-5 tracking-normal items-center justify-center gap-1.5 rounded-[var(--lq-small-radius)] border border-transparent px-4 py-1 text-center text-sm font-semibold whitespace-normal [overflow-wrap:anywhere] text-[var(--lg-muted)] outline-hidden transition-[background-color,color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--lg-focus)] hover:not-data-disabled:text-[var(--lg-foreground)] active:not-data-disabled:bg-[var(--lq-selected)] active:not-data-disabled:shadow-[var(--lq-inset-shadow)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[active]:text-[var(--lg-foreground)] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
         className,
       )}
       {...props}
@@ -63,7 +63,7 @@ function TabsContent({
     <TabsPrimitive.Panel
       data-lq="" data-slot="tabs-content"
       className={mergeClassName<TabsPrimitive.Panel.State>(
-        "min-w-0 flex-1 rounded-[var(--lq-panel-radius)] outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)]",
+        "min-w-0 flex-1 rounded-[var(--lq-panel-radius)] bg-[var(--lg-surface)] p-3 text-[var(--lg-foreground)] outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)]",
         className,
       )}
       {...props}

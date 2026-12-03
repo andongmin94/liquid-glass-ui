@@ -14,7 +14,7 @@ function BreadcrumbList({
     <ol
       data-lq="" data-slot="breadcrumb-list"
       className={cn(
-        "m-0 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 p-0 list-none text-sm text-[var(--lg-muted)]",
+        "m-0 flex w-fit min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-[var(--lg-radius)] bg-[var(--lg-surface)] px-2 py-0.5 list-none text-sm text-[var(--lg-muted)]",
         className,
       )}
       {...props}
@@ -43,7 +43,7 @@ function BreadcrumbLink({
     <a
       data-lq="" data-slot="breadcrumb-link"
       className={cn(
-        "min-w-0 rounded-[var(--lq-small-radius)] outline-none transition-colors hover:text-[var(--lg-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)]",
+        "inline-flex min-h-8 min-w-0 items-center rounded-[var(--lq-small-radius)] outline-none transition-colors duration-[var(--lq-duration)] motion-reduce:transition-none hover:text-[var(--lg-foreground)] active:bg-[var(--lq-selected)] active:text-[var(--lg-accent)] active:underline active:underline-offset-4 focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)]",
         className,
       )}
       {...props}

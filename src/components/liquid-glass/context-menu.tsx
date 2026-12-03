@@ -5,9 +5,11 @@ import { Glass } from "glisse";
 import { useGlassPortal } from "./glass-theme";
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
 import { DirectionProvider, useDirection } from "@base-ui/react/direction-provider";
-import type * as React from "react";
+import { createContext, useContext, useRef, useState, type RefObject } from "react";
 
 import { cn } from "./component-utils";
+import { tactilePress } from "./tactile-press";
+import "./glass-overlay.css";
 
 type ContextMenuRootProps = ContextMenuPrimitive.Root.Props & {
   dir?: "ltr" | "rtl";
@@ -29,8 +31,35 @@ type ContextMenuContentProps = ContextMenuPrimitive.Popup.Props &
     | "sticky"
   >;
 
-function ContextMenu({ dir, ...props }: ContextMenuRootProps) {
-  const menu = <ContextMenuPrimitive.Root {...props} />;
+const EscapeFocusContext = createContext<RefObject<HTMLElement | null> | undefined>(undefined);
+
+function ContextMenu({ dir, onOpenChange, onOpenChangeComplete, ...props }: ContextMenuRootProps) {
+  const trigger = useRef<HTMLElement | null>(null);
+  const [restoreEscapeFocus, setRestoreEscapeFocus] = useState(false);
+
+  const menu = <EscapeFocusContext.Provider value={restoreEscapeFocus ? trigger : undefined}>
+    <ContextMenuPrimitive.Root {...props} onOpenChange={(open, details) => {
+      onOpenChange?.(open, details);
+      if (details.isCanceled) return;
+
+      if (open) {
+        const target = details.event.target;
+        trigger.current = target instanceof Element
+          ? target.closest<HTMLElement>('[data-slot="context-menu-trigger"]') : null;
+        setRestoreEscapeFocus(false);
+      } else if (details.reason === "escape-key") {
+        const target = trigger.current;
+        // Touch opens on a virtual anchor and can leave the document body focused.
+        const doc = target?.ownerDocument;
+        if (target?.isConnected && (target.tabIndex >= 0 || target.hasAttribute("tabindex")) && doc?.activeElement === doc?.body) {
+          setRestoreEscapeFocus(true);
+        }
+      }
+    }} onOpenChangeComplete={(open) => {
+      onOpenChangeComplete?.(open);
+      if (!open) setRestoreEscapeFocus(false);
+    }} />
+  </EscapeFocusContext.Provider>;
   return dir ? <DirectionProvider direction={dir}>{menu}</DirectionProvider> : menu;
 }
 
@@ -46,7 +75,7 @@ function ContextMenuTrigger({
   return (
     <ContextMenuPrimitive.Trigger
       data-lq="" data-slot="context-menu-trigger"
-      {...props}
+      {...props} {...tactilePress(props)}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (
@@ -90,6 +119,7 @@ function ContextMenuContent({
   collisionBoundary,
   collisionPadding = 8,
   disableAnchorTracking,
+  finalFocus,
   positionMethod,
   side = "inline-end",
   sideOffset = 4,
@@ -97,6 +127,7 @@ function ContextMenuContent({
   ...props
 }: ContextMenuContentProps) {
   const direction = useDirection();
+  const escapeFocus = useContext(EscapeFocusContext);
   return (
     <ContextMenuPortal>
       <ContextMenuPrimitive.Positioner
@@ -116,12 +147,13 @@ function ContextMenuContent({
       >
         <ContextMenuPrimitive.Popup
           dir={direction}
-          data-lq="" data-slot="context-menu-content"
+          data-lq="" data-lq-overlay="" data-slot="context-menu-content"
           render={<Glass />}
+          finalFocus={finalFocus ?? escapeFocus}
           {...props}
           className={(state) =>
             cn(
-              "max-h-[var(--available-height)] max-w-[min(24rem,var(--available-width))] min-w-40 origin-[var(--transform-origin)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-1.5 text-[var(--lg-foreground)] [box-shadow:var(--lg-shadow)] outline-none transition-[opacity,transform] duration-[var(--lq-duration)] motion-reduce:transition-none data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
+              "max-h-[var(--available-height)] max-w-[min(24rem,var(--available-width))] min-w-40 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-1.5 text-[var(--lg-foreground)] [box-shadow:var(--lg-shadow)] outline-none",
               typeof className === "function" ? className(state) : className,
             )
           }
@@ -168,13 +200,13 @@ function ContextMenuItem({
 }) {
   return (
     <ContextMenuPrimitive.Item
-      data-lq="" data-slot="context-menu-item"
+      data-lq="" data-lq-option="" data-slot="context-menu-item"
       data-inset={inset}
       data-variant={variant}
-      {...props}
+      {...props} {...tactilePress(props)}
       className={(state) =>
         cn(
-          "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] px-2.5 py-2 text-sm outline-none select-none transition-[background-color,color] duration-[var(--lq-duration)] motion-reduce:transition-none data-[highlighted]:bg-[var(--lg-surface)] data-[highlighted]:[box-shadow:var(--lq-inset-shadow)] data-[highlighted]:text-[var(--lg-foreground)] data-[inset=true]:ps-8 data-[variant=destructive]:text-[var(--lg-danger)] data-disabled:pointer-events-none data-disabled:opacity-50",
+          "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] px-2.5 py-2 text-sm outline-none select-none data-[inset=true]:ps-8 data-[variant=destructive]:text-[var(--lg-danger)] data-disabled:pointer-events-none data-disabled:opacity-50",
           typeof className === "function" ? className(state) : className,
         )
       }
@@ -183,7 +215,9 @@ function ContextMenuItem({
 }
 
 function ContextMenuSub(props: ContextMenuPrimitive.SubmenuRoot.Props) {
-  return <ContextMenuPrimitive.SubmenuRoot data-lq="" data-slot="context-menu-sub" {...props} />;
+  return <EscapeFocusContext.Provider value={undefined}>
+    <ContextMenuPrimitive.SubmenuRoot data-lq="" data-slot="context-menu-sub" {...props} />
+  </EscapeFocusContext.Provider>;
 }
 
 function ContextMenuSubTrigger({
@@ -194,12 +228,12 @@ function ContextMenuSubTrigger({
 }: ContextMenuPrimitive.SubmenuTrigger.Props & { inset?: boolean }) {
   return (
     <ContextMenuPrimitive.SubmenuTrigger
-      data-lq="" data-slot="context-menu-sub-trigger"
+      data-lq="" data-lq-option="" data-slot="context-menu-sub-trigger"
       data-inset={inset}
-      {...props}
+      {...props} {...tactilePress(props)}
       className={(state) =>
         cn(
-          "flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] px-2.5 py-2 text-sm outline-none select-none data-[highlighted]:bg-[var(--lg-surface)] data-[highlighted]:[box-shadow:var(--lq-inset-shadow)] data-[inset=true]:ps-8 data-[popup-open]:bg-[var(--lq-inset)]",
+          "flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] px-2.5 py-2 text-sm outline-none select-none data-[inset=true]:ps-8",
           typeof className === "function" ? className(state) : className,
         )
       }
@@ -231,12 +265,12 @@ function ContextMenuCheckboxItem({
 }: ContextMenuPrimitive.CheckboxItem.Props) {
   return (
     <ContextMenuPrimitive.CheckboxItem
-      data-lq="" data-slot="context-menu-checkbox-item"
+      data-lq="" data-lq-option="" data-slot="context-menu-checkbox-item"
       closeOnClick={closeOnClick}
-      {...props}
+      {...props} {...tactilePress(props)}
       className={(state) =>
         cn(
-          "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] py-2 pe-2.5 ps-8 text-sm outline-none select-none data-[highlighted]:bg-[var(--lg-surface)] data-[highlighted]:[box-shadow:var(--lq-inset-shadow)] data-disabled:pointer-events-none data-disabled:opacity-50",
+          "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] py-2 pe-2.5 ps-8 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50",
           typeof className === "function" ? className(state) : className,
         )
       }
@@ -263,12 +297,12 @@ function ContextMenuRadioItem({
 }: ContextMenuPrimitive.RadioItem.Props) {
   return (
     <ContextMenuPrimitive.RadioItem
-      data-lq="" data-slot="context-menu-radio-item"
+      data-lq="" data-lq-option="" data-slot="context-menu-radio-item"
       closeOnClick={closeOnClick}
-      {...props}
+      {...props} {...tactilePress(props)}
       className={(state) =>
         cn(
-          "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] py-2 pe-2.5 ps-8 text-sm outline-none select-none data-[highlighted]:bg-[var(--lg-surface)] data-[highlighted]:[box-shadow:var(--lq-inset-shadow)] data-disabled:pointer-events-none data-disabled:opacity-50",
+          "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] py-2 pe-2.5 ps-8 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50",
           typeof className === "function" ? className(state) : className,
         )
       }

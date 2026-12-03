@@ -21,8 +21,8 @@ function Separator({
       data-lq="" data-slot="separator"
       data-orientation={orientation}
       className={cn(
-        "shrink-0 bg-[var(--lq-edge-shadow)] opacity-70 [box-shadow:1px_1px_0_var(--lq-edge-light)]",
-        orientation === "horizontal" ? "h-px w-full" : "h-full min-h-4 w-px",
+        "shrink-0 bg-[var(--lg-border)]",
+        orientation === "horizontal" ? "h-px w-full [box-shadow:0_1px_0_var(--lq-rim-light)]" : "h-full min-h-4 w-px [box-shadow:1px_0_0_var(--lq-rim-light)]",
         className,
       )}
       {...props}

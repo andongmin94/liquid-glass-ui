@@ -35,7 +35,7 @@ function DataTable<TFeatures extends DataTableFeatures, TData extends RowData>({
 function DataTableColumnHeader<TFeatures extends Pick<StockFeatures, "rowSortingFeature">, TData extends RowData, TValue>({ column, title }: { column: Column<TFeatures, TData, TValue>; title: string }) {
   const sortingColumn = column as typeof column & Column_RowSorting<TFeatures, TData>;
   if (!sortingColumn.getCanSort()) return <span>{title}</span>;
-  return <Button variant="ghost" size="sm" className="-ms-3 gap-2 text-inherit" onClick={sortingColumn.getToggleSortingHandler()}>{title}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={sortingColumn.getIsSorted() === "asc" ? "M12 19V5m-5 5 5-5 5 5" : sortingColumn.getIsSorted() === "desc" ? "M12 5v14m-5-5 5 5 5-5" : "M8 19V5m-4 4 4-4 4 4M16 5v14m-4-4 4 4 4-4"} /></svg></Button>;
+  return <Button data-lq-sort-trigger="" variant="ghost" size="sm" className="-ms-3 gap-2 text-inherit" onClick={sortingColumn.getToggleSortingHandler()}>{title}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={sortingColumn.getIsSorted() === "asc" ? "M12 19V5m-5 5 5-5 5 5" : sortingColumn.getIsSorted() === "desc" ? "M12 5v14m-5-5 5 5 5-5" : "M8 19V5m-4 4 4-4 4 4M16 5v14m-4-4 4 4 4-4"} /></svg></Button>;
 }
 
 type PaginationLabels = { previous: string; next: string; rowsPerPage: string; page: (current: number, total: number) => string };

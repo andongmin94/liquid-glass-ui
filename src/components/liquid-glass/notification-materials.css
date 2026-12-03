@@ -1,0 +1,16 @@
+[data-lq][data-slot="toast"],
+[data-lq][data-slot="sonner"] [data-sonner-toast] {
+  background-color: color-mix(in srgb, var(--lg-surface) 93%, transparent);
+  background-image: linear-gradient(158deg, var(--lq-soft), transparent 85%);
+  backdrop-filter: blur(var(--lg-blur));
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 28%), var(--lg-shadow);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  [data-lq][data-slot="toast"],
+  [data-lq][data-slot="sonner"] [data-sonner-toast] {
+    background-color: var(--lg-surface);
+    background-image: none;
+    backdrop-filter: none;
+  }
+}

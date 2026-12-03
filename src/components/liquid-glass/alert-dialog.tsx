@@ -6,6 +6,7 @@ import * as React from "react";
 import { AlertDialog as Primitive } from "@base-ui/react/alert-dialog";
 import { Button } from "./button";
 import { cn, mergeClassName } from "./component-utils";
+import "./modal-materials.css";
 
 const AlertDialog = Primitive.Root;
 const AlertDialogTrigger = Primitive.Trigger;
@@ -15,7 +16,7 @@ function AlertDialogContent({ className, ...props }: Primitive.Popup.Props) {
   return <Primitive.Portal container={useGlassPortal()}>
     <Primitive.Backdrop data-lq="" data-slot="alert-dialog-overlay" className="fixed inset-0 z-50 bg-[var(--lq-overlay)] backdrop-blur-sm transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
     <Primitive.Popup dir={direction} data-lq="" data-slot="alert-dialog-content" className={mergeClassName<Primitive.Popup.State>(
-      "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-5 text-[var(--lg-foreground)] [box-shadow:var(--lg-shadow)] outline-none transition-[opacity,transform,scale] duration-[var(--lq-duration)] motion-reduce:transition-none motion-safe:data-[starting-style]:scale-95 data-[starting-style]:opacity-0 motion-safe:data-[ending-style]:scale-95 data-[ending-style]:opacity-0", className,
+      "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-5 text-[var(--lg-foreground)] outline-none transition-[opacity,scale] duration-[var(--lq-duration)] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none motion-safe:data-[starting-style]:scale-[.975] data-[starting-style]:opacity-0 motion-safe:data-[ending-style]:scale-[.975] data-[ending-style]:opacity-0", className,
     )} {...props} />
   </Primitive.Portal>;
 }

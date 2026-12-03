@@ -27,10 +27,13 @@
 .lq-slider-thumb:active .lq-slider-lens,
 [data-slot="slider"][data-dragging] .lq-slider-thumb:focus-within .lq-slider-lens {
   --lg-glass: color-mix(in srgb, var(--lg-surface) 42%, transparent);
-  scale: 1.18;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lq-slider-thumb:active .lq-slider-lens,
+  [data-slot="slider"][data-dragging] .lq-slider-thumb:focus-within .lq-slider-lens { scale: 1.18; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lq-slider-thumb .lq-slider-lens.lg-glass { scale: none; transition: none; }
+  .lq-slider-thumb .lq-slider-lens.lg-glass { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .lq-slider-thumb .lq-slider-lens.lg-glass {

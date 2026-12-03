@@ -3,6 +3,8 @@
 import * as React from "react";
 
 import { cn } from "./component-utils";
+import { tactilePress } from "./tactile-press";
+import "./control-state.css";
 
 type RadioGroupContextValue = {
   disabled?: boolean;
@@ -163,10 +165,11 @@ function RadioGroupItem({
           }
         }}
         {...props}
+        {...tactilePress(props)}
       />
       <span
         aria-hidden="true"
-        className="flex size-5 items-center justify-center rounded-full border border-[color:var(--lg-border)] bg-[var(--lg-surface)] [box-shadow:var(--lq-inset-shadow)] transition-[border-color,background-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none peer-active:bg-[var(--lq-soft)] peer-checked:border-[color:var(--lg-accent)] peer-checked:bg-[var(--lq-selected)] peer-disabled:opacity-50 peer-disabled:shadow-none peer-disabled:border-[color:var(--lg-muted)]/40 peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[color:var(--lg-focus)] peer-checked:[&>span]:opacity-100"
+        className="lq-check-surface flex size-5 items-center justify-center rounded-full border border-[color:var(--lg-border)] bg-[var(--lg-surface)] [box-shadow:var(--lq-inset-shadow)] peer-checked:border-[color:var(--lg-accent)] peer-checked:bg-[var(--lq-selected)] peer-disabled:opacity-50 peer-disabled:shadow-none peer-disabled:border-[color:var(--lg-muted)]/40 peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[color:var(--lg-focus)] peer-checked:[&>span]:opacity-100"
       >
         <span className="size-2 rounded-full bg-[var(--lg-accent)] opacity-0 transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none" />
       </span>

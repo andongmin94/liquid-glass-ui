@@ -24,10 +24,11 @@ function sheenImage(document: Document, light: string, shade: string) {
   const span = Math.abs(width * dx) + Math.abs(height * dy);
   const finish = context.createImageData(width, height);
   for (let y = 0; y < height; y++) {
-    const bottom = low[3] / 255 * Math.max(0, 1 - (height - y - .5) / (height * .42));
+    const bottom = low[3] / 255 * Math.max(0, 1 - (height - y - .5) / (height * .22));
     for (let x = 0; x < width; x++) {
       const along = .5 + ((x + .5 - width / 2) * dx + (y + .5 - height / 2) * dy) / span;
-      const top = bright[3] / 255 * Math.max(0, 1 - along / .6);
+      // Keep the highlight near the curved shoulder so scenery shows through the face.
+      const top = .67 * bright[3] / 255 * Math.max(0, 1 - along / .38);
       const below = bottom * (1 - top);
       const alpha = top + below;
       const index = (y * width + x) * 4;

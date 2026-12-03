@@ -24,10 +24,12 @@ function SheetContent({ className, side = "right", closeLabel = "Close", childre
   const direction = useDirection();
   return <DialogPortal><DialogOverlay />
     <Primitive.Popup dir={direction} data-lq="" data-slot="sheet-content" data-side={side} className={mergeClassName<Primitive.Popup.State>(
-      `fixed z-50 flex flex-col gap-6 overflow-y-auto overscroll-contain border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-6 pt-16 text-[var(--lg-foreground)] [box-shadow:var(--lg-shadow)] outline-none transition-[opacity,transform] duration-[var(--lq-duration)] motion-reduce:transition-none ${sides[side]}`, className,
+      `fixed z-50 flex flex-col gap-6 overflow-y-auto overscroll-contain border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-6 pt-16 text-[var(--lg-foreground)] outline-none transition-[opacity,translate] duration-[var(--lq-duration)] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${sides[side]}`, className,
     )} {...props}>
       {children}
-      <Primitive.Close render={<Button size="icon" variant="soft" />} className="absolute top-4 end-4" aria-label={closeLabel}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M6 18 18 6" /></svg></Primitive.Close>
+      <div className="absolute top-4 end-4 z-10">
+        <Primitive.Close render={<Button size="icon" variant="soft" />} aria-label={closeLabel}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M6 18 18 6" /></svg></Primitive.Close>
+      </div>
     </Primitive.Popup>
   </DialogPortal>;
 }

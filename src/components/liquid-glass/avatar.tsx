@@ -24,7 +24,7 @@ function Avatar({ className, size = "default", ...props }: AvatarProps) {
       data-size={size}
       className={mergeClassName<AvatarPrimitive.Root.State>(
         cn(
-          "group/avatar relative flex shrink-0 rounded-full border border-transparent bg-[var(--lg-surface)] [box-shadow:var(--lq-control-shadow)]",
+          "group/avatar relative flex shrink-0 rounded-full border border-[color:var(--lg-border)] bg-[var(--lg-surface)] [box-shadow:var(--lq-control-shadow)]",
           avatarSizes[size],
         ),
         className,
@@ -68,7 +68,7 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-lq="" data-slot="avatar-badge"
       className={cn(
-        "absolute right-0 bottom-0 z-10 size-2.5 rounded-full border-2 border-[var(--lg-bg)] bg-[var(--lg-accent)] group-data-[size=lg]/avatar:size-3 group-data-[size=sm]/avatar:size-2",
+        "absolute right-0 bottom-0 z-10 size-2.5 rounded-full border-2 border-[var(--lg-surface)] bg-[var(--lg-accent)] group-data-[size=lg]/avatar:size-3 group-data-[size=sm]/avatar:size-2",
         className,
       )}
       {...props}

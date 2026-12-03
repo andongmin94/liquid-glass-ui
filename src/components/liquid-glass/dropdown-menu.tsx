@@ -7,6 +7,7 @@ import { useDirection } from "@base-ui/react/direction-provider";
 
 import { Glass } from "glisse";
 import { cn, mergeClassName } from "./component-utils";
+import { tactilePress } from "./tactile-press";
 import "./glass-overlay.css";
 
 type DropdownMenuPositionerProps = Pick<
@@ -26,7 +27,7 @@ function DropdownMenuPortal(props: DropdownMenuPrimitive.Portal.Props) {
 }
 
 function DropdownMenuTrigger<Payload>(props: DropdownMenuPrimitive.Trigger.Props<Payload>) {
-  return <DropdownMenuPrimitive.Trigger data-lq="" data-slot="dropdown-menu-trigger" {...props} />;
+  return <DropdownMenuPrimitive.Trigger data-lq="" data-slot="dropdown-menu-trigger" {...props} {...tactilePress(props)} />;
 }
 
 function DropdownMenuContent({
@@ -86,7 +87,7 @@ function DropdownMenuItem({
         "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent px-2.5 py-2 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset=true]:ps-8 data-[variant=destructive]:text-[var(--lg-danger)] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
         className,
       )}
-      {...props}
+      {...props} {...tactilePress(props)}
     />
   );
 }
@@ -105,7 +106,7 @@ function DropdownMenuCheckboxItem({
         "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent py-2 pe-2.5 ps-8 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
-      {...props}
+      {...props} {...tactilePress(props)}
     >
       <span className="pointer-events-none absolute start-2.5 grid size-4 place-items-center text-[var(--lg-accent)]">
         <DropdownMenuPrimitive.CheckboxItemIndicator>
@@ -133,7 +134,7 @@ function DropdownMenuRadioItem({
         "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent py-2 pe-2.5 ps-8 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
-      {...props}
+      {...props} {...tactilePress(props)}
     >
       <span className="pointer-events-none absolute start-2.5 grid size-4 place-items-center text-[var(--lg-accent)]">
         <DropdownMenuPrimitive.RadioItemIndicator>
@@ -214,7 +215,7 @@ function DropdownMenuSubTrigger({
         "flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent px-2.5 py-2 text-sm outline-none select-none data-[inset=true]:ps-8",
         className,
       )}
-      {...props}
+      {...props} {...tactilePress(props)}
     >
       {children}
       <svg aria-hidden="true" className="ms-auto size-4 shrink-0 text-[var(--lg-muted)] rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>

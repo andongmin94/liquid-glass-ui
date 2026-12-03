@@ -16,6 +16,6 @@ function MeterTrack({ className, ...props }: Primitive.Track.Props) {
   return <Primitive.Track data-lq="" data-slot="meter-track" className={mergeClassName<Primitive.Track.State>("h-3 overflow-hidden rounded-full bg-[var(--lg-surface)] [box-shadow:var(--lq-inset-shadow)]", className)} {...props} />;
 }
 function MeterIndicator({ className, ...props }: Primitive.Indicator.Props) {
-  return <Primitive.Indicator data-lq="" data-slot="meter-indicator" className={mergeClassName<Primitive.Indicator.State>("h-full rounded-full bg-[var(--lg-accent)] [box-shadow:none] transition-[width] duration-[var(--lq-duration)] motion-reduce:transition-none", className)} {...props} />;
+  return <Primitive.Indicator data-lq="" data-slot="meter-indicator" className={mergeClassName<Primitive.Indicator.State>("h-full rounded-full bg-[var(--lg-accent)] transition-[width] duration-[calc(var(--lq-duration)*.4)] ease-out motion-reduce:transition-none", className)} {...props} />;
 }
 export { Meter, MeterLabel, MeterValue, MeterTrack, MeterIndicator };

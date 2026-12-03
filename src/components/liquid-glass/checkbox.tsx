@@ -3,6 +3,8 @@
 import * as React from "react";
 
 import { cn } from "./component-utils";
+import { tactilePress } from "./tactile-press";
+import "./control-state.css";
 
 type CheckedState = boolean | "indeterminate";
 
@@ -76,10 +78,11 @@ function Checkbox({
           }
         }}
         {...props}
+        {...tactilePress(props)}
       />
       <span
         aria-hidden="true"
-        className="relative flex size-5 items-center justify-center rounded-[var(--lq-small-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] text-[var(--lg-accent)] [box-shadow:var(--lq-inset-shadow)] transition-[background-color,border-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none peer-active:bg-[var(--lq-soft)] peer-checked:border-[color:var(--lg-accent)] peer-checked:bg-[var(--lq-selected)] peer-disabled:opacity-50 peer-disabled:shadow-none peer-disabled:border-[color:var(--lg-muted)]/40 peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[color:var(--lg-focus)] peer-indeterminate:border-[color:var(--lg-accent)] peer-indeterminate:bg-[var(--lq-selected)] peer-checked:[&_[data-check]]:opacity-100 peer-indeterminate:[&_[data-indeterminate]]:opacity-100"
+        className="lq-check-surface relative flex size-5 items-center justify-center rounded-[var(--lq-small-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] text-[var(--lg-accent)] [box-shadow:var(--lq-inset-shadow)] peer-checked:border-[color:var(--lg-accent)] peer-checked:bg-[var(--lq-selected)] peer-disabled:opacity-50 peer-disabled:shadow-none peer-disabled:border-[color:var(--lg-muted)]/40 peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[color:var(--lg-focus)] peer-indeterminate:border-[color:var(--lg-accent)] peer-indeterminate:bg-[var(--lq-selected)] peer-checked:[&_[data-check]]:opacity-100 peer-indeterminate:[&_[data-indeterminate]]:opacity-100"
       >
         <svg data-check="" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="absolute size-3.5 opacity-0 transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none"><path d="m5 12 4 4L19 6" /></svg>
         <svg data-indeterminate="" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="absolute size-3.5 opacity-0 transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none"><path d="M5 12h14" /></svg>

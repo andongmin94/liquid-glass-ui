@@ -6,6 +6,7 @@ import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 
 import { cn, mergeClassName } from "./component-utils";
+import "./modal-materials.css";
 
 const DialogModalContext = React.createContext<DialogPrimitive.Root.Props["modal"]>(true);
 
@@ -39,7 +40,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-lq="" data-slot="dialog-overlay"
       className={mergeClassName<DialogPrimitive.Backdrop.State>(
-        "fixed inset-0 isolate z-50 bg-[var(--lq-overlay)] backdrop-blur-sm transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none data-closed:opacity-0 data-open:opacity-100",
+        "fixed inset-0 isolate z-50 bg-[var(--lq-overlay)] backdrop-blur-sm transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
         className,
       )}
       {...props}
@@ -70,7 +71,7 @@ function DialogContent({
         data-lq="" data-slot="dialog-content"
         data-close-button={showCloseButton || undefined}
         className={mergeClassName<DialogPrimitive.Popup.State>(
-          "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain -translate-x-1/2 -translate-y-1/2 gap-5 rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-6 [&[data-close-button]>[data-slot=dialog-header]]:pe-12 text-[var(--lg-foreground)] shadow-[var(--lg-shadow)] outline-hidden transition-[opacity,transform] duration-[var(--lq-duration)] motion-reduce:transition-none data-closed:scale-95 data-closed:opacity-0 data-open:scale-100 data-open:opacity-100",
+          "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain -translate-x-1/2 -translate-y-1/2 gap-5 rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-6 [&[data-close-button]>[data-slot=dialog-header]]:pe-12 text-[var(--lg-foreground)] outline-hidden transition-[opacity,scale] duration-[var(--lq-duration)] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-safe:data-[starting-style]:scale-[.975] motion-safe:data-[ending-style]:scale-[.975]",
           className,
         )}
         {...props}

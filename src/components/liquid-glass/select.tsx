@@ -8,6 +8,7 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
 import { Button as GlassButton, Glass } from "glisse";
 import { cn } from "./component-utils";
+import { tactilePress } from "./tactile-press";
 import "./glass-overlay.css";
 
 type SelectProps = SelectPrimitive.Root.Props<string> & {
@@ -75,7 +76,7 @@ function SelectTrigger({
       data-lq="" data-slot="select-trigger"
       render={<GlassButton />}
       data-size={size}
-      {...props}
+      {...props} {...tactilePress(props)}
       className={(state) =>
         cn(
           "flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] px-3 py-2 text-sm font-medium text-[var(--lg-foreground)] select-none disabled:cursor-not-allowed disabled:opacity-50 data-[size=sm]:h-9 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -173,7 +174,7 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
   return (
     <SelectPrimitive.Item
       data-lq="" data-lq-option="" data-slot="select-item"
-      {...props}
+      {...props} {...tactilePress(props)}
       className={(state) =>
         cn(
           "relative flex min-h-10 w-full cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent py-1.5 ps-2 pe-8 text-sm font-medium outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",

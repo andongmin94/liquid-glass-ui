@@ -4,6 +4,8 @@ import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { Button as GlassButton, Spinner } from "glisse";
 import { cn, mergeClassName } from "./component-utils";
+import { tactilePress } from "./tactile-press";
+import "./control-state.css";
 
 const variants = [
   "default", "primary", "secondary", "soft", "neutral", "outline", "ghost",
@@ -86,7 +88,7 @@ function Button({
     ref,
   };
   return render ? (
-    <ButtonPrimitive {...buttonProps} render={render} className={mergeClassName("lq-button", buttonProps.className)}>
+    <ButtonPrimitive {...buttonProps} {...tactilePress(props)} render={render} className={mergeClassName("lq-button", buttonProps.className)}>
       {content}
     </ButtonPrimitive>
   ) : (
