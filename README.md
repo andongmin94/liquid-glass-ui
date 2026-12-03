@@ -116,6 +116,6 @@ Glisse supplies the glass refraction, highlights and press motion. Liquid Glass 
 
 Cloudflare Workers serves the files in `dist` on `liquid-glass-ui.andongmin.com`. The [Wrangler configuration](wrangler.jsonc) sets the custom domain and serves `index.html` for client-side navigation to documentation and preview pages. Registry requests use the generated JSON files in `/r/`.
 
-For Workers Builds, connect the repository root on `main`, set Node.js to 24, use `npm run build` as the build command and `npm run deploy:cloudflare` as the deploy command. The same two commands publish a local build from an authenticated Wrangler session.
+Each push to `main` triggers Cloudflare Workers Builds. It runs `npm run build` from the repository root with Node.js 24, then publishes the site and registry with `npm run deploy:cloudflare`. The Cloudflare check on the GitHub commit links to the build log.
 
 The project uses the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for Glisse and adapted shadcn and reference code.
