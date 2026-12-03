@@ -40,7 +40,7 @@ const options = {
   "navigation-menu": "value / defaultValue, delay, list, content, link and viewport",
   "number-field": "value / defaultValue, onValueChange, onValueCommitted, min, max, step, locale",
   "pagination": "isActive, href, previous, next, ellipsis",
-  "popover": "open / defaultOpen, onOpenChange, side, align, offsets",
+  "popover": "open / defaultOpen, onOpenChange, side, align, offsets. Set keepMounted on PopoverContent to retain its controls while closed.",
   "progress": "value, min, max, indeterminate, accessible label",
   "radio-group": "name, value / defaultValue, onValueChange, orientation, required",
   "resizable": "orientation, defaultSize, minSize, withHandle",
