@@ -9,6 +9,7 @@ const sourceDirectory = "src/components/liquid-glass";
 const catalog = JSON.parse(readFileSync(join(root, "catalog.json"), "utf8"));
 const versions = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).dependencies;
 const itemSchema = "https://ui.shadcn.com/schema/registry-item.json";
+const publicOrigin = "https://liquid-glass-ui.andongmin.com";
 const theme = {
   slug: "glass-theme",
   path: "glass-theme.tsx",
@@ -107,7 +108,7 @@ export function getRegistryDocument(slug, origin) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const origin = new URL(process.env.REGISTRY_URL || "http://127.0.0.1:4173").origin;
+  const origin = new URL(process.env.REGISTRY_URL || publicOrigin).origin;
   const registry = getRegistryDocument("registry", origin);
   registrySchema.parse(registry);
   function write(file, value) {

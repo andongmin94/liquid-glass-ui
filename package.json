@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 4173 --strictPort",
     "build": "npm run typecheck && npm run registry:build && vite build",
+    "deploy:cloudflare": "wrangler deploy",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
     "registry:build": "node scripts/registry.mjs"
@@ -43,6 +44,7 @@
     "shadcn": "4.23.1",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
-    "vite": "8.4.1"
+    "vite": "8.4.1",
+    "wrangler": "4.167.0"
   }
 }
