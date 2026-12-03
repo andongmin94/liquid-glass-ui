@@ -1,7 +1,15 @@
 "use client";
 
-import * as ImageCard from "../../components/liquid-glass/image-card";
+import { useState } from "react";
+import { Button } from "../../components/liquid-glass/button";
+import { ImageCard } from "../../components/liquid-glass/image-card";
 
 export default function ImageCardDemo() {
-  return <ImageCard.ImageCard src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=82" alt="Mountain ridges reflected in a lake" caption="Alpine reflections · Field notes" />;
+  const [overlay, setOverlay] = useState(true);
+  return <div className="grid w-full max-w-sm gap-3">
+    <ImageCard src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=82" alt="Mountain ridges reflected in a lake"
+      captionPlacement={overlay ? "overlay" : "below"}
+      caption={<><strong>Alpine reflections</strong><span className="ms-2">Field notes</span></>} />
+    <Button className="w-fit" variant="outline" size="sm" complete={!overlay} completeLabel="Float caption on image" onClick={() => setOverlay(!overlay)}>Move caption below</Button>
+  </div>;
 }

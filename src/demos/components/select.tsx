@@ -3,15 +3,27 @@
 import * as React from "react";
 import * as Select from "../../components/liquid-glass/select";
 
+const regions = [
+  { value: "seoul", label: "Seoul" },
+  { value: "berlin", label: "Berlin" },
+  { value: "toronto", label: "Toronto" },
+  { value: "singapore", label: "Singapore · Asia-Pacific operations" },
+] as const;
+
 export default function SelectDemo() {
-  const [region, setRegion] = React.useState("seoul");
+  const [region, setRegion] = React.useState<string>("seoul");
   return <div className="grid w-full max-w-xs gap-3">
-    <Select.Select value={region} onValueChange={value => { if (value) setRegion(value); }} items={{ seoul: "Seoul", berlin: "Berlin", toronto: "Toronto" }}>
+    <Select.Select value={region} onValueChange={value => { if (value) setRegion(value); }} items={regions}>
       <Select.SelectTrigger aria-label="Region"><Select.SelectValue /></Select.SelectTrigger>
-      <Select.SelectContent><Select.SelectItem value="seoul">Seoul</Select.SelectItem><Select.SelectItem value="berlin">Berlin</Select.SelectItem><Select.SelectItem value="toronto">Toronto</Select.SelectItem></Select.SelectContent>
+      <Select.SelectContent>
+        {regions.map(({ value, label }) => <Select.SelectItem key={value} value={value}>{label}</Select.SelectItem>)}
+      </Select.SelectContent>
     </Select.Select>
-    <label className="grid gap-2 text-sm">Native select<Select.NativeSelect value={region} onChange={event => setRegion(event.target.value)}>
-      <Select.NativeSelectOption value="seoul">Seoul</Select.NativeSelectOption><Select.NativeSelectOption value="berlin">Berlin</Select.NativeSelectOption><Select.NativeSelectOption value="toronto">Toronto</Select.NativeSelectOption>
-    </Select.NativeSelect></label>
+    <label className="grid min-w-0 gap-2 text-sm">
+      <span className="w-fit rounded-md bg-[var(--lg-surface)] px-2 py-0.5">Native select</span>
+      <Select.NativeSelect value={region} onChange={event => setRegion(event.target.value)}>
+        {regions.map(({ value, label }) => <Select.NativeSelectOption key={value} value={value}>{label}</Select.NativeSelectOption>)}
+      </Select.NativeSelect>
+    </label>
   </div>;
 }

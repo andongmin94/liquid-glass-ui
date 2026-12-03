@@ -5,7 +5,9 @@ import * as React from "react";
 import { Menu as DropdownMenuPrimitive } from "@base-ui/react/menu";
 import { useDirection } from "@base-ui/react/direction-provider";
 
+import { Glass } from "glisse";
 import { cn, mergeClassName } from "./component-utils";
+import "./glass-overlay.css";
 
 type DropdownMenuPositionerProps = Pick<
   DropdownMenuPrimitive.Positioner.Props,
@@ -49,9 +51,10 @@ function DropdownMenuContent({
       >
         <DropdownMenuPrimitive.Popup
           dir={direction}
-          data-lq="" data-slot="dropdown-menu-content"
+          data-lq="" data-lq-overlay="" data-slot="dropdown-menu-content"
+          render={<Glass />}
           className={mergeClassName<DropdownMenuPrimitive.Popup.State>(
-            "max-h-[var(--available-height)] max-w-[min(24rem,var(--available-width))] min-w-36 origin-[var(--transform-origin)] overflow-x-hidden overflow-y-auto rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-1.5 text-[var(--lg-foreground)] [box-shadow:var(--lg-shadow)] outline-none transition-[transform,opacity] duration-[var(--lq-duration)] motion-reduce:transition-none data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
+            "max-h-[var(--available-height)] max-w-[min(calc(100vw-1.5rem),24rem,var(--available-width))] min-w-[min(9rem,var(--available-width))] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-1.5 text-[var(--lg-foreground)] outline-none",
             className,
           )}
           {...props}
@@ -76,11 +79,11 @@ function DropdownMenuItem({
 }) {
   return (
     <DropdownMenuPrimitive.Item
-      data-lq="" data-slot="dropdown-menu-item"
+      data-lq="" data-lq-option="" data-slot="dropdown-menu-item"
       data-inset={inset}
       data-variant={variant}
       className={mergeClassName<DropdownMenuPrimitive.Item.State>(
-        "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] px-2.5 py-2 text-sm outline-none select-none transition-[color,background-color] duration-[var(--lq-duration)] motion-reduce:transition-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-[var(--lg-surface)] data-[highlighted]:[box-shadow:var(--lq-inset-shadow)] data-[highlighted]:text-[var(--lg-foreground)] data-[inset=true]:ps-8 data-[variant=destructive]:text-[var(--lg-danger)] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+        "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent px-2.5 py-2 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset=true]:ps-8 data-[variant=destructive]:text-[var(--lg-danger)] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
         className,
       )}
       {...props}
@@ -96,10 +99,10 @@ function DropdownMenuCheckboxItem({
 }: DropdownMenuPrimitive.CheckboxItem.Props) {
   return (
     <DropdownMenuPrimitive.CheckboxItem
-      data-lq="" data-slot="dropdown-menu-checkbox-item"
+      data-lq="" data-lq-option="" data-slot="dropdown-menu-checkbox-item"
       checked={checked}
       className={mergeClassName<DropdownMenuPrimitive.CheckboxItem.State>(
-        "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] py-2 pe-2.5 ps-8 text-sm outline-none select-none transition-colors duration-[var(--lq-duration)] motion-reduce:transition-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-[var(--lg-surface)] data-[highlighted]:[box-shadow:var(--lq-inset-shadow)]",
+        "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent py-2 pe-2.5 ps-8 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}
@@ -125,9 +128,9 @@ function DropdownMenuRadioItem({
 }: DropdownMenuPrimitive.RadioItem.Props) {
   return (
     <DropdownMenuPrimitive.RadioItem
-      data-lq="" data-slot="dropdown-menu-radio-item"
+      data-lq="" data-lq-option="" data-slot="dropdown-menu-radio-item"
       className={mergeClassName<DropdownMenuPrimitive.RadioItem.State>(
-        "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] py-2 pe-2.5 ps-8 text-sm outline-none select-none transition-colors duration-[var(--lq-duration)] motion-reduce:transition-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-[var(--lg-surface)] data-[highlighted]:[box-shadow:var(--lq-inset-shadow)]",
+        "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent py-2 pe-2.5 ps-8 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}
@@ -205,10 +208,10 @@ function DropdownMenuSubTrigger({
 }) {
   return (
     <DropdownMenuPrimitive.SubmenuTrigger
-      data-lq="" data-slot="dropdown-menu-sub-trigger"
+      data-lq="" data-lq-option="" data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       className={mergeClassName<DropdownMenuPrimitive.SubmenuTrigger.State>(
-        "flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] px-2.5 py-2 text-sm outline-none select-none data-[highlighted]:bg-[var(--lg-surface)] data-[highlighted]:[box-shadow:var(--lq-inset-shadow)] data-[inset=true]:ps-8 data-[popup-open]:bg-[var(--lq-inset)]",
+        "flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent px-2.5 py-2 text-sm outline-none select-none data-[inset=true]:ps-8",
         className,
       )}
       {...props}
@@ -241,9 +244,10 @@ function DropdownMenuSubContent({
       >
         <DropdownMenuPrimitive.Popup
           dir={direction}
-          data-lq="" data-slot="dropdown-menu-sub-content"
+          data-lq="" data-lq-overlay="" data-slot="dropdown-menu-sub-content"
+          render={<Glass />}
           className={mergeClassName<DropdownMenuPrimitive.Popup.State>(
-            "max-h-[var(--available-height)] max-w-[min(24rem,var(--available-width))] min-w-36 origin-[var(--transform-origin)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-1.5 text-[var(--lg-foreground)] [box-shadow:var(--lg-shadow)] outline-none transition-[transform,opacity] duration-[var(--lq-duration)] motion-reduce:transition-none data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
+            "max-h-[var(--available-height)] max-w-[min(calc(100vw-1.5rem),24rem,var(--available-width))] min-w-[min(9rem,var(--available-width))] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-1.5 text-[var(--lg-foreground)] outline-none",
             className,
           )}
           {...props}

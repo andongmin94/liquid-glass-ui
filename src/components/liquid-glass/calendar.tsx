@@ -6,6 +6,8 @@ import { cn } from "./component-utils";
 
 type CalendarProps = React.ComponentProps<typeof DayPicker>;
 
+const monthButtonClass = "pointer-events-auto grid size-9 cursor-pointer place-items-center rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] [box-shadow:var(--lq-control-shadow)] outline-none transition-[background-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none hover:bg-[var(--lq-soft)] active:bg-[var(--lq-selected)] active:[box-shadow:var(--lq-inset-shadow)] focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] disabled:cursor-default disabled:opacity-35 aria-disabled:cursor-default aria-disabled:opacity-35 [&>svg]:size-4";
+
 function Calendar({ className, classNames, showOutsideDays = true, ...props }: CalendarProps) {
   return <div data-lq="" data-slot="calendar" className="max-w-full"><DayPicker
     showOutsideDays={showOutsideDays}
@@ -16,8 +18,8 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
       month_caption: cn("flex h-10 items-center", props.navLayout === "after" ? "justify-start pe-20" : "justify-center px-10"),
       caption_label: "min-w-0 text-center text-sm font-semibold leading-5 text-balance",
       nav: cn("pointer-events-none absolute top-0 flex h-10 items-center rtl:[&_svg]:rotate-180", props.navLayout === "after" ? "end-0 gap-1" : "inset-x-0 justify-between"),
-      button_previous: cn("pointer-events-auto grid size-9 place-items-center rounded-[var(--lg-radius)] border border-transparent bg-[var(--lg-surface)] [box-shadow:var(--lq-control-shadow)] outline-none hover:[box-shadow:var(--lq-control-shadow)] active:[box-shadow:var(--lq-inset-shadow)] focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] disabled:opacity-35 aria-disabled:opacity-35 [&>svg]:size-4", props.navLayout === "around" && "absolute start-0 top-0 z-10"),
-      button_next: cn("pointer-events-auto grid size-9 place-items-center rounded-[var(--lg-radius)] border border-transparent bg-[var(--lg-surface)] [box-shadow:var(--lq-control-shadow)] outline-none hover:[box-shadow:var(--lq-control-shadow)] active:[box-shadow:var(--lq-inset-shadow)] focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] disabled:opacity-35 aria-disabled:opacity-35 [&>svg]:size-4", props.navLayout === "around" && "absolute end-0 top-0 z-10"),
+      button_previous: cn(monthButtonClass, props.navLayout === "around" && "absolute start-0 top-0 z-10"),
+      button_next: cn(monthButtonClass, props.navLayout === "around" && "absolute end-0 top-0 z-10"),
       chevron: "fill-current",
       dropdowns: "flex items-center justify-center gap-2 text-sm font-semibold",
       dropdown_root: "relative rounded-[var(--lq-small-radius)] focus-within:ring-2 focus-within:ring-[var(--lg-focus)]",
@@ -29,8 +31,8 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
       week_number_header: "h-8 text-center",
       week_number: "text-center text-xs text-[var(--lg-muted)]",
       day: "h-[var(--cell-size)] p-0 text-center text-sm",
-      day_button: "mx-auto grid h-[var(--cell-size)] w-full max-w-[var(--cell-size)] min-w-0 place-items-center rounded-[var(--lg-radius)] border border-transparent font-medium outline-none transition-[background-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none hover:bg-[var(--lq-soft)] hover:[box-shadow:var(--lq-control-shadow)] active:[box-shadow:var(--lq-inset-shadow)] focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] disabled:pointer-events-none disabled:opacity-35",
-      selected: "[&:not(.lq-range-middle)>button]:bg-[var(--lg-surface)] [&:not(.lq-range-middle)>button]:font-semibold [&:not(.lq-range-middle)>button]:text-[var(--lg-accent)] [&:not(.lq-range-middle)>button]:[box-shadow:var(--lq-control-shadow)]",
+      day_button: "mx-auto grid h-[var(--cell-size)] w-full max-w-[var(--cell-size)] min-w-0 cursor-pointer place-items-center rounded-[var(--lg-radius)] border border-transparent font-medium outline-none transition-[background-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none hover:bg-[var(--lq-soft)] hover:[box-shadow:var(--lq-control-shadow)] active:bg-[var(--lq-selected)] active:[box-shadow:var(--lq-inset-shadow)] focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] disabled:pointer-events-none disabled:opacity-35",
+      selected: "[&:not(.lq-range-middle)>button]:border-[color:var(--lg-accent)] [&:not(.lq-range-middle)>button]:bg-[var(--lq-selected)] [&:not(.lq-range-middle)>button]:font-semibold [&:not(.lq-range-middle)>button]:text-[var(--lg-accent)]",
       range_start: "rounded-s-[var(--lq-small-radius)] bg-[var(--lq-selected)]",
       range_middle: "lq-range-middle bg-[var(--lq-selected)] [&>button]:rounded-none [&>button]:bg-transparent [&>button]:text-[var(--lg-foreground)] [&>button]:shadow-none",
       range_end: "rounded-e-[var(--lq-small-radius)] bg-[var(--lq-selected)]",

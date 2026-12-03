@@ -1,5 +1,7 @@
 "use client";
 
+import { Glass } from "glisse";
+
 import { useGlassPortal } from "./glass-theme";
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
 import { DirectionProvider, useDirection } from "@base-ui/react/direction-provider";
@@ -115,6 +117,7 @@ function ContextMenuContent({
         <ContextMenuPrimitive.Popup
           dir={direction}
           data-lq="" data-slot="context-menu-content"
+          render={<Glass />}
           {...props}
           className={(state) =>
             cn(

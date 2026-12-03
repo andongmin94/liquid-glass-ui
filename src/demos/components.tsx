@@ -29,7 +29,7 @@ const options = {
   "fieldset": "disabled, legend, grouped controls",
   "form": "onFormSubmit, onReset, errors, validationMode",
   "hover-card": "delay, closeDelay, open / defaultOpen, side, align",
-  "image-card": "src, alt, caption, imageClassName",
+  "image-card": "src, alt, caption, captionPlacement (below / overlay), imageClassName",
   "input": "type, name, value / defaultValue, onChange, aria-invalid, disabled",
   "input-group": "addon alignment, input, textarea, text and button slots",
   "input-otp": "maxLength, pattern, value / defaultValue, onChange, onComplete",

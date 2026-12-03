@@ -6,7 +6,9 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import type * as React from "react";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
+import { Button as GlassButton, Glass } from "glisse";
 import { cn } from "./component-utils";
+import "./glass-overlay.css";
 
 type SelectProps = SelectPrimitive.Root.Props<string> & {
   dir?: "ltr" | "rtl";
@@ -54,7 +56,7 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
       data-lq="" data-slot="select-value"
       {...props}
       className={(state) =>
-        cn("flex flex-1 text-start", typeof className === "function" ? className(state) : className)
+        cn("min-w-0 flex-1 truncate text-start", typeof className === "function" ? className(state) : className)
       }
     />
   );
@@ -71,18 +73,19 @@ function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       data-lq="" data-slot="select-trigger"
+      render={<GlassButton />}
       data-size={size}
       {...props}
       className={(state) =>
         cn(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] px-3 py-2 text-sm font-medium text-[var(--lg-foreground)] whitespace-nowrap outline-hidden transition-colors select-none placeholder:text-[var(--lg-muted)] focus-visible:border-[color:var(--lg-focus)] focus-visible:ring-1 focus-visible:ring-[color:var(--lg-focus)] focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-[var(--lg-muted)] data-[size=sm]:h-9 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+          "flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] px-3 py-2 text-sm font-medium text-[var(--lg-foreground)] select-none disabled:cursor-not-allowed disabled:opacity-50 data-[size=sm]:h-9 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
           typeof className === "function" ? className(state) : className,
         )
       }
     >
       {children}
       <SelectPrimitive.Icon
-        render={<ChevronDownIcon className="pointer-events-none size-4 opacity-70" />}
+        render={<ChevronDownIcon data-slot="select-icon" className="pointer-events-none size-4 opacity-70" />}
       />
     </SelectPrimitive.Trigger>
   );
@@ -129,12 +132,13 @@ function SelectContent({
       >
         <SelectPrimitive.Popup
           dir={direction}
-          data-lq="" data-slot="select-content"
+          data-lq="" data-lq-overlay="" data-slot="select-content"
+          render={<Glass />}
           data-align-trigger={alignItemWithTrigger}
           {...props}
           className={(state) =>
             cn(
-              "relative isolate z-50 flex max-h-[min(24rem,var(--available-height))] max-w-[calc(100vw-1.5rem)] w-[var(--anchor-width)] min-w-[8rem] origin-(--transform-origin) flex-col overflow-hidden rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] font-medium text-[var(--lg-foreground)] duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[side=none]:max-h-96 motion-safe:data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 motion-safe:data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+              "relative isolate z-50 flex max-h-[min(24rem,var(--available-height))] max-w-[min(calc(100vw-1.5rem),var(--available-width))] w-[var(--anchor-width)] min-w-[min(8rem,var(--available-width))] flex-col overflow-hidden rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-1 text-sm font-medium text-[var(--lg-foreground)]",
               typeof className === "function" ? className(state) : className,
             )
           }
@@ -168,11 +172,11 @@ function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) 
 function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
   return (
     <SelectPrimitive.Item
-      data-lq="" data-slot="select-item"
+      data-lq="" data-lq-option="" data-slot="select-item"
       {...props}
       className={(state) =>
         cn(
-          "relative flex w-full cursor-default items-center gap-2 rounded-[var(--lg-radius)] border border-transparent py-1.5 ps-2 pe-8 text-sm font-medium outline-hidden select-none data-highlighted:border-[color:var(--lg-border)] data-highlighted:bg-[var(--lq-selected)] data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+          "relative flex min-h-10 w-full cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent py-1.5 ps-2 pe-8 text-sm font-medium outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
           typeof className === "function" ? className(state) : className,
         )
       }
@@ -182,7 +186,7 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
         render={
-          <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center" />
+          <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center text-[var(--lg-accent)]" />
         }
       >
         <CheckIcon className="pointer-events-none" />

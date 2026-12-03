@@ -47,7 +47,7 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-lq="" data-slot="accordion-trigger"
         className={mergeClassName<AccordionPrimitive.Trigger.State>(
-          "group/accordion-trigger flex flex-1 items-center justify-between gap-4 px-4 py-3.5 text-left text-sm font-semibold text-[var(--lg-foreground)] outline-none transition-colors duration-[var(--lq-duration)] motion-reduce:transition-none hover:text-[var(--lg-accent)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--lg-focus)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+          "group/accordion-trigger flex min-w-0 flex-1 items-center justify-between gap-4 px-4 py-3.5 text-left text-sm font-semibold text-[var(--lg-foreground)] outline-none [overflow-wrap:anywhere] transition-[color,background-color] duration-[var(--lq-duration)] motion-reduce:transition-none hover:text-[var(--lg-accent)] active:bg-[var(--lq-soft)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--lg-focus)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
           className,
         )}
         {...props}

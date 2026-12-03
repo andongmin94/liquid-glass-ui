@@ -72,8 +72,13 @@ function Carousel({
   onKeyDown,
   ...props
 }: React.ComponentProps<"div"> & CarouselProps) {
+  const reducedMotion = "(prefers-reduced-motion: reduce)";
   const [carouselRef, api] = useEmblaCarousel(
-    { ...opts, axis: orientation === "horizontal" ? "x" : "y" },
+    {
+      ...opts,
+      axis: orientation === "horizontal" ? "x" : "y",
+      breakpoints: { ...opts?.breakpoints, [reducedMotion]: { duration: 0, ...opts?.breakpoints?.[reducedMotion] } },
+    },
     plugins,
   );
   const [canScrollPrev, setCanScrollPrev] = React.useState(false);

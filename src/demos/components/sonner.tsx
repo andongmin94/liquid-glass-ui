@@ -2,7 +2,20 @@
 
 import * as Button from "../../components/liquid-glass/button";
 import * as Sonner from "../../components/liquid-glass/sonner";
+import { useState } from "react";
 
 export default function SonnerDemo() {
-  return <div><Sonner.Toaster /><Button.Button onClick={() => Sonner.toast.success("Import complete", { description: "Three records were added." })}>Show notification</Button.Button></div>;
+  const [records, setRecords] = useState(0);
+  function importRecords() {
+    setRecords(previous => previous + 3);
+    Sonner.toast.success("Import complete", {
+      description: "Three records were added.",
+      action: { label: "Undo", onClick: () => setRecords(previous => previous - 3) },
+    });
+  }
+  return <div className="grid justify-items-center gap-3">
+    <Sonner.Toaster />
+    <p role="status" className="text-sm tabular-nums">{records ? records + " records imported." : "No records imported."}</p>
+    <Button.Button onClick={importRecords}>Import three records</Button.Button>
+  </div>;
 }

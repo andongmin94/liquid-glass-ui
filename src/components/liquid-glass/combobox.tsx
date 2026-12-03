@@ -3,7 +3,9 @@
 import { useGlassPortal } from "./glass-theme";
 import { Combobox as Primitive } from "@base-ui/react/combobox";
 import { useDirection } from "@base-ui/react/direction-provider";
+import { Glass } from "glisse";
 import { mergeClassName } from "./component-utils";
+import "./glass-overlay.css";
 
 const Combobox = Primitive.Root;
 const ComboboxTrigger = Primitive.Trigger;
@@ -16,14 +18,14 @@ type ComboboxContentProps = Primitive.Popup.Props & { sideOffset?: number; align
 function ComboboxContent({ className, sideOffset = 8, align = "start", ...props }: ComboboxContentProps) {
   const direction = useDirection();
   return <Primitive.Portal container={useGlassPortal()}><Primitive.Positioner dir={direction} collisionPadding={8} sideOffset={sideOffset} align={align} className="z-50 outline-none">
-    <Primitive.Popup dir={direction} data-lq="" data-slot="combobox-content" className={mergeClassName<Primitive.Popup.State>("flex max-h-[var(--available-height)] w-[var(--anchor-width)] min-w-[min(12rem,var(--available-width))] max-w-[var(--available-width)] flex-col overflow-hidden rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-1.5 text-sm text-[var(--lg-foreground)] [box-shadow:var(--lg-shadow)] outline-none transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0", className)} {...props} />
+    <Primitive.Popup dir={direction} data-lq="" data-lq-overlay="" data-slot="combobox-content" render={<Glass />} className={mergeClassName<Primitive.Popup.State>("flex max-h-[var(--available-height)] w-[var(--anchor-width)] min-w-[min(12rem,var(--available-width))] max-w-[var(--available-width)] flex-col overflow-hidden rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-1.5 text-sm text-[var(--lg-foreground)] outline-none", className)} {...props} />
   </Primitive.Positioner></Primitive.Portal>;
 }
 function ComboboxList({ className, ...props }: Primitive.List.Props) {
   return <Primitive.List data-lq="" data-slot="combobox-list" className={mergeClassName<Primitive.List.State>("min-h-0 max-h-72 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain scroll-py-1 outline-none empty:p-0", className)} {...props} />;
 }
 function ComboboxItem({ className, children, ...props }: Primitive.Item.Props) {
-  return <Primitive.Item data-lq="" data-slot="combobox-item" className={mergeClassName<Primitive.Item.State>("relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent py-2 pe-3 ps-8 outline-none data-highlighted:border-transparent data-highlighted:bg-[var(--lg-surface)] data-highlighted:[box-shadow:var(--lq-inset-shadow)] data-selected:font-semibold data-disabled:opacity-40 data-disabled:pointer-events-none", className)} {...props}>
+  return <Primitive.Item data-lq="" data-lq-option="" data-slot="combobox-item" className={mergeClassName<Primitive.Item.State>("relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent py-2 pe-3 ps-8 outline-none data-disabled:opacity-40 data-disabled:pointer-events-none", className)} {...props}>
     <Primitive.ItemIndicator className="pointer-events-none absolute start-2.5 inline-flex size-4 items-center justify-center text-[var(--lg-accent)]"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg></Primitive.ItemIndicator>{children}
   </Primitive.Item>;
 }

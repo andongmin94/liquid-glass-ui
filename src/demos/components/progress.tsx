@@ -7,6 +7,6 @@ import * as Progress from "../../components/liquid-glass/progress";
 export default function ProgressDemo() {
   const [progress, setProgress] = React.useState(45);
   return <div className="grid w-full max-w-xs gap-3"><div className="flex justify-between text-sm"><span>Import progress</span><output>{progress}%</output></div>
-    <Progress.Progress value={progress} aria-label="Import progress" /><Button.Button className="w-fit" onClick={() => setProgress(value => value === 100 ? 0 : Math.min(100, value + 15))}>{progress === 100 ? "Restart" : "Import more"}</Button.Button>
+    <Progress.Progress value={progress} aria-label="Import progress" /><Button.Button className="w-fit" complete={progress === 100} completeLabel="Restart" onClick={() => setProgress(value => value === 100 ? 0 : Math.min(100, value + 15))}>Import more</Button.Button>
   </div>;
 }

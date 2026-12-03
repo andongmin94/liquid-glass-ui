@@ -166,7 +166,7 @@ function RadioGroupItem({
       />
       <span
         aria-hidden="true"
-        className="flex size-5 items-center justify-center rounded-full border border-[color:var(--lg-border)] bg-[var(--lg-surface)] [box-shadow:var(--lq-inset-shadow)] transition-[box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none peer-disabled:opacity-50 peer-disabled:shadow-none peer-disabled:border-[color:var(--lg-muted)]/40 peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--lg-focus)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--lg-bg)] peer-checked:[&>span]:opacity-100"
+        className="flex size-5 items-center justify-center rounded-full border border-[color:var(--lg-border)] bg-[var(--lg-surface)] [box-shadow:var(--lq-inset-shadow)] transition-[border-color,background-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none peer-active:bg-[var(--lq-soft)] peer-checked:border-[color:var(--lg-accent)] peer-checked:bg-[var(--lq-selected)] peer-disabled:opacity-50 peer-disabled:shadow-none peer-disabled:border-[color:var(--lg-muted)]/40 peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[color:var(--lg-focus)] peer-checked:[&>span]:opacity-100"
       >
         <span className="size-2 rounded-full bg-[var(--lg-accent)] opacity-0 transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none" />
       </span>
