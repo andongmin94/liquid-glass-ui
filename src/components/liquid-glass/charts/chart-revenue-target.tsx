@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CartesianPlot, ChartFrame, ChartSelect, formatNumber, palette, sum, useChartData, type ChartRecipeProps } from "./chart-frame";
+import { CartesianPlot, ChartFrame, ChartSelect, formatNumber, sum, useChartData, type ChartRecipeProps } from "./chart-frame";
 
 export type RevenuePoint = { label: string; revenue: number | null; target: number | null };
 export type RevenueTargetProps = ChartRecipeProps<RevenuePoint> & { currency?: string; initialShowTarget?: boolean };
@@ -30,34 +30,39 @@ export function ChartRevenueTarget({
   const money = formatNumber(locale, { style: "currency", currency });
   const compact = formatNumber(locale, { style: "currency", currency, notation: "compact" });
   const signed = formatNumber(locale, { style: "currency", currency, signDisplay: "exceptZero" });
+  const count = formatNumber(locale);
   const hasRevenue = rows.some(({ revenue }) => revenue != null);
   const hasTarget = rows.some(({ target }) => target != null);
-  const comparable = rows.filter(({ revenue, target }) => revenue != null && target != null);
-  const variance = sum(comparable, (row) => (row.revenue ?? 0) - (row.target ?? 0));
+  const plot = rows.map((row) => ({
+    ...row, variance: row.revenue != null && row.target != null ? row.revenue - row.target : null,
+  }));
+  const comparable = plot.filter((row) => row.variance != null);
+  const variance = sum(comparable, (row) => row.variance);
+  const periodsMet = comparable.filter((row) => row.variance !== null && row.variance >= 0).length;
   const targetVisible = visibility === "show";
 
   return (
     <ChartFrame
       title={title}
-      description="Period revenue and the corresponding target. Variance uses periods with both values."
+      description="See how recorded revenue compares with the target for each period."
       controls={<>{selector}<ChartSelect label="Target" value={visibility} items={[
         { value: "show", label: "Show" }, { value: "hide", label: "Hide" },
       ]} onChange={setVisibility} /></>}
       metrics={[
         ["Revenue", money(hasRevenue ? sum(rows, (row) => row.revenue) : null)],
         ["Target", money(hasTarget ? sum(rows, (row) => row.target) : null)],
-        ["Variance", signed(comparable.length ? variance : null)],
+        ["Variance", signed(comparable.length ? variance : null), variance < 0 ? "caution" : variance > 0 ? "positive" : undefined],
       ]}
+      insight={comparable.length > 0 && <><strong>{count(periodsMet)} of {count(comparable.length)} comparable periods</strong> met or exceeded target. Variance uses periods with both values.</>}
       columns={["Period", "Revenue", "Target", "Variance"]}
-      rows={rows.map(({ label, revenue, target }) => [
-        label, money(revenue), money(target), signed(revenue != null && target != null ? revenue - target : null),
-      ])}
+      rows={plot.map(({ label, revenue, target, variance }) => [label, money(revenue), money(target), signed(variance)])}
       hasPlot={hasRevenue || (targetVisible && hasTarget)}
     >
-      <CartesianPlot rows={[...rows]} series={[
-        { key: "revenue", name: "Revenue" },
-        ...(targetVisible ? [{ key: "target", name: "Target", kind: "line" as const, color: palette[1], dash: "5 4" }] : []),
-      ]} format={money} compact={compact} axisWidth={62} />
+      <CartesianPlot rows={plot} minTickGap={8} series={[
+        { key: "revenue", name: "Revenue", fillOpacity: 0.42 },
+        ...(targetVisible ? [{ key: "target", name: "Target", kind: "line" as const, color: "var(--lq-plot-text)", dash: "5 4" }] : []),
+      ]} format={money} compact={compact} axisWidth={60}
+        tooltipDetails={targetVisible ? [{ key: "variance", label: "Variance", format: signed }] : undefined} />
     </ChartFrame>
   );
 }

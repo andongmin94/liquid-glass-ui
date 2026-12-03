@@ -1,6 +1,6 @@
 "use client";
 
-import { CartesianPlot, ChartFrame, formatNumber, rate, useChartData, type ChartRecipeProps } from "./chart-frame";
+import { CartesianPlot, ChartFrame, formatNumber, palette, rate, useChartData, type ChartRecipeProps } from "./chart-frame";
 
 export type SignupConversionPoint = { stage: string; people: number };
 export type SignupConversionProps = ChartRecipeProps<SignupConversionPoint>;
@@ -26,25 +26,28 @@ export function ChartSignupConversion({ data, groups = sample, title = "Signup c
   const percent = formatNumber(locale, { style: "percent", maximumFractionDigits: 2 });
   const first = rows[0]?.people;
   const last = rows.at(-1)?.people;
+  const plot = rows.map(({ stage, people }, index) => {
+    const previous = rows[index - 1]?.people;
+    return { label: stage, people, loss: previous == null ? null : previous - people, fromPrevious: rate(people, previous), ofCohort: rate(people, first) };
+  });
+  const biggestLoss = plot.reduce<(typeof plot)[number] | undefined>((largest, row) =>
+    (row.loss ?? 0) > (largest?.loss ?? 0) ? row : largest, undefined);
 
   return (
     <ChartFrame
       title={title}
-      description="Follow a signup cohort through each stage. Loss compares each stage with the preceding one."
+      description="Follow a signup cohort from the first visit to activation."
       controls={selector}
-      metrics={[["Entered", count(first)], ["Completed", count(last)], ["Overall conversion", percent(rate(last ?? null, first ?? null))]]}
+      metrics={[["Overall conversion", percent(rate(last, first))], ["Entered", count(first)], ["Completed", count(last)]]}
+      insight={biggestLoss && <><strong>{biggestLoss.label}</strong> had the largest loss, with {count(biggestLoss.loss)} fewer people than the preceding stage.</>}
       columns={["Stage", "People", "Stage loss", "From prior stage", "Of cohort"]}
-      rows={rows.map(({ stage, people }, index) => {
-        const before = rows[index - 1]?.people;
-        return [
-          stage, count(people), count(before == null ? null : before - people),
-          percent(rate(people, before ?? null)), percent(rate(people, first ?? null)),
-        ];
-      })}
+      rows={plot.map((row) => [row.label, count(row.people), count(row.loss), percent(row.fromPrevious), percent(row.ofCohort)])}
     >
       <CartesianPlot
-        rows={rows.map(({ stage, people }) => ({ label: stage, people }))}
-        horizontal axisWidth={104} series={[{ key: "people", name: "People" }]}
+        rows={plot}
+        horizontal axisWidth={90} series={[{ key: "people", name: "People", colorFor: (row) => row === biggestLoss ? palette[3] : palette[0] }]}
+        legend={[{ name: "People remaining", color: palette[0] }, ...(biggestLoss ? [{ name: "Largest loss", color: palette[3] }] : [])]}
+        tooltipDetails={[{ key: "loss", label: "Lost at stage", format: count }, { key: "ofCohort", label: "Of cohort", format: percent }]}
         format={count} compact={formatNumber(locale, { notation: "compact" })}
       />
     </ChartFrame>

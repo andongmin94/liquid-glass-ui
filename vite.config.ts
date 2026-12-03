@@ -1,9 +1,29 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { getRegistryDocument } from "./scripts/registry.mjs";
 
-export default defineConfig({
+// Vite discovers import.meta.glob demos only when someone visits them. Prepare
+// their library entry points together so opening a new demo won't reload its peers.
+function demoDependencies() {
+  const src = fileURLToPath(new URL("./src/", import.meta.url));
+  const packages = new Set<string>();
+  for (const path of readdirSync(src, { recursive: true, encoding: "utf8" })) {
+    if (!/\.tsx?$/.test(path)) continue;
+    const source = readFileSync(join(src, path), "utf8");
+    for (const { fileName } of ts.preProcessFile(source, true, true).importedFiles) {
+      if (!fileName.startsWith(".") && !fileName.startsWith("@/")) packages.add(fileName);
+    }
+  }
+  return [...packages];
+}
+
+export default defineConfig(({ command }) => ({
+  optimizeDeps: { include: command === "serve" ? demoDependencies() : [] },
   plugins: [
     react(),
     tailwindcss(),
@@ -26,4 +46,4 @@ export default defineConfig({
       },
     },
   ],
-});
+}));

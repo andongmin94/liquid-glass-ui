@@ -30,7 +30,7 @@ export function ChartInstallDiagnostics({ data, groups = sample, title = "Instal
   const plot = rows.map(({ stage, durationMs }) => {
     const offset = elapsed;
     elapsed += durationMs;
-    return { label: stage, offset: offset / scale, duration: durationMs / scale, elapsed: elapsed / scale };
+    return { label: stage, offset: offset / scale, duration: durationMs / scale, elapsed: elapsed / scale, share: rate(durationMs, total) };
   });
 
   return (
@@ -41,15 +41,20 @@ export function ChartInstallDiagnostics({ data, groups = sample, title = "Instal
       metrics={[
         ["Total duration", duration(total / scale)],
         ["Longest stage", longest?.stage ?? "—"],
-        ["Longest duration", duration(longest ? longest.durationMs / scale : null)],
+        ["Trace share", percent(rate(longest?.durationMs, total))],
       ]}
+      insight={longest && <><strong>{longest.stage}</strong> took {duration(longest.durationMs / scale)} of the {duration(total / scale)} trace.</>}
       columns={["Stage", "Start", "Duration", "Elapsed", "Share"]}
-      rows={plot.map((row, index) => [row.label, duration(row.offset), duration(row.duration), duration(row.elapsed), percent(rate(rows[index].durationMs, total))])}
+      rows={plot.map((row) => [row.label, duration(row.offset), duration(row.duration), duration(row.elapsed), percent(row.share)])}
     >
       <CartesianPlot rows={plot} horizontal axisWidth={92} series={[
         { key: "offset", name: "Start", stack: "trace", spacer: true },
-        { key: "duration", name: "Stage duration", stack: "trace", color: palette[0] },
-      ]} format={duration} />
+        { key: "duration", name: "Stage duration", stack: "trace", color: palette[0], colorFor: (row) =>
+          row.duration === (longest?.durationMs ?? -1) / scale ? palette[3] : palette[0] },
+      ]} format={duration}
+        legend={[{ name: "Stage duration", color: palette[0] }, { name: "Longest stage", color: palette[3] }]}
+        tooltipDetails={[{ key: "offset", label: "Start", format: duration }, { key: "share", label: "Trace share", format: percent }]}
+      />
     </ChartFrame>
   );
 }

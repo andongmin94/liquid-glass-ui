@@ -22,26 +22,31 @@ export function ChartBuildDuration({
   const [series, setSeries] = useState<(typeof options)[number]["value"]>("both");
   const seconds = formatNumber(locale, { style: "unit", unit: "second", unitDisplay: "short", maximumFractionDigits: 2 });
   const count = formatNumber(locale);
-  const saved = sum(rows, ({ coldSeconds, cachedSeconds }) => coldSeconds - cachedSeconds);
+  const plot = rows.map((row) => ({ ...row, saved: row.coldSeconds - row.cachedSeconds }));
+  const saved = sum(plot, (row) => row.saved);
   const exceeded = rows.filter((row) => row.coldSeconds > budgetSeconds).length;
+  const coldMean = rows.length ? sum(rows, (row) => row.coldSeconds) / rows.length : null;
+  const cachedMean = rows.length ? sum(rows, (row) => row.cachedSeconds) / rows.length : null;
 
   return (
     <ChartFrame
       title={title}
-      description="Compare paired build runs to see how much time the cache saves and when a cold run exceeds budget."
+      description="Compare paired cold and cached builds against the cold-run budget."
       controls={<>{selector}<ChartSelect label="Visible series" value={series} items={options} onChange={setSeries} /></>}
       metrics={[
-        ["Mean time saved", seconds(rows.length ? saved / rows.length : null)],
+        ["Mean time saved", seconds(rows.length ? saved / rows.length : null), saved < 0 ? "caution" : "positive"],
         ["Total time saved", seconds(rows.length ? saved : null)],
-        ["Cold runs over budget", `${count(exceeded)} / ${count(rows.length)}`],
+        ["Over budget", `${count(exceeded)} / ${count(rows.length)}`, exceeded ? "caution" : undefined],
       ]}
+      insight={<><strong>Mean cold {seconds(coldMean)} · cached {seconds(cachedMean)}.</strong> Savings and budget counts use all paired runs.</>}
       columns={["Build", "Cold", "Cached", "Time saved"]}
-      rows={rows.map(({ label, coldSeconds, cachedSeconds }) => [label, seconds(coldSeconds), seconds(cachedSeconds), seconds(coldSeconds - cachedSeconds)])}
+      rows={plot.map((row) => [row.label, seconds(row.coldSeconds), seconds(row.cachedSeconds), seconds(row.saved)])}
     >
-      <CartesianPlot rows={[...rows]} series={[
+      <CartesianPlot rows={plot} series={[
         ...(series !== "cached" ? [{ key: "coldSeconds", name: "Cold build", kind: "line" as const, color: palette[0] }] : []),
         ...(series !== "cold" ? [{ key: "cachedSeconds", name: "Cached build", kind: "line" as const, color: palette[1], dash: "6 3" }] : []),
-      ]} reference={{ value: budgetSeconds, label: `Budget · ${seconds(budgetSeconds)}` }} format={seconds} />
+      ]} reference={{ value: budgetSeconds, label: `Budget · ${seconds(budgetSeconds)}`, color: "var(--lg-danger)" }} format={seconds}
+        tooltipDetails={series === "both" ? [{ key: "saved", label: "Time saved", format: seconds }] : undefined} />
     </ChartFrame>
   );
 }

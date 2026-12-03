@@ -35,48 +35,55 @@ export function ChartWorkAllocation({ data, groups = sample, title = "Work alloc
   return (
     <ChartFrame
       title={title}
-      description="Inspect the hours assigned to a workstream while keeping its share of the whole visible."
+      description="Compare planned hours by workstream. Select a slice or a workstream to inspect it."
       controls={selector}
-      metrics={[
-        ["Planned time", hours(total)],
-        ["Selected workstream", active?.workstream ?? "All"],
-        ["Selected share", percent(rate(active?.hours ?? total, total))],
-      ]}
+      insight={active
+        ? <><strong>{active.workstream}</strong> accounts for {hours(active.hours)} of {hours(total)} planned.</>
+        : <><strong>{hours(total)} planned</strong> across {formatNumber(locale)(rows.length)} workstreams.</>}
       columns={["Workstream", "Planned hours", "Share"]}
       rows={rows.map((row) => [row.workstream, hours(row.hours), percent(rate(row.hours, total))])}
       hasPlot={total > 0}
     >
-      <ul className="lq-chart-legend" aria-label="Inspect a workstream">
-        {rows.map(({ workstream }, index) => (
-          <li key={workstream}>
-            <button type="button" aria-pressed={active?.workstream === workstream} onClick={() => select(workstream)}>
-              <i style={{ color: palette[index % palette.length] }} aria-hidden="true" />{workstream}
-            </button>
-          </li>
-        ))}
-      </ul>
-      <ChartContainer>
-        <PieChart accessibilityLayer>
-          <Pie
-            data={plot}
-            dataKey="hours"
-            nameKey="label"
-            innerRadius="52%"
-            outerRadius="80%"
-            paddingAngle={2}
-            stroke="var(--lq-plot-bg)"
-            isAnimationActive={false}
-            onClick={(_point, index) => select(plot[index].label)}
-          >
-            {plot.map(({ label }, index) => (
-              <Cell key={label} fill={palette[index % palette.length]} fillOpacity={active && active.workstream !== label ? 0.42 : 1} />
+      <figure className="lq-chart-figure lq-chart-allocation">
+        <div className="lq-chart-donut">
+          <ChartContainer>
+            <PieChart accessibilityLayer>
+              <Pie
+                data={plot}
+                dataKey="hours"
+                nameKey="label"
+                innerRadius="62%"
+                outerRadius="88%"
+                paddingAngle={2}
+                stroke="var(--lq-plot-bg)"
+                isAnimationActive={false}
+                onClick={(_point, index) => select(plot[index].label)}
+              >
+                {plot.map(({ label }, index) => (
+                  <Cell key={label} fill={palette[index % palette.length]} fillOpacity={active && active.workstream !== label ? 0.42 : 1} />
+                ))}
+              </Pie>
+              <ChartTooltip cursor={false} content={<ChartTooltipContent labelKey="label" formatter={(value) => [
+                `${hours(value)} · ${percent(rate(value, total))}`, "Planned",
+              ]} />} />
+            </PieChart>
+          </ChartContainer>
+          <div className="lq-chart-donut-center" aria-hidden="true">
+            <strong>{hours(active?.hours ?? total)}</strong>
+            <span>{active ? `${percent(rate(active.hours, total))} of total` : "Total planned"}</span>
+          </div>
+        </div>
+        <ul className="lq-chart-legend lq-chart-allocation-list" aria-label="Inspect a workstream">
+          {rows.map(({ workstream, hours }, index) => (
+            <li key={workstream}>
+              <button type="button" aria-pressed={active?.workstream === workstream} onClick={() => select(workstream)}>
+                <i style={{ color: palette[index % palette.length] }} aria-hidden="true" />
+                <span>{workstream}</span><b>{percent(rate(hours, total))}</b>
+              </button>
+            </li>
             ))}
-          </Pie>
-          <ChartTooltip cursor={false} content={<ChartTooltipContent labelKey="label" formatter={(value) => [
-            `${hours(value)} · ${percent(rate(value, total))}`, "Planned",
-          ]} />} />
-        </PieChart>
-      </ChartContainer>
+        </ul>
+      </figure>
     </ChartFrame>
   );
 }

@@ -4,7 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import {
   Area, Bar, CartesianGrid, Cell, ComposedChart, Line, ReferenceLine, XAxis, YAxis,
 } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "./chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartTooltipDetail } from "./chart";
 
 export type ChartGroup<T> = { label: string; data: readonly T[] };
 export type ChartRecipeProps<T> = {
@@ -70,11 +70,12 @@ export function useChartData<T>(data: readonly T[] | undefined, groups: readonly
   return { rows, selector };
 }
 
-export function ChartFrame({ title, description, controls, metrics, columns, rows, children, hasPlot = rows.length > 0 }: {
+export function ChartFrame({ title, description, controls, metrics, insight, columns, rows, children, hasPlot = rows.length > 0 }: {
   title: string;
   description: string;
   controls?: ReactNode;
-  metrics?: readonly (readonly [string, ReactNode])[];
+  metrics?: readonly (readonly [string, ReactNode, ("positive" | "caution")?])[];
+  insight?: ReactNode;
   columns: readonly string[];
   rows: readonly (readonly ReactNode[])[];
   children: ReactNode;
@@ -92,10 +93,11 @@ export function ChartFrame({ title, description, controls, metrics, columns, row
       </header>
       {metrics && (
         <ul className="lq-chart-metrics" aria-label="Summary" aria-live="polite">
-          {metrics.map(([label, value]) => <li key={label}><span>{label}</span><strong>{value}</strong></li>)}
+          {metrics.map(([label, value, tone]) => <li key={label} data-tone={tone}><span>{label}</span><strong>{value}</strong></li>)}
         </ul>
       )}
       {hasPlot ? children : <p className="lq-chart-empty" role="status">No observations to plot.</p>}
+      {hasPlot && insight && <p className="lq-chart-insight" aria-live="polite">{insight}</p>}
       {rows.length > 0 && (
         <details className="lq-chart-data">
           <summary>View exact data</summary>
@@ -126,10 +128,12 @@ type Series = {
   kind?: "bar" | "line" | "area";
   dash?: string;
   stack?: string;
-  colorByValue?: boolean;
+  colorFor?: (row: ChartRow) => string;
+  fillOpacity?: number;
   spacer?: boolean;
 };
-type Reference = { value: number; label?: string };
+type Reference = { value: number; label?: string; color?: string };
+type LegendItem = { name: string; color: string; indicator?: "dot" | "line" | "dashed" };
 
 function shorten(value: string, limit: number) {
   return value.length > limit ? `${value.slice(0, limit - 1)}…` : value;
@@ -137,7 +141,7 @@ function shorten(value: string, limit: number) {
 
 export function CartesianPlot({
   rows, series, reference, domain = [0, "auto"], horizontal, format, compact = format,
-  axisWidth = 56, labelLimit = 12, minTickGap = 18, fillBar,
+  axisWidth = 56, labelLimit = 12, minTickGap = 18, ticks, tooltipDetails, legend,
 }: {
   rows: ChartRow[];
   series: readonly Series[];
@@ -149,9 +153,11 @@ export function CartesianPlot({
   axisWidth?: number;
   labelLimit?: number;
   minTickGap?: number;
-  fillBar?: string;
+  ticks?: number[];
+  tooltipDetails?: readonly ChartTooltipDetail[];
+  legend?: readonly LegendItem[];
 }) {
-  const numericTicks = { type: "number" as const, domain, tickFormatter: compact };
+  const numericTicks = { type: "number" as const, domain, ticks, tickFormatter: compact };
   const categoryTicks = {
     type: "category" as const,
     dataKey: "label",
@@ -159,17 +165,21 @@ export function CartesianPlot({
     tickFormatter: (value: string) => shorten(value, labelLimit),
   };
   const axes = { tick: axisText, tickLine: false, axisLine: false };
-  const visible = series.filter((entry) => !entry.spacer);
+  const legendItems: readonly LegendItem[] = legend ?? series.filter((entry) => !entry.spacer).map((entry, index) => ({
+    name: entry.name,
+    color: entry.color ?? palette[index % palette.length],
+    indicator: entry.dash ? "dashed" : entry.kind === "line" ? "line" : "dot",
+  }));
   return (
-    <>
+    <figure className="lq-chart-figure">
       <ul className="lq-chart-legend" aria-label="Series">
-        {visible.map((entry, index) => (
-          <li key={entry.key}>
-            <i style={{ color: entry.color ?? palette[index % palette.length] }} aria-hidden="true" data-indicator={entry.dash ? "dashed" : entry.kind === "line" ? "line" : "dot"} />
+        {legendItems.map((entry) => (
+          <li key={entry.name}>
+            <i style={{ color: entry.color }} aria-hidden="true" data-indicator={entry.indicator} />
             {entry.name}
           </li>
         ))}
-        {reference?.label && <li><i style={{ color: budgetStroke }} aria-hidden="true" data-indicator="dashed" />{reference.label}</li>}
+        {reference?.label && <li><i style={{ color: reference.color ?? budgetStroke }} aria-hidden="true" data-indicator="dashed" />{reference.label}</li>}
       </ul>
       <ChartContainer>
         <ComposedChart
@@ -181,7 +191,7 @@ export function CartesianPlot({
           <CartesianGrid horizontal={!horizontal} vertical={Boolean(horizontal)} stroke={gridStroke} strokeDasharray="3 4" />
           <XAxis {...axes} {...(horizontal ? numericTicks : categoryTicks)} />
           <YAxis {...axes} {...(horizontal ? categoryTicks : numericTicks)} width={axisWidth} />
-          <ChartTooltip content={<ChartTooltipContent formatter={(value) => value == null ? "—" : format(value)} />} />
+          <ChartTooltip content={<ChartTooltipContent details={tooltipDetails} formatter={(value) => value == null ? "—" : format(value)} />} />
           {series.map((entry, index) => {
             const color = entry.color ?? palette[index % palette.length];
             if (entry.kind === "line") {
@@ -195,15 +205,17 @@ export function CartesianPlot({
                 key={entry.key}
                 dataKey={entry.key}
                 name={entry.name}
-                fill={entry.spacer ? "transparent" : fillBar ?? color}
+                fill={entry.spacer ? "transparent" : color}
+                fillOpacity={entry.fillOpacity}
+                stroke={entry.fillOpacity ? color : undefined}
                 stackId={entry.stack}
                 maxBarSize={48}
-                radius={entry.colorByValue || entry.stack ? 0 : horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]}
+                radius={entry.stack ? 0 : horizontal ? [0, 4, 4, 0] : entry.colorFor ? 3 : [4, 4, 0, 0]}
                 tooltipType={entry.spacer ? "none" : undefined}
                 isAnimationActive={false}
               >
-                {entry.colorByValue && rows.map((row, i) => (
-                  <Cell key={i} fill={Number(row[entry.key]) < 0 ? palette[3] : palette[0]} />
+                {entry.colorFor && rows.map((row, i) => (
+                  <Cell key={i} fill={entry.colorFor?.(row)} />
                 ))}
               </Bar>
             );
@@ -211,7 +223,7 @@ export function CartesianPlot({
           {reference && (
             <ReferenceLine
               {...(horizontal ? { x: reference.value } : { y: reference.value })}
-              stroke={budgetStroke}
+              stroke={reference.color ?? budgetStroke}
               strokeDasharray={reference.label ? "5 4" : undefined}
               strokeWidth={1.6}
               ifOverflow="extendDomain"
@@ -219,6 +231,6 @@ export function CartesianPlot({
           )}
         </ComposedChart>
       </ChartContainer>
-    </>
+    </figure>
   );
 }

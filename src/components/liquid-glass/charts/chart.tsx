@@ -50,6 +50,7 @@ export function ChartContainer({ config = {}, children, className, style, ...pro
 }
 
 type TooltipProps = TooltipContentProps<number, string>;
+export type ChartTooltipDetail = { key: string; label: string; format(value: number): React.ReactNode };
 type ContentProps = Partial<Pick<TooltipProps, "active" | "payload" | "label" | "labelFormatter" | "formatter">> & {
   hideLabel?: boolean;
   hideIndicator?: boolean;
@@ -57,11 +58,12 @@ type ContentProps = Partial<Pick<TooltipProps, "active" | "payload" | "label" | 
   nameKey?: string;
   labelKey?: string;
   className?: string;
+  details?: readonly ChartTooltipDetail[];
 };
 
 export function ChartTooltipContent({
   active, payload, label, labelFormatter, formatter, hideLabel, hideIndicator,
-  indicator = "dot", nameKey, labelKey, className,
+  indicator = "dot", nameKey, labelKey, className, details,
 }: ContentProps) {
   const config = React.useContext(ChartContext);
   const visible = payload?.filter((entry) => entry.type !== "none" && entry.value != null);
@@ -70,6 +72,10 @@ export function ChartTooltipContent({
   const labelValue = labelKey
     ? config[labelKey]?.label ?? visible[0].payload?.[labelKey]
     : config[String(label)]?.label ?? label ?? visible[0].name;
+  const detailRows = details?.flatMap(({ key, label, format }) => {
+    const value = visible[0].payload?.[key];
+    return typeof value === "number" ? [{ key, label, value: format(value) }] : [];
+  });
 
   return (
     <div className={`lq-chart-tooltip ${className ?? ""}`} role="status">
@@ -95,6 +101,9 @@ export function ChartTooltipContent({
           );
         })}
       </ul>
+      {Boolean(detailRows?.length) && <dl className="lq-chart-tooltip-details">
+        {detailRows?.map(({ key, label, value }) => <div key={key}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>}
     </div>
   );
 }

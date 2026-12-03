@@ -32,14 +32,18 @@ export function ChartReleaseActivity({ data, groups = sample, title = "Release a
     label: release,
     installs: share ? rate(installs, installs + updates) : installs,
     updates: share ? rate(updates, installs + updates) : updates,
+    totalEvents: installs + updates,
+    updateShare: rate(updates, installs + updates),
   }));
+  const totals = [["Total events", count(installs + updates)], ["New installs", count(installs)], ["Update share", percent(rate(updates, installs + updates))]] as const;
 
   return (
     <ChartFrame
       title={title}
       description="New installs and updates for each release. Switch between activity volume and each event's share."
       controls={<>{selector}<ChartSelect label="View" value={view} items={options} onChange={setView} /></>}
-      metrics={[["Total events", count(installs + updates)], ["New installs", count(installs)], ["Update share", percent(rate(updates, installs + updates))]]}
+      metrics={share ? [totals[2], totals[0], totals[1]] : totals}
+      insight={share ? "Each release is normalized to 100% of its events. Exact counts are available below." : "The top of the stack is the total events for each release."}
       columns={["Release", "New installs", "Updates", "Update share"]}
       rows={rows.map(({ release, updates, installs }) => [release, count(installs), count(updates), percent(rate(updates, updates + installs))])}
       hasPlot={plot.some((row) => row.installs != null)}
@@ -47,7 +51,11 @@ export function ChartReleaseActivity({ data, groups = sample, title = "Release a
       <CartesianPlot rows={plot} series={[
         { key: "installs", name: "New installs", kind: "area", color: palette[0], stack: "events" },
         { key: "updates", name: "Updates", kind: "area", color: palette[1], stack: "events", dash: "6 3" },
-      ]} domain={share ? [0, 1] : [0, "auto"]} format={share ? percent : count} />
+      ]} domain={share ? [0, 1] : [0, "auto"]} format={share ? percent : count}
+        tooltipDetails={share
+          ? [{ key: "totalEvents", label: "Total events", format: count }]
+          : [{ key: "totalEvents", label: "Total events", format: count }, { key: "updateShare", label: "Update share", format: percent }]}
+      />
     </ChartFrame>
   );
 }

@@ -26,23 +26,35 @@ export function ChartChannel({ data, groups = [{ label: "This month", data: samp
   const plot = rows.map(({ channel, visits, converted }) => ({ label: channel, visits, converted, conversion: rate(converted, visits) }));
   const visits = sum(rows, (row) => row.visits);
   const converted = sum(rows, (row) => row.converted);
+  const ranked = [...plot].sort((first, second) => (second[metric] ?? -1) - (first[metric] ?? -1));
+  const leader = ranked.find((row) => row[metric] != null);
+  const selected = options.find((option) => option.value === metric)!;
+  const display = metric === "conversion" ? percent : count;
+  const metrics = {
+    visits: ["Visits", count(visits)],
+    converted: ["Converted visits", count(converted)],
+    conversion: ["Conversion rate", percent(rate(converted, visits))],
+  } as const;
 
   return (
     <ChartFrame
       title={title}
-      description="Compare acquisition channels by visits, converted visits, or conversion rate."
+      description="Rank acquisition channels by traffic, converted visits, or conversion rate."
       controls={<>{selector}<ChartSelect label="Channel metric" value={metric} items={options} onChange={setMetric} /></>}
-      metrics={[["Visits", count(visits)], ["Converted", count(converted)], ["Conversion rate", percent(rate(converted, visits))]]}
+      metrics={[metrics[metric], ...options.filter((option) => option.value !== metric).map((option) => metrics[option.value])]}
+      insight={leader && <><strong>{leader.label}</strong> leads on {selected.label.toLowerCase()} with {display(leader[metric])}.</>}
       columns={["Channel", "Visits", "Converted", "Conversion rate"]}
-      rows={plot.map((row) => [row.label, count(row.visits), count(row.converted), percent(row.conversion)])}
+      rows={ranked.map((row) => [row.label, count(row.visits), count(row.converted), percent(row.conversion)])}
       hasPlot={plot.some((row) => row[metric] != null)}
     >
       <CartesianPlot
-        rows={plot} horizontal axisWidth={100}
-        series={[{ key: metric, name: options.find((option) => option.value === metric)!.label }]}
-        domain={metric === "conversion" ? [0, 1] : [0, "auto"]}
-        format={metric === "conversion" ? percent : count}
+        rows={ranked} horizontal axisWidth={92}
+        series={[{ key: metric, name: selected.label }]}
+        format={display}
         compact={metric === "conversion" ? percent : formatNumber(locale, { notation: "compact" })}
+        tooltipDetails={options.filter((option) => option.value !== metric).map(({ value, label }) => (
+          { key: value, label, format: value === "conversion" ? percent : count }
+        ))}
       />
     </ChartFrame>
   );

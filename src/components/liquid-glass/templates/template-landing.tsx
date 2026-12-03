@@ -1,13 +1,16 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { Bell, Check, ClipboardList, Layers3 } from "lucide-react";
+import { Bell, CalendarDays, Check, ClipboardList, Layers3 } from "lucide-react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../accordion";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../dialog";
+import { GlassSurface } from "../glass-theme";
 import { Input } from "../input";
 import { Switch } from "../switch";
 import { localSave, Panel, Workspace } from "./workspace";
+import "./landing.css";
 
 export type LandingPlan = { id: string; name: string; description: string; monthly: number; yearly: number; features: readonly string[] };
 export type PlanSelection = { plan: LandingPlan; billing: "monthly" | "yearly"; email: string };
@@ -20,10 +23,33 @@ const demoPlans: LandingPlan[] = [
 ];
 
 const features = [
-  { Icon: Layers3, title: "A shared record", text: "See decisions, open questions, and next steps together in a project update." },
-  { Icon: ClipboardList, title: "Clear handoffs", text: "Give each team member enough context they can pick up the next task." },
-  { Icon: Bell, title: "Quiet reminders", text: "Nudge the right people before a review without filling their inboxes." },
+  { Icon: Layers3, title: "Capture decisions", text: "Keep the decision, the reason behind it, and the owner in the same place." },
+  { Icon: ClipboardList, title: "Hand off with context", text: "Send one update with the work ready for review, open questions, and next steps." },
+  { Icon: Bell, title: "Send timely reminders", text: "Give teammates a heads-up before their review is due." },
 ];
+
+const questions = [
+  { id: "billing", question: "How does yearly billing work?", answer: "Switch to yearly billing in the plan comparison to see the full price for the year before you request a plan." },
+  { id: "compare", question: "Where can I compare workspace and sharing options?", answer: "Look at the included features on each plan card. Compare the workspace limits, permissions, and review options your team needs." },
+  { id: "request", question: "What goes into a plan request?", answer: "Your work email, selected plan, and billing period. The form shows the selected plan and billing period before you submit." },
+];
+
+function WeeklyUpdate({ product }: { product: string }) {
+  return <figure className="lq-landing-art" aria-label="Example weekly update for the billing redesign">
+    <div className="lq-landing-document">
+      <div className="lq-landing-document-brand">{product}<span>Team updates</span></div>
+      <div className="lq-landing-document-copy">
+        <p>Billing redesign <span aria-hidden="true">/</span> 12–16 October</p>
+        <strong>Weekly handoff</strong>
+        <ul>
+          <li><Check size={15} aria-hidden /><div><b>Approved</b><span>Keep invoice history available after cancellation.</span></div></li>
+          <li><ClipboardList size={15} aria-hidden /><div><b>Ready for review</b><span>Renewal reminder and plan-change copy.</span></div></li>
+        </ul>
+      </div>
+    </div>
+    <GlassSurface className="lq-landing-reminder"><CalendarDays size={17} aria-hidden /><div><strong>Next check-in</strong><span>Thursday at 16:00</span></div></GlassSurface>
+  </figure>;
+}
 
 function PlanDialog({ plan, yearly, submitPlan }: { plan: LandingPlan; yearly: boolean; submitPlan: NonNullable<LandingTemplateProps["onSelectPlan"]> }) {
   const busy = useRef(false);
@@ -69,22 +95,31 @@ export function LandingTemplate({ product = "Daymark", plans = demoPlans, curren
   const [yearly, setYearly] = useState(false);
   const money = new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 0 });
 
-  return <Workspace brand={product} title="Good work deserves a clear update." description="Give your team one place for project notes, release decisions, and the work that comes next." navigation={<nav className="lq-workspace-nav" aria-label="Product sections"><a href={`#${id}-features`}>Features</a><a href={`#${id}-plans`}>Pricing</a></nav>}>
-    <section className="lq-workspace-feature">
-      <div className="lq-workspace-copy"><h2>Start the week with everyone in sync.</h2><p>Capture the work as it happens. Share a clean project update when your team is ready.</p><a className="lq-workspace-link" href={`#${id}-plans`}>See plans</a></div>
-      <div className="lq-workspace-heroart"><div className="lq-workspace-mock" aria-label="Sample weekly update"><strong>Release 24 · Weekly update</strong><div><span>Decisions shared</span><b>8</b></div><div><span>Ready for review</span><b>4</b></div><div><span>Next check-in</span><b>Thursday</b></div></div></div>
+  return <Workspace brand={product} className="lq-landing-page" navigation={<nav className="lq-workspace-nav" aria-label="Product sections"><a href={`#${id}-features`}>Features</a><a href={`#${id}-plans`}>Pricing</a></nav>} intro={
+    <header className="lq-landing-hero">
+      <div className="lq-landing-headline">
+        <h1>Good work deserves a clear update.</h1>
+        <p>Share decisions, work ready for review, and the next handoff in one weekly update.</p>
+        <div className="lq-landing-actions"><a className="lq-landing-cta" href={`#${id}-plans`}>See plans</a><a className="lq-workspace-link" href={`#${id}-features`}>How it works</a></div>
+      </div>
+      <WeeklyUpdate product={product} />
+    </header>
+  }>
+    <section className="lq-landing-section" id={`${id}-features`} aria-labelledby={`${id}-feature-heading`}>
+      <div className="lq-landing-section-heading"><h2 id={`${id}-feature-heading`}>From decision to handoff</h2><p>Build the update as work happens, then share it in one place.</p></div>
+      <div className="lq-landing-feature-grid">{features.map(({ Icon, title, text }) => <article key={title}><span className="lq-workspace-mark"><Icon size={20} aria-hidden /></span><h3>{title}</h3><p>{text}</p></article>)}</div>
     </section>
-    <section className="lq-workspace-form" id={`${id}-features`} aria-labelledby={`${id}-feature-heading`}>
-      <h2 className="lq-workspace-subhead" id={`${id}-feature-heading`}>Built around the way your team works</h2>
-      <div className="lq-workspace-grid">{features.map(({ Icon, title, text }) => <Panel key={title} title={title}><span className="lq-workspace-mark"><Icon size={22} aria-hidden /></span><p>{text}</p></Panel>)}</div>
-    </section>
-    <section className="lq-workspace-form" id={`${id}-plans`} aria-labelledby={`${id}-pricing-heading`}>
-      <div className="lq-workspace-heading"><h2 className="lq-workspace-subhead" id={`${id}-pricing-heading`}>Simple pricing for projects of any size</h2><label className="lq-workspace-inline"><Switch checked={yearly} onCheckedChange={setYearly} aria-label="Yearly billing" /> Yearly billing</label></div>
-      <div className="lq-workspace-grid">{plans.map(plan => <Panel key={plan.id} title={plan.name} description={plan.description} action={plan.id === "studio" && <Badge variant="outline">For teams</Badge>}>
+    <section className="lq-landing-section" id={`${id}-plans`} aria-labelledby={`${id}-pricing-heading`}>
+      <div className="lq-workspace-heading lq-landing-section-heading"><div><h2 id={`${id}-pricing-heading`}>Choose a plan</h2><p>Compare annual and monthly costs before requesting access.</p></div><label className="lq-landing-billing"><Switch checked={yearly} onCheckedChange={setYearly} aria-label="Yearly billing" /> Yearly billing</label></div>
+      <div className="lq-workspace-grid lq-landing-plans">{plans.map(plan => <Panel key={plan.id} className={plan.id === "studio" ? "lq-landing-plan-featured" : undefined} title={plan.name} description={plan.description} action={plan.id === "studio" && <Badge variant="outline">For teams</Badge>}>
         <p><strong className="lq-workspace-price">{money.format(yearly ? plan.yearly : plan.monthly)}</strong> <span className="lq-workspace-muted">/ {yearly ? "year" : "month"}</span></p>
         <ul className="lq-workspace-list">{plan.features.map(feature => <li className="lq-workspace-row" key={feature}><span className="lq-workspace-inline"><Check size={15} aria-hidden />{feature}</span></li>)}</ul>
         <div><PlanDialog plan={plan} yearly={yearly} submitPlan={onSelectPlan} /></div>
       </Panel>)}</div>
+    </section>
+    <section className="lq-landing-section lq-landing-faq" aria-labelledby={`${id}-questions`}>
+      <div className="lq-landing-section-heading"><h2 id={`${id}-questions`}>Questions before you start</h2></div>
+      <Accordion>{questions.map(({ id, question, answer }) => <AccordionItem key={id} value={id}><AccordionTrigger>{question}</AccordionTrigger><AccordionContent>{answer}</AccordionContent></AccordionItem>)}</Accordion>
     </section>
   </Workspace>;
 }

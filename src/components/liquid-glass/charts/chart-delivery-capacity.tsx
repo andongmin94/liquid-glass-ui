@@ -28,25 +28,38 @@ export function ChartDeliveryCapacity({ data, groups = sample, title = "Delivery
   const plot = rows.map(({ period, planned, delivered }) => ({ label: period, planned, delivered, variance: delivered - planned }));
   const variance = view === "variance";
   const ceiling = plot.reduce((value, row) => Math.max(value, Math.abs(row.variance)), 1);
+  const behind = plot.filter((row) => row.variance < 0).length;
+  const ahead = plot.filter((row) => row.variance > 0).length;
+  const totals = [
+    ["Delivered", count(delivered)],
+    ["Planned", count(planned)],
+    ["Net variance", signed(delivered - planned), delivered < planned ? "caution" : delivered > planned ? "positive" : undefined],
+  ] as const;
 
   return (
     <ChartFrame
       title={title}
-      description="Compare planned and delivered items. Variance is delivered minus planned, shown around zero."
+      description="Compare planned and delivered items by period or inspect the difference from plan."
       controls={<>{selector}<ChartSelect label="View" value={view} items={options} onChange={setView} /></>}
-      metrics={[["Planned", count(planned)], ["Delivered", count(delivered)], ["Net variance", signed(delivered - planned)]]}
+      metrics={variance ? [totals[2], totals[0], totals[1]] : totals}
+      insight={<><strong>{count(ahead)} above · {count(behind)} below plan.</strong> Variance is delivered minus planned.</>}
       columns={["Period", "Planned", "Delivered", "Variance"]}
       rows={plot.map(({ label, planned, delivered, variance }) => [label, count(planned), count(delivered), signed(variance)])}
     >
       <CartesianPlot rows={plot} series={variance ? [
-        { key: "variance", name: "Variance", color: palette[0], colorByValue: true },
+        { key: "variance", name: "Variance", color: palette[0], colorFor: (row) => Number(row.variance) < 0 ? palette[3] : palette[0] },
       ] : [
         { key: "planned", name: "Planned", color: palette[1] },
         { key: "delivered", name: "Delivered", color: palette[0] },
       ]}
-      reference={variance ? { value: 0 } : undefined}
+      reference={variance ? { value: 0, color: "var(--lq-plot-text)" } : undefined}
+      legend={variance ? [{ name: "Above plan", color: palette[0] }, { name: "Below plan", color: palette[3] }] : undefined}
       domain={variance ? [-ceiling, ceiling] : [0, "auto"]}
-      format={variance ? signed : count} />
+      format={variance ? signed : count}
+      tooltipDetails={variance
+        ? [{ key: "planned", label: "Planned", format: count }, { key: "delivered", label: "Delivered", format: count }]
+        : [{ key: "variance", label: "Variance", format: signed }]}
+      />
     </ChartFrame>
   );
 }

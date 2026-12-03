@@ -6,15 +6,16 @@ import { Button } from "../button";
 import { GlassSurface } from "../glass-theme";
 import "./template.css";
 
-export function Workspace({ children, brand, title, description, actions, navigation, className = "" }: {
+type WorkspaceProps = {
   children: ReactNode;
   brand: string;
-  title: string;
-  description: string;
-  actions?: ReactNode;
   navigation?: ReactNode;
   className?: string;
-}) {
+} & ({ title: string; description: string; actions?: ReactNode; intro?: never } | {
+  intro: ReactNode; title?: never; description?: never; actions?: never;
+});
+
+export function Workspace({ children, brand, title, description, actions, navigation, intro, className = "" }: WorkspaceProps) {
   return <section data-lq className={`lq-workspace ${className}`}>
     <header className="lq-workspace-chrome">
       <GlassSurface aria-hidden className="lq-workspace-glass" />
@@ -24,10 +25,10 @@ export function Workspace({ children, brand, title, description, actions, naviga
       </div>
     </header>
     <div className="lq-workspace-body">
-      <header className="lq-workspace-heading">
+      {intro ?? <header className="lq-workspace-heading">
         <div><h1>{title}</h1><p>{description}</p></div>
         {actions && <div className="lq-workspace-actions">{actions}</div>}
-      </header>
+      </header>}
       {children}
     </div>
   </section>;

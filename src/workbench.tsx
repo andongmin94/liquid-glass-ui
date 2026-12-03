@@ -13,20 +13,31 @@ type WorkbenchValues = {
   shadow: number;
   motion: number;
 };
-const startingValues: WorkbenchValues = { accent: "#1556c3", opacity: 66, blur: 14, border: "#9caec6", radius: 14, shadow: 14, motion: 220 };
+const lightDefaults: WorkbenchValues = { accent: "#16664e", opacity: 66, blur: 14, border: "#82958a", radius: 14, shadow: 14, motion: 220 };
+const darkDefaults = { ...lightDefaults, accent: "#9edbb7", border: "#617b6b", opacity: 80, shadow: 36 };
+
+function accentText(hex: string) {
+  const luminance = [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
+    const channel = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+    return sum + weight * (channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+  }, 0);
+  return luminance > .179 ? "#000" : "#fff";
+}
 
 export default function Workbench({ mode }: { mode: GlassMode }) {
-  const [values, setValues] = useState(startingValues);
+  const [edits, setEdits] = useState<Partial<WorkbenchValues>>({});
+  const values = { ...(mode === "dark" ? darkDefaults : lightDefaults), ...edits };
+  const shadowColor = mode === "dark" ? "0 0 0" : "19 54 40";
   const [saved, setSaved] = useState(false);
   const tokens = {
     "--lg-accent": values.accent,
-    "--lg-accent-foreground": "#fff",
+    "--lg-accent-foreground": accentText(values.accent),
     "--lg-opacity": `${values.opacity}%`,
     "--lg-blur": `${values.blur}px`,
     "--lg-border": values.border,
     "--lg-radius": `${values.radius}px`,
-    "--lg-shadow": `0 12px 35px rgb(26 51 91 / ${values.shadow}%)`,
-    "--lg-shadow-color": `rgb(26 51 91 / ${values.shadow}%)`,
+    "--lg-shadow": `0 12px 35px rgb(${shadowColor} / ${values.shadow}%)`,
+    "--lg-shadow-color": `rgb(${shadowColor} / ${values.shadow}%)`,
     "--lg-motion": `${values.motion}ms`,
   } as GlassTokens;
   const css = `.my-glass-theme {\n${Object.entries(tokens).map(([key, value]) => `  ${key}: ${value};`).join("\n")}\n}`;
@@ -41,17 +52,17 @@ export default function Workbench({ mode }: { mode: GlassMode }) {
     <div className="directory-head"><span className="category-icon category-components"><SlidersHorizontal size={25} /></span><h1>Theme workbench</h1><p>Tune the material and copy its scoped CSS for your app.</p></div>
     <div className="theme-grid">
       <section className="theme-controls" aria-label="Theme tokens">
-        {(["accent", "border"] as const).map(key => <label key={key}>{key === "accent" ? "Accent color" : "Border color"}<input type="color" value={values[key]} onChange={event => setValues({ ...values, [key]: event.target.value })} /></label>)}
-        {controls.map(({ key, title, unit, min, max }) => <label key={key}>{title}<span className="token-value" aria-hidden="true">{values[key]}{unit}</span><input type="range" aria-label={title} min={min} max={max} value={values[key]} onChange={event => setValues({ ...values, [key]: event.target.valueAsNumber })} /></label>)}
-        <button type="button" className="secondary-action" onClick={() => setValues(startingValues)}>Reset tokens</button>
+        {(["accent", "border"] as const).map(key => <label key={key}>{key === "accent" ? "Accent color" : "Border color"}<input type="color" value={values[key]} onChange={event => setEdits({ ...edits, [key]: event.target.value })} /></label>)}
+        {controls.map(({ key, title, unit, min, max }) => <label key={key}>{title}<span className="token-value" aria-hidden="true">{values[key]}{unit}</span><input type="range" aria-label={title} min={min} max={max} value={values[key]} onChange={event => setEdits({ ...edits, [key]: event.target.valueAsNumber })} /></label>)}
+        <button type="button" className="secondary-action" onClick={() => setEdits({})}>Reset tokens</button>
       </section>
       <div className="theme-result">
-        <MaterialStage><GlassTheme mode={mode} style={tokens}>
+        <MaterialStage scene><GlassTheme mode={mode} style={tokens}>
           <GlassSurface className="workbench-sample">
             <span className="workbench-label">Theme preview</span>
             <h2>Workspace settings</h2>
             <label>Workspace name<input defaultValue="Northstar" onChange={() => setSaved(false)} /></label>
-            <Button variant="primary" className="workbench-action" complete={saved} completeLabel="Saved" onClick={() => setSaved(!saved)}>Save changes</Button>
+            <Button variant="primary" className="workbench-action" complete={saved} completeLabel="Saved" onClick={() => setSaved(true)}>Save changes</Button>
           </GlassSurface>
         </GlassTheme></MaterialStage>
         <CopyBlock text={css} label="Copy theme CSS" />

@@ -1,21 +1,27 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { Badge } from "../badge";
 import { Button } from "../button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../dialog";
 import { Input } from "../input";
 import { Textarea } from "../textarea";
-import { localSave, Panel, Workspace } from "./workspace";
+import { Empty, localSave, Workspace } from "./workspace";
+import "./portfolio.css";
 
 export type PortfolioProject = { id: string; name: string; field: string; year: string; summary: string; story: string; outcomes: readonly string[]; tone: "violet" | "teal" | "rose" };
 export type PortfolioInquiry = { name: string; email: string; brief: string };
 export type PortfolioTemplateProps = { studioName?: string; projects?: readonly PortfolioProject[]; onInquiry?: (inquiry: PortfolioInquiry) => void | Promise<void> };
 
 const demoProjects: PortfolioProject[] = [
-  { id: "interlude", name: "Interlude", field: "Product design", year: "2026", summary: "A calmer way to find an open rehearsal space.", story: "We followed musicians through planning sessions and reworked the booking flow around the two things people needed first: availability and room equipment.", outcomes: ["Reduced the booking flow from six steps to three", "Added keyboard access to the equipment picker"], tone: "violet" },
-  { id: "lattice", name: "Lattice", field: "Design systems", year: "2025", summary: "A design system for an expanding field research team.", story: "We designed shared controls for data entry and review, then tested the system with researchers on small devices and in low-contrast outdoor settings.", outcomes: ["Released 32 documented component patterns", "Created examples for offline and uncertain data"], tone: "teal" },
-  { id: "rosen", name: "Rosen Journal", field: "Editorial", year: "2025", summary: "A reading experience for long-form studio interviews.", story: "The archive lets people find conversations by craft, location, or guest. We set the typography and navigation around reading on the move.", outcomes: ["Launched a topic-led search and archive", "Made articles readable at 320 pixels and 200% zoom"], tone: "rose" },
+  { id: "interlude", name: "Interlude", field: "Product design", year: "2026", summary: "A booking tool for musicians coordinating a room, equipment, and a time that works for everyone.", story: "We followed musicians through planning sessions and found that room availability and equipment were the first decisions, even though the existing flow put those details near the end. We prototyped a single availability view and tested the keyboard path through room and equipment selection.", outcomes: ["Reduced the booking flow from six steps to three", "Added keyboard access to the equipment picker"], tone: "violet" },
+  { id: "lattice", name: "Lattice", field: "Design systems", year: "2025", summary: "Shared interface patterns for a field research team collecting observations offline.", story: "We designed shared controls for data entry and review, then tested the system with researchers on small devices outdoors. The data-entry examples explicitly distinguish observations that haven’t synced from values a researcher actually left blank.", outcomes: ["Released 32 documented component patterns", "Created examples for offline and uncertain data"], tone: "teal" },
+  { id: "rosen", name: "Rosen Journal", field: "Editorial", year: "2025", summary: "An archive for long-form conversations with working artists and designers.", story: "We studied how readers returned to interviews and gave each conversation a topic, searchable guest name, and a linked section outline. The reading view was tested at narrow widths and zoom, with the date and guest information kept close to the title.", outcomes: ["Launched a topic-led search and archive", "Made articles readable at 320 pixels and 200% zoom"], tone: "rose" },
+];
+
+const services = [
+  { name: "Digital products", description: "Research, interface design, and prototypes for a product or a workflow that needs a clearer path." },
+  { name: "Design systems", description: "Component foundations, accessible patterns, and documentation teams can use in everyday work." },
+  { name: "Editorial experience", description: "Content structure, reading, and navigation for archives and publications." },
 ];
 
 function Inquiry({ submitInquiry }: { submitInquiry: NonNullable<PortfolioTemplateProps["onInquiry"]> }) {
@@ -62,23 +68,34 @@ export function PortfolioTemplate({ studioName = "Elsewhere Studio", projects = 
   const id = useId();
   const [active, setActive] = useState<string | null>(null);
 
-  return <Workspace brand={studioName} title="Design for the work people really do." description="An independent practice for digital products, editorial experiences, and design systems." actions={<Inquiry submitInquiry={onInquiry} />} navigation={<nav className="lq-workspace-nav" aria-label="Studio sections"><a href={`#${id}-work`}>Selected work</a><a href={`#${id}-services`}>Services</a></nav>}>
-    <section className="lq-workspace-form" id={`${id}-work`} aria-labelledby={`${id}-work-heading`}>
-      <h2 className="lq-workspace-subhead" id={`${id}-work-heading`}>Selected work</h2>
-      <div className="lq-workspace-grid">{projects.map((project, index) => {
+  return <Workspace brand={studioName} title="Design for the work people really do." description="An independent practice building digital tools, design systems, and reading experiences." className="lq-portfolio-page" actions={<Inquiry submitInquiry={onInquiry} />} navigation={<nav className="lq-workspace-nav" aria-label="Studio sections"><a href={`#${id}-work`}>Selected work</a><a href={`#${id}-services`}>Services</a></nav>}>
+    <section className="lq-portfolio-section" id={`${id}-work`} aria-labelledby={`${id}-work-heading`}>
+      <h2 id={`${id}-work-heading`}>Selected work</h2>
+      {!projects.length && <Empty>Case studies will appear here.</Empty>}
+      <div className="lq-portfolio-projects">{projects.map((project, index) => {
         const panelId = `${id}-case-${index}`;
         const expanded = active === project.id;
-        return <Panel key={project.id}>
-          <div className="lq-workspace-case" data-tone={project.tone}><strong>{project.name}</strong></div>
-          <div className="lq-workspace-inline"><Badge variant="outline">{project.field}</Badge><span className="lq-workspace-muted">{project.year}</span></div>
-          <p>{project.summary}</p>
-          <div><Button size="sm" variant="outline" aria-expanded={expanded} aria-controls={panelId} onClick={() => setActive(expanded ? null : project.id)}>{expanded ? "Close case study" : "Read case study"}</Button></div>
-          <div id={panelId} hidden={!expanded}>
-            <div className="lq-workspace-copy"><p>{project.story}</p><h3 className="lq-workspace-subhead">Outcomes</h3><ul>{project.outcomes.map(outcome => <li key={outcome}>{outcome}</li>)}</ul></div>
+        return <article className="lq-portfolio-project" key={project.id}>
+          <div className="lq-portfolio-cover" data-tone={project.tone} aria-hidden="true">
+            <div className="lq-portfolio-cover-object"><i /><i /><i /><i /><i /><i /></div>
           </div>
-        </Panel>;
+          <div className="lq-portfolio-project-copy">
+            <p className="lq-portfolio-project-meta"><span>{project.field}</span><span>{project.year}</span></p>
+            <h3>{project.name}</h3>
+            <p className="lq-portfolio-summary">{project.summary}</p>
+            {project.outcomes[0] && <p className="lq-portfolio-outcome">{project.outcomes[0]}</p>}
+            <div><Button size="sm" variant="outline" aria-expanded={expanded} aria-controls={panelId} onClick={() => setActive(expanded ? null : project.id)}>{expanded ? "Close case study" : "Read case study"}</Button></div>
+          </div>
+          <div id={panelId} className="lq-portfolio-detail" hidden={!expanded}>
+            <section><h4>Approach</h4><p>{project.story}</p></section>
+            {!!project.outcomes.length && <section><h4>Outcomes</h4><ul>{project.outcomes.map(outcome => <li key={outcome}>{outcome}</li>)}</ul></section>}
+          </div>
+        </article>;
       })}</div>
     </section>
-    <section id={`${id}-services`}><Panel title="Services" description="We work on focused projects with product and content teams."><ul className="lq-workspace-list"><li className="lq-workspace-row"><div><strong>Product and interface design</strong><small>Research, prototyping, accessibility, and testing.</small></div></li><li className="lq-workspace-row"><div><strong>Design systems</strong><small>Reusable foundations, components, and adoption support.</small></div></li><li className="lq-workspace-row"><div><strong>Editorial experience</strong><small>Content structure, reading, and navigation.</small></div></li></ul></Panel></section>
+    <section className="lq-portfolio-section" id={`${id}-services`} aria-labelledby={`${id}-services-heading`}>
+      <h2 id={`${id}-services-heading`}>Services</h2>
+      <dl className="lq-portfolio-services">{services.map(({ name, description }) => <div key={name}><dt>{name}</dt><dd>{description}</dd></div>)}</dl>
+    </section>
   </Workspace>;
 }

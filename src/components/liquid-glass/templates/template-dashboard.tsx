@@ -2,11 +2,13 @@
 
 import { useId, useState } from "react";
 import { Badge } from "../badge";
+import { Button } from "../button";
 import { Checkbox } from "../checkbox";
 import { Input } from "../input";
 import { Progress } from "../progress";
 import { NativeSelect, NativeSelectOption } from "../select";
-import { Empty, Metrics, Pages, Panel, Workspace } from "./workspace";
+import { Empty, Pages, Panel, Workspace } from "./workspace";
+import "./dashboard.css";
 
 export type ProjectTask = { id: string; title: string; owner: string; group: string; done: boolean };
 export type DashboardTemplateProps = {
@@ -25,19 +27,36 @@ const demoTasks: ProjectTask[] = [
   { id: "LD-120", title: "Confirm the release notes with translators", owner: "Nao", group: "Delivery", done: false },
 ];
 
+const statusOptions = [
+  { value: "all", label: "All tasks", option: "All statuses" },
+  { value: "open", label: "Still open", option: "Open" },
+  { value: "complete", label: "Completed", option: "Complete" },
+] as const;
+type TaskStatus = (typeof statusOptions)[number]["value"];
+
 export function DashboardTemplate({ projectName = "Launch dashboard", initialTasks = demoTasks, onTaskChange }: DashboardTemplateProps) {
   const queueId = useId();
   const progressId = useId();
   const [tasks, setTasks] = useState([...initialTasks]);
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState<TaskStatus>("all");
+  const [workstream, setWorkstream] = useState<string>();
   const [page, setPage] = useState(0);
   const completed = tasks.filter(task => task.done).length;
-  const groups = [...new Set(tasks.map(task => task.group))];
+  const open = tasks.length - completed;
+  const percent = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
+  const groupCounts = new Map<string, { total: number; complete: number }>();
+  for (const task of tasks) {
+    const group = groupCounts.get(task.group) ?? { total: 0, complete: 0 };
+    group.total += 1;
+    group.complete += Number(task.done);
+    groupCounts.set(task.group, group);
+  }
+  const search = query.trim().toLowerCase();
   const matches = tasks.filter(task => {
     const matchesStatus = status === "all" || task.done === (status === "complete");
     const haystack = `${task.id} ${task.title} ${task.owner} ${task.group}`.toLowerCase();
-    return matchesStatus && haystack.includes(query.trim().toLowerCase());
+    return matchesStatus && (workstream === undefined || task.group === workstream) && haystack.includes(search);
   });
   const pages = Math.max(1, Math.ceil(matches.length / 5));
   const currentPage = Math.min(page, pages - 1);
@@ -48,33 +67,49 @@ export function DashboardTemplate({ projectName = "Launch dashboard", initialTas
     onTaskChange?.(updated);
   }
 
-  return <Workspace brand="Signal Studio" title={projectName} description="Review the release plan and check off finished work." navigation={<nav className="lq-workspace-nav" aria-label="Project sections"><a href={`#${queueId}`}>Task queue</a><a href={`#${progressId}`}>Progress</a></nav>}>
-    <Metrics items={[
-      { label: "Total tasks", value: tasks.length, detail: "Across all workstreams" },
-      { label: "Completed", value: completed, detail: "Ready for the release" },
-      { label: "Still open", value: tasks.length - completed, detail: "In the current plan" },
-    ]} />
-    <div className="lq-workspace-split">
+  function filterStatus(value: TaskStatus) {
+    setStatus(value);
+    setPage(0);
+  }
+
+  return <Workspace brand="Signal Studio" title={projectName} description="Track what’s ready to ship and what each workstream still needs." className="lq-launch-dashboard" navigation={<nav className="lq-workspace-nav" aria-label="Project sections"><a href={`#${queueId}`}>Task queue</a><a href={`#${progressId}`}>Workstreams</a></nav>}>
+    <div className="lq-dashboard-summary">
+      <section className="lq-dashboard-completion" aria-label="Release readiness">
+        <h2>Release readiness</h2>
+        <div className="lq-dashboard-completion-value" role="status"><strong>{percent}%</strong><span>{completed} of {tasks.length} tasks complete</span></div>
+        <Progress aria-label="Overall release progress" value={percent} />
+      </section>
+      <div className="lq-dashboard-statuses" role="group" aria-label="Quick status filters">
+        {statusOptions.map(({ value, label }, index) => <button key={value} type="button" aria-pressed={status === value} onClick={() => filterStatus(value)}>
+          <strong>{[tasks.length, open, completed][index]}</strong><span>{label}</span>
+        </button>)}
+      </div>
+    </div>
+    <div className="lq-workspace-split lq-dashboard-main">
       <div id={queueId}>
-        <Panel title="Task queue" description="Filter the list or mark tasks complete directly.">
+        <Panel title="Task queue" description={`${matches.length} ${matches.length === 1 ? "task" : "tasks"}${workstream ? ` in ${workstream}` : " in this view"}`}>
           <div className="lq-workspace-filters">
             <label className="lq-workspace-field lq-workspace-search"><span>Find tasks</span><Input type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder="Search by title or owner" /></label>
-            <label className="lq-workspace-field"><span>Status</span><NativeSelect value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}><NativeSelectOption value="all">All statuses</NativeSelectOption><NativeSelectOption value="open">Open</NativeSelectOption><NativeSelectOption value="complete">Complete</NativeSelectOption></NativeSelect></label>
+            <label className="lq-workspace-field"><span id={`${queueId}-status`}>Status</span><NativeSelect aria-labelledby={`${queueId}-status`} value={status} onChange={event => filterStatus(event.target.value as TaskStatus)}>{statusOptions.map(({ value, option }) => <NativeSelectOption key={value} value={value}>{option}</NativeSelectOption>)}</NativeSelect></label>
+            {workstream !== undefined && <Button variant="ghost" size="sm" onClick={() => { setWorkstream(undefined); setPage(0); }}>Clear workstream</Button>}
           </div>
-          {matches.length > 0 ? <ul className="lq-workspace-list">{matches.slice(currentPage * 5, currentPage * 5 + 5).map(task => <li className="lq-workspace-row" key={task.id}>
-            <div className="lq-workspace-inline"><Checkbox aria-label={`Mark ${task.title} ${task.done ? "open" : "complete"}`} checked={task.done} onCheckedChange={checked => setDone(task, checked === true)} /><div><strong>{task.title}</strong><small>{task.id} · {task.owner}</small></div></div><Badge variant="outline">{task.group}</Badge>
+          {matches.length > 0 ? <ul className="lq-workspace-list lq-dashboard-tasks">{matches.slice(currentPage * 5, currentPage * 5 + 5).map(task => <li className="lq-dashboard-task" key={task.id} data-done={task.done}>
+            <Checkbox aria-label={`Mark ${task.title} ${task.done ? "open" : "complete"}`} checked={task.done} onCheckedChange={checked => setDone(task, checked === true)} />
+            <div><strong>{task.title}</strong><small>{task.id} · {task.owner}</small></div>
+            <Badge variant="outline">{task.group}</Badge>
           </li>)}</ul> : <Empty>No tasks match this search.</Empty>}
           {pages > 1 && <Pages index={currentPage} count={pages} onChange={setPage} />}
         </Panel>
       </div>
       <div id={progressId}>
-        <Panel title="Workstream progress" description="Completed tasks as a share of planned tasks.">
-          {groups.map(group => {
-            const total = tasks.filter(task => task.group === group).length;
-            const checked = tasks.filter(task => task.done && task.group === group).length;
-            return <div key={group}><div className="lq-workspace-row"><strong>{group}</strong><small>{checked}/{total}</small></div><Progress aria-label={`${group} progress`} value={Math.round(100 * checked / total)} /></div>;
-          })}
-          {groups.length === 0 && <Empty>No workstreams to show.</Empty>}
+        <Panel title="Workstream progress" description="Select a workstream to filter the queue.">
+          {[...groupCounts].map(([group, { total, complete }]) => <div className="lq-dashboard-workstream" key={group}>
+            <button type="button" aria-pressed={workstream === group} onClick={() => { setWorkstream(workstream === group ? undefined : group); setPage(0); }}>
+              <strong>{group}</strong><span>{complete}/{total}</span>
+            </button>
+            <Progress aria-label={`${group} progress`} value={Math.round(100 * complete / total)} />
+          </div>)}
+          {groupCounts.size === 0 && <Empty>No workstreams to show.</Empty>}
         </Panel>
       </div>
     </div>

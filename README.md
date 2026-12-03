@@ -8,8 +8,12 @@ A Glisse-powered shadcn registry for React 19, TypeScript and Tailwind CSS 4. Th
 
 Each documentation page includes an interactive preview, a copyable CLI command, and usage code. Use the photo control to see the material over a landscape and a neutral surface.
 
+The library cards show captures of the actual demos. With the development server running, use `npx playwright install chromium` and `node scripts/capture-previews.mjs` to refresh them. Pass individual slugs to update only the demos you changed.
+
 <details>
-<summary>Preview photograph</summary>
+<summary>Artwork and typography</summary>
+
+The [optical glass study](public/optical-glass.webp) on the home page was created with ImageGen. The documentation uses self-hosted DM Sans and Instrument Serif. Their [font licenses](public/font-licenses) ship with the site.
 
 The [lake photograph](public/material-lake.webp) was generated with the built-in ImageGen tool using this prompt.
 

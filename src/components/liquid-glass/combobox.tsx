@@ -4,15 +4,24 @@ import { useGlassPortal } from "./glass-theme";
 import { Combobox as Primitive } from "@base-ui/react/combobox";
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Glass } from "glisse";
+import { ChevronDown, X } from "lucide-react";
 import { mergeClassName } from "./component-utils";
 import "./glass-overlay.css";
 
 const Combobox = Primitive.Root;
-const ComboboxTrigger = Primitive.Trigger;
 const ComboboxValue = Primitive.Value;
-const ComboboxClear = Primitive.Clear;
+
+const iconControl = "inline-grid size-9 shrink-0 place-items-center rounded-[var(--lq-small-radius)] text-[var(--lg-muted)] outline-none hover:bg-[var(--lq-soft)] hover:text-[var(--lg-foreground)] active:bg-[var(--lq-selected)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--lg-focus)] data-disabled:pointer-events-none data-disabled:opacity-40";
+
+function ComboboxTrigger({ className, children = <ChevronDown aria-hidden="true" size={15} />, ...props }: Primitive.Trigger.Props) {
+  return <Primitive.Trigger data-lq="" data-slot="combobox-trigger" aria-label="Show options" className={mergeClassName<Primitive.Trigger.State>(iconControl, className)} {...props}>{children}</Primitive.Trigger>;
+}
+
+function ComboboxClear({ className, children = <X aria-hidden="true" size={15} />, ...props }: Primitive.Clear.Props) {
+  return <Primitive.Clear data-lq="" data-slot="combobox-clear" aria-label="Clear selection" className={mergeClassName<Primitive.Clear.State>(iconControl, className)} {...props}>{children}</Primitive.Clear>;
+}
 function ComboboxInput({ className, ...props }: Primitive.Input.Props) {
-  return <Primitive.Input data-lq="" data-slot="combobox-input" className={mergeClassName<Primitive.Input.State>("h-10 w-full min-w-0 rounded-[var(--lg-radius)] border border-transparent bg-[var(--lg-surface)] px-3 text-sm font-normal tracking-normal text-[var(--lg-foreground)] [box-shadow:var(--lq-inset-shadow)] outline-none transition-[border-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none placeholder:text-[var(--lg-muted)] focus-visible:border-[var(--lg-focus)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[color:var(--lg-focus)] aria-invalid:border-[var(--lg-danger)] aria-invalid:focus-visible:outline-[color:var(--lg-danger)] read-only:[box-shadow:none] read-only:[background-image:none] read-only:border-[color:var(--lg-border)] read-only:bg-[var(--lq-soft)] disabled:opacity-60 disabled:shadow-none disabled:[background-image:none] disabled:border-[color:var(--lg-border)]", className)} {...props} />;
+  return <Primitive.Input data-lq="" data-slot="combobox-input" className={mergeClassName<Primitive.Input.State>("h-10 w-full min-w-0 rounded-[var(--lg-radius)] border border-transparent bg-[var(--lg-surface)] px-3 text-base font-normal tracking-normal text-[var(--lg-foreground)] [box-shadow:var(--lq-inset-shadow)] outline-none transition-[border-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none placeholder:text-[var(--lg-muted)] focus-visible:border-[var(--lg-focus)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[color:var(--lg-focus)] aria-invalid:border-[var(--lg-danger)] aria-invalid:focus-visible:outline-[color:var(--lg-danger)] read-only:[box-shadow:none] read-only:[background-image:none] read-only:border-[color:var(--lg-border)] read-only:bg-[var(--lq-soft)] disabled:opacity-60 disabled:shadow-none disabled:[background-image:none] disabled:border-[color:var(--lg-border)] sm:text-sm", className)} {...props} />;
 }
 type ComboboxContentProps = Primitive.Popup.Props & { sideOffset?: number; align?: Primitive.Positioner.Props["align"] };
 function ComboboxContent({ className, sideOffset = 8, align = "start", ...props }: ComboboxContentProps) {

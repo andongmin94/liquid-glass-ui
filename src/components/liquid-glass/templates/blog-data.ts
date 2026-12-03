@@ -14,9 +14,21 @@ export const demoPosts: readonly BlogPost[] = [
   {
     slug: "the-review-between-releases", title: "The review between releases", summary: "How a short meeting can catch problems that a release checklist misses.", topic: "Practice", author: "Inez Pérez", published: "2026-10-09", readingMinutes: 4,
     sections: [
-      { heading: "Bring real examples", paragraphs: ["Once a release has settled, ask the people who used it what they had to look up, who they had to contact, and what they tried twice. Ask for specific examples. They give the team something concrete to change."], points: ["One confusing message", "One unexpected handoff", "One action that took too long"] },
-      { heading: "Agree on a smaller change", paragraphs: ["Pick a detail you can improve by the next release. Write down the change and who will check it. Keep the examples in the release notes so the team can see what prompted the decision."] },
-      { heading: "Check it next time", paragraphs: ["At the next review, revisit the original example and see what is different. A clear before and after is more informative than an abstract score."] },
+      { heading: "Bring real examples", paragraphs: [
+        "Once a release has settled, ask the people who used it what they had to look up, who they had to contact, and what they tried twice. Ask for specific examples. They give the team something concrete to change.",
+        "In one billing review, the operations team brought a screenshot of a cancelled subscription. An administrator could still see its past invoices, while a teammate with billing access had to ask support to send the same PDFs. Both people had followed the instructions they could see. The screenshot, the account permissions, and the support request helped the team replay what happened in the right order.",
+        "Ask each person to bring one example they can tell in under two minutes. Keep a record of the situation, the step where someone lost momentum, and what they did to finish. Remove account names and personal details before adding examples to a shared document.",
+      ], points: ["One confusing message", "One unexpected handoff", "One action that took too long"] },
+      { heading: "Agree on a smaller change", paragraphs: [
+        "Pick a detail you can improve by the next release. Write down the change and who will check it. Keep the examples in the release notes so the team can see what prompted the decision.",
+        "For the billing example, the team chose to keep invoice history visible after cancellation to anyone who already had billing access. The change fit within the existing permissions. The designer wrote the explanation for the subscription screen and the engineer added a test for a billing teammate opening the latest invoice on a cancelled account.",
+        "Give the decision a home alongside the work. The release ticket can hold the short reproduction, the owner, and the statement the team plans to check. Save a link to the fuller notes for someone who needs to understand the decision later.",
+      ] },
+      { heading: "Check it next time", paragraphs: [
+        "At the next review, revisit the original example and see what is different. A clear before and after is more informative than an abstract score.",
+        "Run the same task using a test account with the same permissions. Start on the page the teammate originally saw, follow the visible controls, and record whether you can find and open the invoice. Ask support whether anyone still needed a PDF sent manually during the first week after the change.",
+        "Close the item when the original path works and the follow-up observations agree. If the task still breaks, keep the new example with the old one. That record makes the next review a continuation of the work instead of a fresh search for context.",
+      ] },
     ],
   },
   {

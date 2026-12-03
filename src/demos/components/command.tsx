@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { Activity, FolderOpen, ShieldCheck, UserRoundPlus, type LucideIcon } from "lucide-react";
 import { Button } from "../../components/liquid-glass/button";
 import {
@@ -27,10 +27,9 @@ const team: WorkspaceCommand[] = [
   { title: "Manage access", summary: "Review workspace permissions", keywords: ["roles", "billing", "security"], Icon: ShieldCheck, result: "Current role · Admin with member and billing access." },
 ];
 
-function PaletteContents({ onRun, dialog, launcher, result }: {
+function PaletteContents({ onRun, dialog, result }: {
   onRun: (command: WorkspaceCommand) => void;
   dialog?: boolean;
-  launcher?: ReactNode;
   result?: WorkspaceCommand;
 }) {
   return <>
@@ -46,7 +45,6 @@ function PaletteContents({ onRun, dialog, launcher, result }: {
         <span><kbd className="font-sans font-semibold text-[var(--lg-foreground)]">↑ ↓</kbd> Move</span>
         <span><kbd className="font-sans font-semibold text-[var(--lg-foreground)]">Enter</kbd> Run</span>
         {dialog && <span><kbd className="font-sans font-semibold text-[var(--lg-foreground)]">Esc</kbd> Close</span>}
-        {launcher && <div className="ms-auto">{launcher}</div>}
       </div>
       <div role="status" className={result ? "pb-1 text-sm [overflow-wrap:anywhere]" : "sr-only"}>
         {result && <><strong className="text-[var(--lg-foreground)]">{result.title}</strong><span className="block">{result.result}</span></>}
@@ -72,21 +70,46 @@ function ActionItem({ command, onRun }: { command: WorkspaceCommand; onRun: (com
 export default function CommandDemo() {
   const [action, setAction] = useState<WorkspaceCommand>();
   const [open, setOpen] = useState(false);
+  const dialogLauncher = useRef<HTMLButtonElement>(null);
 
-  const launcher = <CommandDialog
-    open={open}
-    onOpenChange={setOpen}
-    title="Workspace commands"
-    description="Find an action and run it with Enter."
-    showCloseButton
-    trigger={<DialogTrigger render={<Button size="sm" variant="ghost" onKeyDown={event => { if (event.key === "Enter") event.stopPropagation(); }} />}>Open dialog</DialogTrigger>}
-  >
-    <PaletteContents dialog onRun={command => { setAction(command); setOpen(false); }} />
-  </CommandDialog>;
+  function handleShortcut(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.repeat ||
+        event.altKey || event.shiftKey || (!event.ctrlKey && !event.metaKey) || event.key.toLowerCase() !== "j") return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (open) {
+      setOpen(false);
+    } else {
+      dialogLauncher.current?.focus();
+      dialogLauncher.current?.click();
+    }
+  }
 
-  return <div className="mx-auto w-full max-w-lg min-w-0">
-    <Command label="Search workspace commands" loop>
-      <PaletteContents onRun={setAction} launcher={launcher} result={action} />
-    </Command>
-  </div>;
+  return (
+    <div className="mx-auto grid w-full max-w-lg min-w-0 gap-2.5" onKeyDownCapture={handleShortcut}>
+      <div className="justify-self-end">
+        <CommandDialog
+          open={open}
+          onOpenChange={setOpen}
+          title="Workspace commands"
+          description="Find an action and run it with Enter."
+          showCloseButton
+          trigger={
+            <DialogTrigger
+              render={<Button ref={dialogLauncher} size="sm" />}
+              aria-keyshortcuts="Control+J Meta+J"
+            >
+              Open dialog
+              <kbd aria-hidden className="rounded-md bg-[var(--lg-surface)] px-1.5 py-0.5 font-sans text-xs text-[var(--lg-muted)]">Ctrl / ⌘ J</kbd>
+            </DialogTrigger>
+          }
+        >
+          <PaletteContents dialog onRun={command => { setAction(command); setOpen(false); }} />
+        </CommandDialog>
+      </div>
+      <Command label="Search workspace commands" loop>
+        <PaletteContents onRun={setAction} result={action} />
+      </Command>
+    </div>
+  );
 }
