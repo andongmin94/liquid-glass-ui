@@ -1,17 +1,17 @@
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
 import {
-  ArrowDown, ArrowUpRight, AudioLines, BarChart3, Check, ChevronRight, CircleHelp,
-  Command, Copy, Expand, Layers3, LayoutTemplate, Menu, Moon, Search, SlidersHorizontal, Sun, X,
+  ArrowDown, ArrowUpRight, AudioLines, BarChart3, ChevronRight, CircleHelp,
+  Code2, Command, Expand, Image as ImageIcon, Layers3, LayoutTemplate, Menu, Monitor, Moon, Search, Smartphone, Sun, X,
 } from "lucide-react";
 import catalog from "../catalog.json";
-import { Button } from "./components/liquid-glass/button";
+import { CopyBlock, MaterialStage } from "./doc-surfaces";
 import { GlassSurface, GlassTheme, type GlassMode, type GlassTokens } from "./components/liquid-glass/glass-theme";
+
+const Workbench = lazy(() => import("./workbench"));
 
 type Category = "components" | "charts" | "templates";
 type Entry = (typeof catalog.components)[number] | (typeof catalog.charts)[number] | (typeof catalog.templates)[number];
 type DemoEntry = { Demo: ComponentType; code: string; options: string };
-type DemoModule = Partial<Record<"componentDemos" | "chartDemos" | "templateDemos", Record<string, DemoEntry>>>;
-const demoModules = import.meta.glob<DemoModule>("./demos/{components,charts,templates}.tsx");
 const categories: Category[] = ["components", "charts", "templates"];
 const groups = {
   components: { title: "Components", Icon: Layers3, description: "From a responsive button to a focus-managed overlay." },
@@ -23,37 +23,22 @@ const origin = import.meta.env.VITE_REGISTRY_URL ?? window.location.origin;
 const run = (...names: string[]) => `npx shadcn@latest add ${names.map(name => `${origin}/r/${name}.json`).join(" ")}`;
 const detailUrl = (category: Category, entry: Entry) => `/${category}/${entry.slug}`;
 
+async function loadDemo(category: Category, slug: string) {
+  if (category === "charts" || slug === "chart") return (await import("./demos/charts")).chartDemoLoaders[slug]();
+  if (category === "templates") return (await import("./demos/templates")).templateDemoLoaders[slug]();
+  return (await import("./demos/components")).componentDemoLoaders[slug]();
+}
+
 function useDemo(category: Category, slug: string) {
   const [result, setResult] = useState<{ slug: string; value?: DemoEntry }>();
   useEffect(() => {
     let active = true;
-    const loader = demoModules[`./demos/${slug === "chart" ? "charts" : category}.tsx`];
-    if (loader) void loader().then(module => {
-      const demos = module.componentDemos ?? module.chartDemos ?? module.templateDemos;
-      if (active) setResult({ slug, value: demos?.[slug] });
+    void loadDemo(category, slug).then(value => {
+      if (active) setResult({ slug, value });
     }).catch(() => { if (active) setResult({ slug }); });
-    else setResult({ slug });
     return () => { active = false; };
   }, [category, slug]);
   return result?.slug === slug ? result.value ?? null : undefined;
-}
-
-function CopyBlock({ text, label = "Copy code" }: { text: string; label?: string }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 1600);
-    return () => clearTimeout(timer);
-  }, [copied]);
-  return (
-    <div className="copy-block">
-      <pre><code>{text}</code></pre>
-      <button type="button" aria-label={copied ? "Copied" : label} title={copied ? "Copied" : label}
-        onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true))}>
-        {copied ? <Check size={16} /> : <Copy size={16} />}
-      </button>
-    </div>
-  );
 }
 
 function Brand() {
@@ -107,10 +92,6 @@ function Header({ path, mode, changeMode }: { path: string; mode: GlassMode; cha
     </header>
     <SearchDialog dialog={dialog} />
   </>;
-}
-
-function MaterialStage({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`material-stage ${className}`}><span className="stage-light" aria-hidden="true" /><div className="stage-content">{children}</div></div>;
 }
 
 const studioViews = [
@@ -200,6 +181,13 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
   const demo = useDemo(category, entry.slug);
   const [panel, setPanel] = useState<"preview" | "code">("preview");
   const [narrow, setNarrow] = useState(false);
+  const [scene, setScene] = useState(["command", "button", "switch", "slider", "toolbar", "popover", "dropdown-menu", "combobox"].includes(entry.slug));
+  const sidebar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = sidebar.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && active && active.offsetTop > nav.clientHeight - active.offsetHeight) nav.scrollTop = active.offsetTop - nav.clientHeight / 2;
+  }, [entry.slug]);
   const categoryTitle = groups[category].title;
   const exampleImports = new Set(
     [...(demo?.code ?? "").matchAll(/from\s+["']@\/components\/liquid-glass\/(?:[^/'"]+\/)*([^/'"]+)["']/g)]
@@ -207,7 +195,7 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
       .filter(name => name !== entry.slug && (name === "glass-theme" || entries.some(({ entry }) => entry.slug === name))),
   );
   return <main className="site-wrap detail-layout" id="main">
-    <aside className="detail-sidebar"><nav aria-label={categoryTitle}><h2>{categoryTitle}</h2>
+    <aside className="detail-sidebar" ref={sidebar}><nav aria-label={categoryTitle}><h2>{categoryTitle}</h2>
       {catalog[category].map(item => <a key={item.slug} href={detailUrl(category, item)} aria-current={item.slug === entry.slug ? "page" : undefined}>{item.title}</a>)}
     </nav></aside>
     <article className="detail-body">
@@ -215,20 +203,23 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
       <h1>{entry.title}</h1><p className="detail-description">{entry.description}</p>
       <div className="demo-card">
         <div className="demo-tools">
-          <div role="group" aria-label="Demo view"><button type="button" aria-pressed={panel === "preview"} onClick={() => setPanel("preview")}>Preview</button><button type="button" aria-pressed={panel === "code"} onClick={() => setPanel("code")}>Code</button></div>
+          <div role="group" aria-label="Demo view"><button type="button" aria-pressed={panel === "preview"} onClick={() => setPanel("preview")}><Monitor size={15} /> Preview</button><button type="button" aria-pressed={panel === "code"} onClick={() => setPanel("code")}><Code2 size={15} /> Usage code</button></div>
           {category === "templates" ? <a href={`/preview/${entry.slug}`} target="_blank" rel="noreferrer">Full screen <Expand size={16} /></a>
-            : <button className="narrow-control" type="button" aria-pressed={narrow} onClick={() => setNarrow(!narrow)}>Mobile width</button>}
+            : panel === "preview" && <div role="group" aria-label="Preview settings">
+              {category === "components" && entry.slug !== "chart" && <button className="scene-control" type="button" aria-label="Photo backdrop" title="Photo backdrop" aria-pressed={scene} onClick={() => setScene(!scene)}><ImageIcon size={16} /></button>}
+              <button className="narrow-control" type="button" aria-label="Mobile width" title="Mobile width" aria-pressed={narrow} onClick={() => setNarrow(!narrow)}><Smartphone size={16} /></button>
+            </div>}
         </div>
         {panel === "preview" ? (category === "templates"
           ? <iframe title={`${entry.title} template preview`} src={`/preview/${entry.slug}?mode=${mode}`} />
-          : <MaterialStage className={`item-stage ${category === "charts" || entry.slug === "chart" ? "chart-stage" : ""}`}><GlassTheme className={`demo-scope ${narrow ? "demo-narrow" : ""}`} mode={mode}><DemoContent demo={demo} /></GlassTheme></MaterialStage>)
+          : <MaterialStage scene={scene} className={`item-stage ${category === "charts" || entry.slug === "chart" ? "chart-stage" : ""}`}><GlassTheme className={`demo-scope ${narrow ? "demo-narrow" : ""}`} mode={mode}><DemoContent demo={demo} /></GlassTheme></MaterialStage>)
           : <CopyBlock text={demo?.code ?? ""} />}
       </div>
       <section className="detail-section"><h2>Installation</h2><CopyBlock label="Copy install command" text={run(entry.slug)} />
         {exampleImports.size > 0 && <><p>Install the items used in the full example.</p><CopyBlock label="Copy example install command" text={run(entry.slug, ...exampleImports)} /></>}
         {category === "templates" && <p>Supports Next.js and Vite. Render the exported template from your route and pass your data and callbacks.</p>}
       </section>
-      <section className="detail-section"><h2>Usage</h2><CopyBlock text={demo?.code ?? ""} /><h3>Key options</h3><p>{demo?.options}</p></section>
+      <section className="detail-section"><h2>Key options</h2><p>{demo?.options}</p></section>
     </article>
   </main>;
 }
@@ -236,63 +227,6 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
 function FullPreview({ entry, mode }: { entry: Entry; mode: GlassMode }) {
   const demo = useDemo("templates", entry.slug);
   return <GlassTheme className="fullscreen-preview" mode={mode}><DemoContent demo={demo} /></GlassTheme>;
-}
-
-type WorkbenchValues = {
-  accent: string;
-  opacity: number;
-  blur: number;
-  border: string;
-  radius: number;
-  shadow: number;
-  motion: number;
-};
-const startingValues: WorkbenchValues = { accent: "#1556c3", opacity: 72, blur: 14, border: "#9caec6", radius: 14, shadow: 14, motion: 220 };
-
-function Workbench({ mode }: { mode: GlassMode }) {
-  const [values, setValues] = useState(startingValues);
-  const [saved, setSaved] = useState(false);
-  const tokens = {
-    "--lg-accent": values.accent,
-    "--lg-accent-foreground": "#fff",
-    "--lg-opacity": `${values.opacity}%`,
-    "--lg-blur": `${values.blur}px`,
-    "--lg-border": values.border,
-    "--lg-radius": `${values.radius}px`,
-    "--lg-shadow": `0 12px 35px rgb(26 51 91 / ${values.shadow}%)`,
-    "--lg-shadow-color": `rgb(26 51 91 / ${values.shadow}%)`,
-    "--lg-motion": `${values.motion}ms`,
-  } as GlassTokens;
-  const css = `.my-glass-theme {\n${Object.entries(tokens).map(([key, value]) => `  ${key}: ${value};`).join("\n")}\n}`;
-  const controls = [
-    { key: "opacity", title: "Surface opacity", unit: "%", min: 0, max: 100 },
-    { key: "blur", title: "Backdrop blur", unit: "px", min: 0, max: 36 },
-    { key: "radius", title: "Corner radius", unit: "px", min: 0, max: 44 },
-    { key: "shadow", title: "Shadow opacity", unit: "%", min: 0, max: 55 },
-    { key: "motion", title: "Motion duration", unit: "ms", min: 0, max: 600 },
-  ] as const;
-  return <main className="site-wrap directory" id="main">
-    <div className="directory-head"><span className="category-icon category-components"><SlidersHorizontal size={25} /></span><h1>Theme workbench</h1><p>Tune the material and copy its scoped CSS for your app.</p></div>
-    <div className="theme-grid">
-      <section className="theme-controls" aria-label="Theme tokens">
-        {(["accent", "border"] as const).map(key => <label key={key}>{key === "accent" ? "Accent color" : "Border color"}<input type="color" value={values[key]} onChange={event => setValues({ ...values, [key]: event.target.value })} /></label>)}
-        {controls.map(({ key, title, unit, min, max }) => <label key={key}>{title}<span className="token-value" aria-hidden="true">{values[key]}{unit}</span><input type="range" aria-label={title} min={min} max={max} value={values[key]} onChange={event => setValues({ ...values, [key]: event.target.valueAsNumber })} /></label>)}
-        <button type="button" className="secondary-action" onClick={() => setValues(startingValues)}>Reset tokens</button>
-      </section>
-      <div className="theme-result">
-        <MaterialStage><GlassTheme mode={mode} style={tokens}>
-          <GlassSurface className="workbench-sample">
-            <span className="workbench-label">Theme preview</span>
-            <h2>Workspace settings</h2>
-            <label>Workspace name<input defaultValue="Northstar" onChange={() => setSaved(false)} /></label>
-            <Button variant="primary" className="workbench-action" complete={saved} completeLabel="Saved" onClick={() => setSaved(!saved)}>Save changes</Button>
-          </GlassSurface>
-        </GlassTheme></MaterialStage>
-        <CopyBlock text={css} label="Copy theme CSS" />
-      </div>
-    </div>
-    <section className="detail-section"><h2>Apply the theme</h2><p>Paste the CSS into your styles and use the class on a <code>GlassTheme</code> container. Its popovers and dialogs inherit the same tokens.</p><CopyBlock text={'import { GlassTheme } from "@/components/liquid-glass/glass-theme";\n\n<GlassTheme className="my-glass-theme">\n  <YourInterface />\n</GlassTheme>'} /></section>
-  </main>;
 }
 
 function Footer() {
@@ -320,7 +254,7 @@ export function App() {
       localStorage.setItem("liquid-glass-mode", next);
       setMode(next);
     }} />
-    {path === "/" ? <Home /> : path === "/theme" ? <Workbench mode={mode} />
+    {path === "/" ? <Home /> : path === "/theme" ? <Suspense fallback={<main className="site-wrap directory" id="main" role="status">Loading theme workbench…</main>}><Workbench mode={mode} /></Suspense>
       : category && entry ? <Detail category={category} entry={entry} mode={mode} />
         : category && !slug ? <Listing category={category} />
           : <main className="site-wrap directory" id="main"><h1>Page not found</h1><a href="/">Back to the registry</a></main>}

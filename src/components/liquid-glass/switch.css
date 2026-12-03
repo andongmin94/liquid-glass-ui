@@ -1,0 +1,59 @@
+.lq-switch {
+  --lq-switch-travel: 20px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  inline-size: 48px;
+  block-size: 28px;
+  flex: none;
+  vertical-align: middle;
+}
+.lq-switch:dir(rtl) { --lq-switch-travel: -20px; }
+.lq-switch-input {
+  position: absolute;
+  z-index: 1;
+  inset: -8px 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.lq-switch-input:disabled { cursor: not-allowed; }
+.lq-switch-track {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding-inline: 3px;
+  border: 1px solid color-mix(in srgb, var(--lg-border) 70%, transparent);
+  border-radius: 100px;
+  background-color: color-mix(in srgb, var(--lg-muted) 33%, transparent);
+  backdrop-filter: blur(var(--lg-blur));
+  box-shadow: inset 0 1px 3px var(--lq-rim-low), 0 1px 0 var(--lq-rim-light);
+  transition: background-color var(--lg-motion) ease;
+}
+.lq-switch-thumb {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 72%);
+  background: linear-gradient(150deg, #fff 10%, rgb(241 249 255 / 85%) 54%, rgb(211 231 248 / 88%));
+  box-shadow: inset 0 -1px 2px rgb(63 96 130 / 22%), 0 2px 4px rgb(14 37 61 / 30%);
+  transition: translate var(--lg-motion) cubic-bezier(.28,1.32,.42,1), scale var(--lg-motion) ease;
+}
+.lq-switch-input:checked + .lq-switch-track { background-color: var(--lg-accent); }
+.lq-switch-input:checked + .lq-switch-track .lq-switch-thumb { translate: var(--lq-switch-travel) 0; }
+.lq-switch-input:active:enabled + .lq-switch-track .lq-switch-thumb { scale: 1.18 .91; }
+.lq-switch-input:disabled + .lq-switch-track { opacity: .55; }
+.lq-switch-input:focus-visible + .lq-switch-track { outline: 2px solid var(--lg-focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .lq-switch-input:active:enabled + .lq-switch-track .lq-switch-thumb { scale: none; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .lq-switch-track { background-color: var(--lg-surface); border-color: var(--lg-foreground); backdrop-filter: none; }
+  .lq-switch-thumb { background: var(--lg-foreground); border-color: var(--lg-surface); box-shadow: none; }
+  .lq-switch-input:checked + .lq-switch-track .lq-switch-thumb { background: var(--lg-accent-foreground); }
+}

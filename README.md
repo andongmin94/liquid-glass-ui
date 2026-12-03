@@ -13,6 +13,17 @@ npm run dev
 
 Open the [docs](http://127.0.0.1:4173/), [theme workbench](http://127.0.0.1:4173/theme), or [full-screen dashboard](http://127.0.0.1:4173/preview/template-dashboard). The docs include an interactive preview, a copyable CLI command, and usage code for every item.
 
+Component previews load their own example and usage snippet on demand. Use the photo control to compare a material over a landscape and a neutral surface.
+
+<details>
+<summary>Preview photograph</summary>
+
+The [lake photograph](public/material-lake.webp) was generated with the built-in ImageGen tool using this prompt.
+
+> Wide editorial photograph of a rocky alpine lakeshore in cool turquoise and deep pine with sunlit amber granite entering from the right. Water ripples stretch horizontally across the clear middle. Natural daylight, crisp photographic detail. Full-bleed landscape backdrop for a liquid glass material preview. No graphics, text, people, or borders.
+
+</details>
+
 ## Add a button
 
 In a React 19 and Tailwind 4 Next.js or Vite project, run `npx shadcn@latest init` if the project needs a shadcn configuration. Then run this from the consumer project while the registry is running.

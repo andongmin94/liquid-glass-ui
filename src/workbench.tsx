@@ -1,0 +1,62 @@
+import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { Button } from "./components/liquid-glass/button";
+import { GlassSurface, GlassTheme, type GlassMode, type GlassTokens } from "./components/liquid-glass/glass-theme";
+import { CopyBlock, MaterialStage } from "./doc-surfaces";
+
+type WorkbenchValues = {
+  accent: string;
+  opacity: number;
+  blur: number;
+  border: string;
+  radius: number;
+  shadow: number;
+  motion: number;
+};
+const startingValues: WorkbenchValues = { accent: "#1556c3", opacity: 66, blur: 14, border: "#9caec6", radius: 14, shadow: 14, motion: 220 };
+
+export default function Workbench({ mode }: { mode: GlassMode }) {
+  const [values, setValues] = useState(startingValues);
+  const [saved, setSaved] = useState(false);
+  const tokens = {
+    "--lg-accent": values.accent,
+    "--lg-accent-foreground": "#fff",
+    "--lg-opacity": `${values.opacity}%`,
+    "--lg-blur": `${values.blur}px`,
+    "--lg-border": values.border,
+    "--lg-radius": `${values.radius}px`,
+    "--lg-shadow": `0 12px 35px rgb(26 51 91 / ${values.shadow}%)`,
+    "--lg-shadow-color": `rgb(26 51 91 / ${values.shadow}%)`,
+    "--lg-motion": `${values.motion}ms`,
+  } as GlassTokens;
+  const css = `.my-glass-theme {\n${Object.entries(tokens).map(([key, value]) => `  ${key}: ${value};`).join("\n")}\n}`;
+  const controls = [
+    { key: "opacity", title: "Surface opacity", unit: "%", min: 0, max: 100 },
+    { key: "blur", title: "Backdrop blur", unit: "px", min: 0, max: 36 },
+    { key: "radius", title: "Corner radius", unit: "px", min: 0, max: 44 },
+    { key: "shadow", title: "Shadow opacity", unit: "%", min: 0, max: 55 },
+    { key: "motion", title: "Motion duration", unit: "ms", min: 0, max: 600 },
+  ] as const;
+  return <main className="site-wrap directory" id="main">
+    <div className="directory-head"><span className="category-icon category-components"><SlidersHorizontal size={25} /></span><h1>Theme workbench</h1><p>Tune the material and copy its scoped CSS for your app.</p></div>
+    <div className="theme-grid">
+      <section className="theme-controls" aria-label="Theme tokens">
+        {(["accent", "border"] as const).map(key => <label key={key}>{key === "accent" ? "Accent color" : "Border color"}<input type="color" value={values[key]} onChange={event => setValues({ ...values, [key]: event.target.value })} /></label>)}
+        {controls.map(({ key, title, unit, min, max }) => <label key={key}>{title}<span className="token-value" aria-hidden="true">{values[key]}{unit}</span><input type="range" aria-label={title} min={min} max={max} value={values[key]} onChange={event => setValues({ ...values, [key]: event.target.valueAsNumber })} /></label>)}
+        <button type="button" className="secondary-action" onClick={() => setValues(startingValues)}>Reset tokens</button>
+      </section>
+      <div className="theme-result">
+        <MaterialStage><GlassTheme mode={mode} style={tokens}>
+          <GlassSurface className="workbench-sample">
+            <span className="workbench-label">Theme preview</span>
+            <h2>Workspace settings</h2>
+            <label>Workspace name<input defaultValue="Northstar" onChange={() => setSaved(false)} /></label>
+            <Button variant="primary" className="workbench-action" complete={saved} completeLabel="Saved" onClick={() => setSaved(!saved)}>Save changes</Button>
+          </GlassSurface>
+        </GlassTheme></MaterialStage>
+        <CopyBlock text={css} label="Copy theme CSS" />
+      </div>
+    </div>
+    <section className="detail-section"><h2>Apply the theme</h2><p>Paste the CSS into your styles and use the class on a <code>GlassTheme</code> container. Its popovers and dialogs inherit the same tokens.</p><CopyBlock text={'import { GlassTheme } from "@/components/liquid-glass/glass-theme";\n\n<GlassTheme className="my-glass-theme">\n  <YourInterface />\n</GlassTheme>'} /></section>
+  </main>;
+}

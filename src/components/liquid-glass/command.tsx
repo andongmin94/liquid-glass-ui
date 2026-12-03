@@ -29,8 +29,10 @@
 
 import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
+import { Search } from "lucide-react";
 
 import { cn } from "./component-utils";
+import { GlassSurface } from "./glass-theme";
 import {
   Dialog,
   DialogContent,
@@ -38,17 +40,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./dialog";
+import "./command.css";
 
-function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
+function Command({ asChild, children, className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive
+      asChild={asChild}
       data-lq="" data-slot="command"
       className={cn(
-        "flex h-full w-full flex-col overflow-hidden rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] text-[var(--lg-foreground)] [box-shadow:var(--lq-control-shadow)]",
+        "lq-command flex h-full w-full min-w-0 flex-col overflow-hidden",
         className,
       )}
       {...props}
-    />
+    >
+      {asChild ? children : <><GlassSurface className="lq-command-glisse" aria-hidden />{children}</>}
+    </CommandPrimitive>
   );
 }
 
@@ -57,26 +63,29 @@ function CommandDialog({
   description = "Search for a command to run.",
   children,
   className,
+  trigger,
   showCloseButton = false,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
   title?: string;
   description?: string;
   className?: string;
+  trigger?: React.ReactNode;
   showCloseButton?: boolean;
   children?: React.ReactNode;
 }) {
   return (
     <Dialog {...props}>
+      {trigger}
       <DialogContent
-        className={cn("gap-0 overflow-hidden p-0", className)}
+        className={cn("lq-command-dialog min-h-0 gap-0 overflow-hidden p-0", className)}
         showCloseButton={showCloseButton}
       >
         <DialogHeader className="sr-only">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <Command className="rounded-none border-0 [box-shadow:none]">{children}</Command>
+        <Command label={title} className={showCloseButton ? "lq-command-with-close" : undefined}>{children}</Command>
       </DialogContent>
     </Dialog>
   );
@@ -91,15 +100,15 @@ function CommandInput({
   return (
     <div
       data-lq="" data-slot="command-input-wrapper"
-      className="m-2 mb-0 flex h-10 shrink-0 items-center gap-2 rounded-[var(--lg-radius)] border border-transparent bg-[var(--lg-surface)] px-3 [box-shadow:var(--lq-inset-shadow)] focus-within:outline-2 focus-within:outline-solid focus-within:outline-offset-1 focus-within:outline-[color:var(--lg-focus)]"
+      className="lq-command-field mx-3 mt-3 flex min-h-11 shrink-0 items-center gap-2.5 px-3"
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="size-4 shrink-0 text-[var(--lg-muted)]"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
+      <Search aria-hidden="true" className="size-4 shrink-0 text-[var(--lg-muted)]" />
       <CommandPrimitive.Input
         data-lq="" data-slot="command-input"
         aria-label={ariaLabel ?? placeholder ?? "Command search"}
         placeholder={placeholder}
         className={cn(
-          "h-9 w-full min-w-0 bg-transparent text-sm text-[var(--lg-foreground)] outline-none placeholder:text-[var(--lg-muted)] disabled:pointer-events-none disabled:opacity-50",
+          "h-10 w-full min-w-0 bg-transparent text-base text-[var(--lg-foreground)] outline-none placeholder:text-[var(--lg-muted)] disabled:pointer-events-none disabled:opacity-50 sm:text-sm",
           className,
         )}
         {...props}
@@ -113,7 +122,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.List
       data-lq="" data-slot="command-list"
       className={cn(
-        "max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto p-1.5 outline-none",
+        "lq-command-list min-h-0 max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto overscroll-contain p-2 outline-none",
         className,
       )}
       {...props}
@@ -136,7 +145,7 @@ function CommandGroup({ className, ...props }: React.ComponentProps<typeof Comma
     <CommandPrimitive.Group
       data-lq="" data-slot="command-group"
       className={cn(
-        "overflow-hidden py-1 text-[var(--lg-foreground)] [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-[var(--lg-muted)]",
+        "overflow-hidden py-1 text-[var(--lg-foreground)] [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-[var(--lg-muted)]",
         className,
       )}
       {...props}
@@ -151,7 +160,7 @@ function CommandSeparator({
   return (
     <CommandPrimitive.Separator
       data-lq="" data-slot="command-separator"
-      className={cn("-mx-1 my-1 h-px bg-[var(--lg-border)]", className)}
+      className={cn("mx-2.5 my-0.5 h-px bg-[color-mix(in_srgb,var(--lg-border)_64%,transparent)]", className)}
       {...props}
     />
   );
@@ -162,7 +171,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.Item
       data-lq="" data-slot="command-item"
       className={cn(
-        "relative flex min-h-10 cursor-default items-center gap-2 rounded-[var(--lg-radius)] px-2.5 py-2 text-sm outline-none select-none transition-[background-color,box-shadow,color] duration-[var(--lq-duration)] motion-reduce:transition-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-[var(--lg-surface)] data-[selected=true]:text-[var(--lg-accent)] data-[selected=true]:[box-shadow:var(--lq-inset-shadow)]",
+        "lq-command-item relative flex min-h-10 min-w-0 cursor-default items-center gap-2.5 px-2.5 py-1.5 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
         className,
       )}
       {...props}
@@ -174,7 +183,7 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) 
   return (
     <span
       data-lq="" data-slot="command-shortcut"
-      className={cn("ms-auto text-xs tracking-widest text-[var(--lg-muted)]", className)}
+      className={cn("ms-auto shrink-0 text-xs text-[var(--lg-muted)]", className)}
       {...props}
     />
   );

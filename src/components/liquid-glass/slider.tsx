@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
+import { Glass } from "glisse";
 
 import { mergeClassName } from "./component-utils";
+import "./slider.css";
 
 type SliderProps<Value extends number | readonly number[] = number | readonly number[]> = SliderPrimitive.Root.Props<Value> & {
   /**
@@ -75,8 +77,10 @@ function Slider<Value extends number | readonly number[]>({
             data-lq="" data-slot="slider-thumb"
             key={index}
             index={index}
-            className="relative block size-5 shrink-0 rounded-full border border-[color:var(--lg-border)] bg-[var(--lg-surface)] [box-shadow:var(--lq-control-shadow)] after:absolute after:inset-1.5 after:rounded-full after:bg-[var(--lg-accent)] outline-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-[var(--lg-focus)] transition-[box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none active:[box-shadow:var(--lq-inset-shadow)] disabled:pointer-events-none disabled:opacity-50"
-          />
+            className="lq-slider-thumb"
+          >
+            <Glass aria-hidden="true" className="lq-slider-lens" />
+          </SliderPrimitive.Thumb>
         ))}
       </SliderPrimitive.Control>
     </SliderPrimitive.Root>

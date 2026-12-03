@@ -1,0 +1,13 @@
+"use client";
+
+import * as React from "react";
+import * as Meter from "../../components/liquid-glass/meter";
+import * as Slider from "../../components/liquid-glass/slider";
+
+export default function MeterDemo() {
+  const [percent, setPercent] = React.useState(64);
+  return <div className="grid w-full max-w-xs gap-3"><Meter.Meter value={percent}>
+    <div className="flex justify-between"><Meter.MeterLabel>Workspace storage</Meter.MeterLabel><Meter.MeterValue /></div>
+    <Meter.MeterTrack><Meter.MeterIndicator /></Meter.MeterTrack>
+  </Meter.Meter><Slider.Slider value={percent} onValueChange={value => setPercent(value)} thumbLabels={["Percent used"]} /></div>;
+}

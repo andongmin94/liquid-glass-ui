@@ -53,6 +53,7 @@ function TooltipContent({
       >
         <TooltipPrimitive.Popup
           dir={direction}
+          role="tooltip"
           data-lq="" data-slot="tooltip-content"
           className={mergeClassName<TooltipPrimitive.Popup.State>(
             "w-max max-w-[min(16rem,var(--available-width))] [overflow-wrap:anywhere] origin-[var(--transform-origin)] rounded-[var(--lq-small-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] px-3 py-2 text-xs font-medium text-[var(--lg-foreground)] [box-shadow:var(--lg-shadow)] transition-[transform,opacity] duration-[var(--lq-duration)] motion-reduce:transition-none data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",

@@ -23,16 +23,19 @@ function Tabs({
   );
 }
 
-function TabsList({ className, ...props }: TabsPrimitive.List.Props) {
+function TabsList({ className, children, ...props }: TabsPrimitive.List.Props) {
   return (
     <TabsPrimitive.List
       data-lq="" render={<Glass />} data-slot="tabs-list"
       className={mergeClassName<TabsPrimitive.List.State>(
-        "relative inline-flex min-h-11 min-w-0 shrink-0 max-w-full w-fit items-center justify-start overflow-x-auto scroll-px-1 gap-1 rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] bg-[var(--lq-inset)] p-1 [box-shadow:inset_0_1px_2px_var(--lq-edge-shadow)] data-[orientation=vertical]:h-fit data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:max-w-[50%] [&[data-orientation=vertical]>[data-slot=tabs-trigger]]:flex-none",
+        "relative isolate inline-flex min-h-11 min-w-0 shrink-0 max-w-full w-fit items-center justify-start overflow-x-auto scroll-px-1 gap-1 rounded-[var(--lg-radius)] border p-1.5 data-[orientation=vertical]:h-fit data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:max-w-[50%] [&[data-orientation=vertical]>[data-slot=tabs-trigger]]:flex-none",
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      <TabsPrimitive.Indicator data-lq="" data-slot="tabs-indicator" render={<Glass />} />
+    </TabsPrimitive.List>
   );
 }
 
@@ -44,7 +47,7 @@ function TabsTrigger({
     <TabsPrimitive.Tab
       data-lq="" data-slot="tabs-trigger"
       className={mergeClassName<TabsPrimitive.Tab.State>(
-        "inline-flex min-h-8 max-w-full flex-[1_0_auto] leading-5 tracking-normal items-center justify-center gap-1.5 rounded-[max(var(--lq-small-radius),calc(var(--lg-radius)-4px))] border border-transparent px-4 py-1 text-center text-sm font-semibold whitespace-normal [overflow-wrap:anywhere] text-[var(--lg-muted)] outline-hidden transition-[color,background-color,box-shadow,transform] duration-[var(--lq-duration)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--lg-focus)] hover:not-data-disabled:not-data-active:text-[var(--lg-foreground)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[active]:bg-[var(--lg-accent)] data-[active]:text-[var(--lg-accent-foreground)] data-[active]:[box-shadow:0_1px_2px_var(--lq-edge-shadow),inset_0_1px_0_color-mix(in_srgb,var(--lg-accent)_80%,white)] data-[active]:focus-visible:outline-[color:var(--lg-accent-foreground)] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+        "relative z-10 inline-flex min-h-8 max-w-full flex-[1_0_auto] leading-5 tracking-normal items-center justify-center gap-1.5 rounded-[var(--lq-small-radius)] border border-transparent px-4 py-1 text-center text-sm font-semibold whitespace-normal [overflow-wrap:anywhere] text-[var(--lg-muted)] outline-hidden transition-colors duration-[var(--lq-duration)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--lg-focus)] hover:not-data-disabled:text-[var(--lg-foreground)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[active]:text-[var(--lg-foreground)] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
         className,
       )}
       {...props}

@@ -1,0 +1,12 @@
+"use client";
+
+import * as React from "react";
+import * as Button from "../../components/liquid-glass/button";
+import * as Progress from "../../components/liquid-glass/progress";
+
+export default function ProgressDemo() {
+  const [progress, setProgress] = React.useState(45);
+  return <div className="grid w-full max-w-xs gap-3"><div className="flex justify-between text-sm"><span>Import progress</span><output>{progress}%</output></div>
+    <Progress.Progress value={progress} aria-label="Import progress" /><Button.Button className="w-fit" onClick={() => setProgress(value => value === 100 ? 0 : Math.min(100, value + 15))}>{progress === 100 ? "Restart" : "Import more"}</Button.Button>
+  </div>;
+}

@@ -1,17 +1,17 @@
 "use client";
 
-import { Glass } from "glisse";
+import { Button as GlassButton, Glass } from "glisse";
 import { Toolbar as Primitive } from "@base-ui/react/toolbar";
 import { mergeClassName } from "./component-utils";
 
 function Toolbar({ className, ...props }: Primitive.Root.Props) {
-  return <Primitive.Root data-lq="" render={<Glass />} data-slot="toolbar" className={mergeClassName<Primitive.Root.State>("flex w-fit max-w-full flex-wrap items-center gap-2 rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-1 [box-shadow:var(--lq-inset-shadow)] data-[orientation=vertical]:flex-col", className)} {...props} />;
+  return <Primitive.Root data-lq="" render={<Glass />} data-slot="toolbar" className={mergeClassName<Primitive.Root.State>("flex w-fit max-w-full flex-wrap items-center gap-2 rounded-[var(--lq-panel-radius)] border p-1.5 data-[orientation=vertical]:flex-col", className)} {...props} />;
 }
 function ToolbarGroup({ className, ...props }: Primitive.Group.Props) {
   return <Primitive.Group data-lq="" data-slot="toolbar-group" className={mergeClassName<Primitive.Group.State>("flex items-center gap-1 data-[orientation=vertical]:flex-col", className)} {...props} />;
 }
 function ToolbarButton({ className, ...props }: Primitive.Button.Props) {
-  return <Primitive.Button data-lq="" data-slot="toolbar-button" className={mergeClassName<Primitive.Button.State>("inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-[var(--lg-radius)] border border-transparent px-3 text-sm font-medium text-[var(--lg-foreground)] outline-none transition-[box-shadow,background-color] duration-[var(--lq-duration)] motion-reduce:transition-none hover:bg-[var(--lq-soft)] active:[box-shadow:var(--lq-inset-shadow)] focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] data-disabled:pointer-events-none data-disabled:opacity-40", className)} {...props} />;
+  return <Primitive.Button data-lq="" data-slot="toolbar-button" render={<GlassButton />} className={mergeClassName<Primitive.Button.State>("inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-[var(--lg-radius)] border border-transparent px-3 text-sm font-medium text-[var(--lg-foreground)] outline-none transition-[box-shadow,background-color] duration-[var(--lq-duration)] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] data-disabled:pointer-events-none data-disabled:opacity-40", className)} {...props} />;
 }
 function ToolbarSeparator({ className, ...props }: Primitive.Separator.Props) {
   return <Primitive.Separator data-lq="" data-slot="toolbar-separator" className={mergeClassName<Primitive.Separator.State>("mx-1 h-5 w-px shrink-0 bg-[var(--lg-border)] data-[orientation=horizontal]:my-1 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full", className)} {...props} />;

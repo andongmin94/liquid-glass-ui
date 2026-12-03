@@ -11,10 +11,13 @@
   --lg-danger: #a91f3c;
   --lg-success: #14684c;
   --lg-radius: 14px;
-  --lg-opacity: 72%;
+  --lg-opacity: 66%;
   --lg-blur: 14px;
   --lg-shadow: 0 12px 35px rgb(26 51 91 / 14%);
   --lg-shadow-color: rgb(26 51 91 / 14%);
+  --lq-rim-light: rgb(255 255 255 / 83%);
+  --lq-rim-low: rgb(33 54 78 / 20%);
+  --lq-material-depth: inset 0 1px 1px var(--lq-rim-light), inset 0 -1px 1px var(--lq-rim-low), 0 2px 5px var(--lg-shadow-color), var(--lg-shadow);
   --lg-motion: 220ms;
   --lg-overlay: rgb(15 27 48 / 54%);
   --lg-chart-1: #1963d9;
@@ -27,6 +30,9 @@
 
 :where([data-lq-theme="dark"]) {
   color-scheme: dark;
+  --lg-opacity: 80%;
+  --lq-rim-light: rgb(230 245 255 / 38%);
+  --lq-rim-low: rgb(2 9 17 / 52%);
   --lg-bg: #101c2c;
   --lg-surface: #17263b;
   --lg-foreground: #edf5ff;
@@ -51,6 +57,9 @@
 @media (prefers-color-scheme: dark) {
   :where([data-lq-theme="system"], [data-lq]:not(:is([data-lq], [data-lq-theme]) *)) {
     color-scheme: dark;
+    --lg-opacity: 80%;
+    --lq-rim-light: rgb(230 245 255 / 38%);
+    --lq-rim-low: rgb(2 9 17 / 52%);
     --lg-bg: #101c2c;
     --lg-surface: #17263b;
     --lg-foreground: #edf5ff;
@@ -85,6 +94,7 @@
   --lg-drop: var(--lg-shadow-color);
   --lg-ring: var(--lg-focus);
   border-radius: var(--lg-radius);
+  box-shadow: var(--lq-material-depth);
   color: var(--lg-foreground);
 }
 
