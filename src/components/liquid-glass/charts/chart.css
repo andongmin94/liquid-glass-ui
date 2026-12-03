@@ -1,0 +1,287 @@
+:is(.lq-chart, .lq-chart-plot) {
+  --lq-plot-bg: var(--lg-surface, light-dark(#fff, #18242c));
+  --lq-plot-text: var(--lg-foreground, light-dark(#15262f, #e7f1f4));
+  --lq-plot-muted: var(--lg-muted, light-dark(#516576, #a6b9c6));
+  --lq-plot-line: var(--lg-border, light-dark(#cbd6df, #4a5e6d));
+  --lq-plot-focus: var(--lg-focus, light-dark(#005cad, #7cc5ff));
+  --lq-plot-first: var(--lg-chart-1, light-dark(#116c99, #75c8fa));
+  --lq-plot-second: var(--lg-chart-2, light-dark(#6f5cc4, #baabff));
+  --lq-plot-third: var(--lg-chart-3, light-dark(#037d67, #55d3ad));
+  --lq-plot-fourth: var(--lg-chart-4, light-dark(#a85425, #f8a773));
+  --lq-plot-fifth: var(--lg-chart-5, light-dark(#9a4078, #f193cb));
+  --lq-plot-sixth: var(--lg-chart-6, light-dark(#5e697e, #aebbd1));
+  --lq-plot-radius: var(--lg-radius, 1rem);
+  min-width: 0;
+  color: var(--lq-plot-text);
+}
+
+.lq-chart {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(0.85rem, 3.5vw, 1.5rem);
+  border: 1px solid var(--lq-plot-line);
+  border-radius: var(--lq-plot-radius);
+  background: var(--lq-plot-bg);
+}
+
+.lq-chart-plot {
+  height: clamp(15.5rem, 40vw, 19rem);
+  min-width: 0;
+  width: 100%;
+  font-size: 0.75rem;
+}
+
+.lq-chart-plot .recharts-cartesian-axis-tick-value {
+  fill: var(--lq-plot-muted);
+}
+
+.lq-chart-plot .recharts-cartesian-grid line {
+  stroke: var(--lq-plot-line);
+}
+
+.lq-chart-plot .recharts-surface:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.lq-chart :is(button, select, summary, [tabindex]):focus-visible,
+.lq-chart-plot .recharts-surface:focus-visible {
+  outline: 2px solid var(--lq-plot-focus);
+  outline-offset: 2px;
+}
+
+.lq-chart-header,
+.lq-chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 0.65rem 1rem;
+}
+
+.lq-chart-header {
+  justify-content: space-between;
+}
+
+.lq-chart-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.025em;
+}
+
+.lq-chart-header p {
+  max-width: 50ch;
+  margin: 0.35rem 0 0;
+  color: var(--lq-plot-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.lq-chart-controls label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--lq-plot-muted);
+}
+
+.lq-chart-controls select,
+.lq-chart-legend button {
+  color: var(--lq-plot-text);
+  background: var(--lq-plot-bg);
+  border: 1px solid var(--lq-plot-line);
+  border-radius: calc(var(--lq-plot-radius) * 0.55);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.lq-chart-controls select {
+  max-width: min(100%, 12rem);
+  min-height: 2.25rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.lq-chart-metrics,
+.lq-chart-legend,
+.lq-chart-tooltip ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.lq-chart-metrics,
+.lq-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.lq-chart-metrics li {
+  flex: 1 0 6.25rem;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--lq-plot-line);
+  border-radius: calc(var(--lq-plot-radius) * 0.55);
+}
+
+.lq-chart-metrics strong {
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.lq-chart-metrics span,
+.lq-chart-note {
+  color: var(--lq-plot-muted);
+  font-size: 0.8125rem;
+}
+
+.lq-chart-legend:is(ul) {
+  color: var(--lq-plot-text);
+  font-size: 0.8125rem;
+}
+
+.lq-chart-legend :is(li, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lq-chart-legend button {
+  min-height: 2rem;
+  padding: 0.3rem 0.55rem;
+}
+
+.lq-chart-legend button[aria-pressed="true"] {
+  border-color: var(--lq-plot-focus);
+  background: color-mix(in srgb, var(--lq-plot-first) 12%, var(--lq-plot-bg));
+}
+
+:is(.lq-chart-legend, .lq-chart-tooltip) i {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  flex: none;
+  background: currentColor;
+}
+
+:is(.lq-chart-legend, .lq-chart-tooltip) i[data-indicator="line"],
+:is(.lq-chart-legend, .lq-chart-tooltip) i[data-indicator="dashed"] {
+  width: 1rem;
+  height: 0;
+  border: 0;
+  border-top: 2px solid currentColor;
+  border-radius: 0;
+  background: none;
+}
+
+:is(.lq-chart-legend, .lq-chart-tooltip) i[data-indicator="dashed"] {
+  border-top-style: dashed;
+}
+
+.lq-chart-tooltip {
+  min-width: 8rem;
+  max-width: min(14rem, calc(100vw - 3.5rem));
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--lq-plot-line);
+  border-radius: calc(var(--lq-plot-radius) * 0.65);
+  background: var(--lq-plot-bg);
+  color: var(--lq-plot-text);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  box-shadow: var(--lg-shadow, 0 7px 22px #05162926);
+}
+
+.lq-chart-tooltip > strong {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.lq-chart-tooltip ul {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.lq-chart-tooltip li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.lq-chart-tooltip b {
+  margin-inline-start: auto;
+  padding-inline-start: 0.35rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.lq-chart-empty {
+  min-height: 10rem;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--lq-plot-muted);
+}
+
+.lq-chart-data {
+  min-width: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--lq-plot-line);
+}
+
+.lq-chart-data summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.lq-chart-table {
+  margin-top: 0.5rem;
+  max-height: 18rem;
+  overflow: auto;
+}
+
+.lq-chart-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lq-chart-table th,
+.lq-chart-table td {
+  border-bottom: 1px solid var(--lq-plot-line);
+  padding: 0.55rem 0.45rem;
+  text-align: end;
+  font-weight: inherit;
+}
+
+.lq-chart-table th[scope="col"] {
+  color: var(--lq-plot-muted);
+  font-weight: 600;
+}
+
+.lq-chart-table tr > :first-child {
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  :is(.lq-chart, .lq-chart-plot) {
+    --lq-plot-first: LinkText;
+    --lq-plot-second: CanvasText;
+    --lq-plot-third: Highlight;
+    --lq-plot-fourth: CanvasText;
+    --lq-plot-fifth: LinkText;
+    --lq-plot-sixth: Highlight;
+  }
+}

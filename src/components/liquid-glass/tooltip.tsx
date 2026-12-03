@@ -1,0 +1,68 @@
+"use client";
+
+import { useGlassPortal } from "./glass-theme";
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import { useDirection } from "@base-ui/react/direction-provider";
+
+import { mergeClassName } from "./component-utils";
+
+function TooltipProvider({
+  delay = 250,
+  ...props
+}: TooltipPrimitive.Provider.Props) {
+  return (
+    <TooltipPrimitive.Provider
+      data-lq="" data-slot="tooltip-provider"
+      delay={delay}
+      {...props}
+    />
+  );
+}
+
+function Tooltip<Payload>(props: TooltipPrimitive.Root.Props<Payload>) {
+  return <TooltipPrimitive.Root data-lq="" data-slot="tooltip" {...props} />;
+}
+
+function TooltipTrigger<Payload>(props: TooltipPrimitive.Trigger.Props<Payload>) {
+  return <TooltipPrimitive.Trigger data-lq="" data-slot="tooltip-trigger" {...props} />;
+}
+
+type TooltipPositionerProps = Pick<
+  TooltipPrimitive.Positioner.Props,
+  "align" | "alignOffset" | "side" | "sideOffset"
+>;
+
+function TooltipContent({
+  className,
+  align = "center",
+  alignOffset = 0,
+  side = "top",
+  sideOffset = 8,
+  ...props
+}: TooltipPrimitive.Popup.Props & TooltipPositionerProps) {
+  const direction = useDirection();
+  return (
+    <TooltipPrimitive.Portal container={useGlassPortal()}>
+      <TooltipPrimitive.Positioner
+        dir={direction}
+        align={align}
+        alignOffset={alignOffset}
+        className="isolate z-50 outline-none"
+        side={side}
+        sideOffset={sideOffset}
+      >
+        <TooltipPrimitive.Popup
+          dir={direction}
+          data-lq="" data-slot="tooltip-content"
+          className={mergeClassName<TooltipPrimitive.Popup.State>(
+            "w-max max-w-[min(16rem,var(--available-width))] [overflow-wrap:anywhere] origin-[var(--transform-origin)] rounded-[var(--lq-small-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] px-3 py-2 text-xs font-medium text-[var(--lg-foreground)] [box-shadow:var(--lg-shadow)] transition-[transform,opacity] duration-[var(--lq-duration)] motion-reduce:transition-none data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
+            className,
+          )}
+          {...props}
+        />
+      </TooltipPrimitive.Positioner>
+    </TooltipPrimitive.Portal>
+  );
+}
+
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };

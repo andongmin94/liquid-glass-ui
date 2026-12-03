@@ -1,0 +1,179 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import { Badge } from "../badge";
+import { Button } from "../button";
+import { Checkbox } from "../checkbox";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../dialog";
+import { Input } from "../input";
+import { NativeSelect, NativeSelectOption } from "../select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../table";
+import { Empty, localSave, Metrics, Pages, Panel, Workspace } from "./workspace";
+
+export type RecordStatus = "Active" | "Pending" | "Archived";
+export type WorkspaceRecord = { id: string; name: string; owner: string; status: RecordStatus; updated: string };
+export type RecordDraft = { id?: string; name: string; owner: string; status: RecordStatus };
+export type DataManagerTemplateProps = {
+  initialRecords?: readonly WorkspaceRecord[];
+  onSave?: (draft: RecordDraft) => WorkspaceRecord | Promise<WorkspaceRecord>;
+  onDelete?: (records: readonly WorkspaceRecord[]) => void | Promise<void>;
+};
+
+const statuses: RecordStatus[] = ["Active", "Pending", "Archived"];
+const demoRecords: WorkspaceRecord[] = [
+  { id: "R-128", name: "Aurora research panel", owner: "Inez Pérez", status: "Active", updated: "2026-10-05" },
+  { id: "R-129", name: "Studio partner directory", owner: "Nao Park", status: "Active", updated: "2026-10-04" },
+  { id: "R-130", name: "Product release brief", owner: "Owen Bell", status: "Pending", updated: "2026-10-03" },
+  { id: "R-131", name: "Enterprise feedback collection", owner: "Inez Pérez", status: "Archived", updated: "2026-10-02" },
+  { id: "R-132", name: "Template license inventory", owner: "Owen Bell", status: "Active", updated: "2026-10-01" },
+  { id: "R-133", name: "Quarterly adoption survey", owner: "Nao Park", status: "Pending", updated: "2026-09-29" },
+  { id: "R-134", name: "Onboarding playbook and accessibility research archive", owner: "Nao Park", status: "Archived", updated: "2026-09-23" },
+];
+
+const emptyDraft: RecordDraft = { name: "", owner: "", status: "Active" };
+const dateFormat = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+async function saveLocalRecord(draft: RecordDraft): Promise<WorkspaceRecord> {
+  await localSave();
+  return { ...draft, id: draft.id ?? crypto.randomUUID(), updated: new Date().toISOString().slice(0, 10) };
+}
+
+function RecordEditor({ record, save }: { record?: WorkspaceRecord; save: (draft: RecordDraft) => Promise<void> }) {
+  const submitting = useRef(false);
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<RecordDraft>(record ?? emptyDraft);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting.current || !draft.name.trim() || !draft.owner.trim()) return;
+    submitting.current = true;
+    setPending(true);
+    setError("");
+    try {
+      await save({ ...draft, name: draft.name.trim(), owner: draft.owner.trim() });
+      setOpen(false);
+    } catch {
+      setError("The record could not be saved. Your edits are still here.");
+    } finally {
+      submitting.current = false;
+      setPending(false);
+    }
+  }
+
+  return <Dialog open={open} onOpenChange={next => {
+    if (submitting.current) return;
+    if (next) { setDraft(record ?? emptyDraft); setError(""); }
+    setOpen(next);
+  }}>
+    <DialogTrigger render={<Button variant={record ? "ghost" : "default"} size={record ? "sm" : "default"} aria-label={record ? `Edit ${record.name}` : undefined} />}>
+      {record ? "Edit" : "New record"}
+    </DialogTrigger>
+    <DialogContent showCloseButton={!pending}>
+      <DialogHeader><DialogTitle>{record ? "Edit record" : "Create record"}</DialogTitle>
+        <DialogDescription>{record ? "Update this record in your workspace." : "Add an item to your workspace records."}</DialogDescription></DialogHeader>
+      <form className="lq-template-dialog-form" onSubmit={submit}>
+        <label className="lq-template-dialog-field"><span>Record name</span><Input required maxLength={120} pattern=".*\S.*" value={draft.name} disabled={pending} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
+        <label className="lq-template-dialog-field"><span>Owner</span><Input required maxLength={100} pattern=".*\S.*" value={draft.owner} disabled={pending} onChange={event => setDraft({ ...draft, owner: event.target.value })} /></label>
+        <label className="lq-template-dialog-field"><span>Status</span><NativeSelect value={draft.status} disabled={pending} onChange={event => setDraft({ ...draft, status: event.target.value as RecordStatus })}>{statuses.map(status => <NativeSelectOption key={status}>{status}</NativeSelectOption>)}</NativeSelect></label>
+        <p className="lq-template-dialog-error" role="status">{error}</p>
+        <div className="lq-template-dialog-footer"><DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>Cancel</DialogClose><Button type="submit" loading={pending} loadingLabel="Saving record…" disabled={pending}>Save record</Button></div>
+      </form>
+    </DialogContent>
+  </Dialog>;
+}
+
+export function DataManagerTemplate({ initialRecords = demoRecords, onSave = saveLocalRecord, onDelete = localSave }: DataManagerTemplateProps) {
+  const deletion = useRef(false);
+  const [records, setRecords] = useState([...initialRecords]);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("all");
+  const [order, setOrder] = useState<"updated" | "name" | "owner">("updated");
+  const [page, setPage] = useState(0);
+  const [notice, setNotice] = useState("");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const visible = records.filter(record => (status === "all" || status === record.status) && `${record.name} ${record.owner} ${record.id}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => order === "updated" ? b.updated.localeCompare(a.updated) : a[order].localeCompare(b[order]));
+  const pageCount = Math.max(1, Math.ceil(visible.length / 5));
+  const pageIndex = Math.min(page, pageCount - 1);
+  const pageRecords = visible.slice(pageIndex * 5, pageIndex * 5 + 5);
+  const pageChecked = pageRecords.filter(record => selected.has(record.id)).length;
+
+  function check(ids: readonly string[], checked: boolean) {
+    setSelected(current => {
+      const updated = new Set(current);
+      for (const id of ids) {
+        if (checked) updated.add(id);
+        else updated.delete(id);
+      }
+      return updated;
+    });
+  }
+
+  async function persist(draft: RecordDraft) {
+    const saved = await onSave(draft);
+    setRecords(current => current.some(record => record.id === (draft.id ?? saved.id)) ? current.map(record => record.id === (draft.id ?? saved.id) ? saved : record) : [saved, ...current]);
+    if (draft.id && saved.id !== draft.id) check([draft.id], false);
+    setNotice(`${saved.name} saved.`);
+  }
+
+  async function remove() {
+    if (deletion.current || !selected.size) return;
+    deletion.current = true;
+    setDeleteBusy(true);
+    setDeleteError("");
+    const snapshot = new Set(selected);
+    try {
+      await onDelete(records.filter(record => snapshot.has(record.id)));
+      setRecords(current => current.filter(record => !snapshot.has(record.id)));
+      check([...snapshot], false);
+      setNotice(`Removed ${snapshot.size} ${snapshot.size === 1 ? "record" : "records"}.`);
+      setDeleteOpen(false);
+    } catch {
+      setDeleteError("The records could not be removed. Try again or cancel.");
+    } finally {
+      deletion.current = false;
+      setDeleteBusy(false);
+    }
+  }
+
+  return <Workspace brand="Records Office" title="Data manager" description="Search, update, and organize the records connected to your workspace." actions={<RecordEditor save={persist} />}>
+    <Metrics items={[{ label: "Records", value: records.length }, { label: "Active", value: records.filter(record => record.status === "Active").length }, { label: "Pending review", value: records.filter(record => record.status === "Pending").length }]} />
+    <Panel title="All records" description={`${visible.length} ${visible.length === 1 ? "record" : "records"} match the current view.`}>
+      <div className="lq-workspace-filters">
+        <label className="lq-workspace-field lq-workspace-search"><span>Find records</span><Input type="search" value={query} placeholder="Search name, owner, or ID" onChange={event => { setQuery(event.target.value); setPage(0); }} /></label>
+        <label className="lq-workspace-field"><span>Status</span><NativeSelect value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}><NativeSelectOption value="all">All statuses</NativeSelectOption>{statuses.map(item => <NativeSelectOption key={item}>{item}</NativeSelectOption>)}</NativeSelect></label>
+        <label className="lq-workspace-field"><span>Sort by</span><NativeSelect value={order} onChange={event => { setOrder(event.target.value as typeof order); setPage(0); }}><NativeSelectOption value="updated">Recently updated</NativeSelectOption><NativeSelectOption value="name">Name</NativeSelectOption><NativeSelectOption value="owner">Owner</NativeSelectOption></NativeSelect></label>
+      </div>
+      <div className="lq-workspace-inline">
+        <span aria-live="polite">{selected.size} selected</span>
+        <Button variant="ghost" size="sm" disabled={!selected.size} onClick={() => setSelected(new Set())}>Clear selection</Button>
+        <Dialog open={deleteOpen} onOpenChange={next => { if (!deletion.current && (!next || selected.size)) { setDeleteOpen(next); setDeleteError(""); } }}>
+          <DialogTrigger render={<Button size="sm" variant="outline" aria-disabled={!selected.size} />}>Delete selected</DialogTrigger>
+          <DialogContent showCloseButton={!deleteBusy}>
+            <DialogHeader><DialogTitle>Delete {selected.size} {selected.size === 1 ? "record" : "records"}?</DialogTitle>
+              <DialogDescription>This removes the selected {selected.size === 1 ? "record" : "records"} from your workspace.</DialogDescription></DialogHeader>
+            <p className="lq-template-dialog-error" role="status">{deleteError}</p>
+            <div className="lq-template-dialog-footer"><DialogClose render={<Button variant="outline" disabled={deleteBusy} />}>Cancel</DialogClose><Button variant="destructive" loading={deleteBusy} loadingLabel="Deleting…" disabled={deleteBusy} onClick={remove}>Delete records</Button></div>
+          </DialogContent>
+        </Dialog>
+      </div>
+      {pageRecords.length ? <Table containerProps={{ className: "lq-workspace-table", role: "region", "aria-label": "Records table", tabIndex: 0 }}><TableHeader><TableRow>
+          <TableHead><Checkbox aria-label="Select page records" checked={pageChecked > 0 && pageChecked < pageRecords.length ? "indeterminate" : pageChecked === pageRecords.length} onCheckedChange={checked => check(pageRecords.map(record => record.id), checked === true)} /></TableHead>
+          <TableHead>Name</TableHead><TableHead>Owner</TableHead><TableHead>Status</TableHead><TableHead>Updated</TableHead><TableHead>Actions</TableHead>
+        </TableRow></TableHeader><TableBody>
+          {pageRecords.map(record => <TableRow key={record.id}>
+            <TableCell><Checkbox aria-label={`Select ${record.name}`} checked={selected.has(record.id)} onCheckedChange={checked => check([record.id], checked === true)} /></TableCell>
+            <TableCell className="lq-workspace-name"><strong>{record.name}</strong></TableCell><TableCell>{record.owner}</TableCell>
+            <TableCell><Badge variant="outline">{record.status}</Badge></TableCell><TableCell><time dateTime={record.updated}>{dateFormat.format(new Date(record.updated))}</time></TableCell>
+            <TableCell><RecordEditor record={record} save={persist} /></TableCell>
+          </TableRow>)}
+        </TableBody></Table> : <Empty>No records match this view.</Empty>}
+      {pageCount > 1 && <Pages index={pageIndex} count={pageCount} onChange={setPage} />}
+      <p className="lq-workspace-status" role="status">{notice}</p>
+    </Panel>
+  </Workspace>;
+}

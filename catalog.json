@@ -1,0 +1,774 @@
+{
+  "sources": [
+    {
+      "id": "neo",
+      "repository": "andongmin94/neobrutal-ui",
+      "head": "7c8689ed32381039c40e0e40080180089f1cccff",
+      "registry": "https://neobrutal-ui.andongmin.com/r/registry.json"
+    },
+    {
+      "id": "neu",
+      "repository": "andongmin94/neumorphism-ui",
+      "head": "ac542bdc6cd2b71a06018786fa63a313b784f91b",
+      "registry": "https://neumorphism-ui.andongmin.com/r/registry.json"
+    }
+  ],
+  "components": [
+    {
+      "slug": "accordion",
+      "title": "Accordion",
+      "description": "Reveal related sections one at a time.",
+      "refs": {
+        "neo": "accordion",
+        "neu": "accordion"
+      },
+      "path": "accordion.tsx"
+    },
+    {
+      "slug": "alert",
+      "title": "Alert",
+      "description": "Keep an important status or message visible.",
+      "refs": {
+        "neo": "alert",
+        "neu": "alert"
+      },
+      "path": "alert.tsx"
+    },
+    {
+      "slug": "alert-dialog",
+      "title": "Alert Dialog",
+      "description": "Confirm a consequential action with a focused modal.",
+      "refs": {
+        "neo": "alert-dialog",
+        "neu": "alert-dialog"
+      },
+      "path": "alert-dialog.tsx"
+    },
+    {
+      "slug": "avatar",
+      "title": "Avatar",
+      "description": "Represent a person or team with an image and fallback.",
+      "refs": {
+        "neo": "avatar",
+        "neu": "avatar"
+      },
+      "path": "avatar.tsx"
+    },
+    {
+      "slug": "badge",
+      "title": "Badge",
+      "description": "Add compact status and category labels.",
+      "refs": {
+        "neo": "badge",
+        "neu": "badge"
+      },
+      "path": "badge.tsx"
+    },
+    {
+      "slug": "breadcrumb",
+      "title": "Breadcrumb",
+      "description": "Show where the current view sits in the navigation.",
+      "refs": {
+        "neo": "breadcrumb",
+        "neu": "breadcrumb"
+      },
+      "path": "breadcrumb.tsx"
+    },
+    {
+      "slug": "button",
+      "title": "Button",
+      "description": "Trigger an action with a surface that responds to a press.",
+      "refs": {
+        "neo": "button",
+        "neu": "button"
+      },
+      "path": "button.tsx"
+    },
+    {
+      "slug": "calendar",
+      "title": "Calendar",
+      "description": "Choose a date or range from a calendar grid.",
+      "refs": {
+        "neo": "calendar",
+        "neu": "calendar"
+      },
+      "path": "calendar.tsx"
+    },
+    {
+      "slug": "card",
+      "title": "Card",
+      "description": "Group content on a readable, quiet surface.",
+      "refs": {
+        "neo": "card",
+        "neu": "card"
+      },
+      "path": "card.tsx"
+    },
+    {
+      "slug": "carousel",
+      "title": "Carousel",
+      "description": "Browse a sequence of items using drag or controls.",
+      "refs": {
+        "neo": "carousel",
+        "neu": "carousel"
+      },
+      "path": "carousel.tsx"
+    },
+    {
+      "slug": "chart",
+      "title": "Chart",
+      "description": "Build responsive charts with shared colors, labels and tooltips.",
+      "refs": {
+        "neo": "chart",
+        "neu": "chart"
+      },
+      "path": "charts/chart.tsx"
+    },
+    {
+      "slug": "checkbox",
+      "title": "Checkbox",
+      "description": "Toggle a single option or an indeterminate state.",
+      "refs": {
+        "neo": "checkbox",
+        "neu": "checkbox"
+      },
+      "path": "checkbox.tsx"
+    },
+    {
+      "slug": "collapsible",
+      "title": "Collapsible",
+      "description": "Show or hide a supplementary section.",
+      "refs": {
+        "neo": "collapsible",
+        "neu": "collapsible"
+      },
+      "path": "collapsible.tsx"
+    },
+    {
+      "slug": "combobox",
+      "title": "Combobox",
+      "description": "Search and select a suggestion with the keyboard.",
+      "refs": {
+        "neoDocs": "combobox",
+        "neu": "combobox"
+      },
+      "path": "combobox.tsx"
+    },
+    {
+      "slug": "command",
+      "title": "Command",
+      "description": "Search a menu of actions.",
+      "refs": {
+        "neo": "command",
+        "neu": "command"
+      },
+      "path": "command.tsx"
+    },
+    {
+      "slug": "context-menu",
+      "title": "Context Menu",
+      "description": "Open actions at a pointer or keyboard anchor.",
+      "refs": {
+        "neo": "context-menu",
+        "neu": "context-menu"
+      },
+      "path": "context-menu.tsx"
+    },
+    {
+      "slug": "data-table",
+      "title": "Data Table",
+      "description": "Sort, filter and paginate structured records.",
+      "refs": {
+        "neoDocs": "data-table",
+        "neu": "data-table"
+      },
+      "path": "data-table.tsx"
+    },
+    {
+      "slug": "date-picker",
+      "title": "Date Picker",
+      "description": "Select a date using a calendar popover.",
+      "refs": {
+        "neoDocs": "date-picker",
+        "neu": "date-picker"
+      },
+      "path": "date-picker.tsx"
+    },
+    {
+      "slug": "dialog",
+      "title": "Dialog",
+      "description": "Open a focused modal and return focus to its trigger.",
+      "refs": {
+        "neo": "dialog",
+        "neu": "dialog"
+      },
+      "path": "dialog.tsx"
+    },
+    {
+      "slug": "drawer",
+      "title": "Drawer",
+      "description": "Reveal a panel that can be dismissed with a gesture.",
+      "refs": {
+        "neo": "drawer",
+        "neu": "drawer"
+      },
+      "path": "drawer.tsx"
+    },
+    {
+      "slug": "dropdown-menu",
+      "title": "Dropdown Menu",
+      "description": "Open an anchored menu for related actions.",
+      "refs": {
+        "neo": "dropdown-menu",
+        "neu": "dropdown-menu"
+      },
+      "path": "dropdown-menu.tsx"
+    },
+    {
+      "slug": "field",
+      "title": "Field",
+      "description": "Associate a label, description and error with an input.",
+      "refs": {
+        "neu": "field"
+      },
+      "path": "field.tsx"
+    },
+    {
+      "slug": "fieldset",
+      "title": "Fieldset",
+      "description": "Group related form controls with a shared legend.",
+      "refs": {
+        "neu": "fieldset"
+      },
+      "path": "fieldset.tsx"
+    },
+    {
+      "slug": "form",
+      "title": "Form",
+      "description": "Handle submission and validation with accessible fields.",
+      "refs": {
+        "neo": "form",
+        "neu": "form"
+      },
+      "path": "form.tsx"
+    },
+    {
+      "slug": "hover-card",
+      "title": "Hover Card",
+      "description": "Preview supporting information on hover or focus.",
+      "refs": {
+        "neo": "hover-card",
+        "neu": "hover-card"
+      },
+      "path": "hover-card.tsx"
+    },
+    {
+      "slug": "image-card",
+      "title": "Image Card",
+      "description": "Pair an image with readable supporting information.",
+      "refs": {
+        "neo": "image-card",
+        "neu": "image-card"
+      },
+      "path": "image-card.tsx"
+    },
+    {
+      "slug": "input",
+      "title": "Input",
+      "description": "Collect short text or structured input.",
+      "refs": {
+        "neo": "input",
+        "neu": "input"
+      },
+      "path": "input.tsx"
+    },
+    {
+      "slug": "input-group",
+      "title": "Input Group",
+      "description": "Combine an input with a prefix, suffix or action.",
+      "refs": {
+        "neo": "input-group",
+        "neu": "input-group"
+      },
+      "path": "input-group.tsx"
+    },
+    {
+      "slug": "input-otp",
+      "title": "Input OTP",
+      "description": "Enter a segmented verification code.",
+      "refs": {
+        "neo": "input-otp",
+        "neu": "input-otp"
+      },
+      "path": "input-otp.tsx"
+    },
+    {
+      "slug": "label",
+      "title": "Label",
+      "description": "Attach a visible name to a form control.",
+      "refs": {
+        "neo": "label",
+        "neu": "label"
+      },
+      "path": "label.tsx"
+    },
+    {
+      "slug": "marquee",
+      "title": "Marquee",
+      "description": "Present a moving track of repeated content.",
+      "refs": {
+        "neo": "marquee",
+        "neu": "marquee"
+      },
+      "path": "marquee.tsx"
+    },
+    {
+      "slug": "menubar",
+      "title": "Menubar",
+      "description": "Keep desktop-style menus in a single navigation row.",
+      "refs": {
+        "neo": "menubar",
+        "neu": "menubar"
+      },
+      "path": "menubar.tsx"
+    },
+    {
+      "slug": "meter",
+      "title": "Meter",
+      "description": "Show a value on a known scale.",
+      "refs": {
+        "neu": "meter"
+      },
+      "path": "meter.tsx"
+    },
+    {
+      "slug": "navigation-menu",
+      "title": "Navigation Menu",
+      "description": "Organize primary routes with supporting panels.",
+      "refs": {
+        "neo": "navigation-menu",
+        "neu": "navigation-menu"
+      },
+      "path": "navigation-menu.tsx"
+    },
+    {
+      "slug": "number-field",
+      "title": "Number Field",
+      "description": "Edit a number with increment and decrement controls.",
+      "refs": {
+        "neu": "number-field"
+      },
+      "path": "number-field.tsx"
+    },
+    {
+      "slug": "pagination",
+      "title": "Pagination",
+      "description": "Move between pages of results.",
+      "refs": {
+        "neo": "pagination",
+        "neu": "pagination"
+      },
+      "path": "pagination.tsx"
+    },
+    {
+      "slug": "popover",
+      "title": "Popover",
+      "description": "Reveal contextual controls near their trigger.",
+      "refs": {
+        "neo": "popover",
+        "neu": "popover"
+      },
+      "path": "popover.tsx"
+    },
+    {
+      "slug": "progress",
+      "title": "Progress",
+      "description": "Track completion of an ongoing operation.",
+      "refs": {
+        "neo": "progress",
+        "neu": "progress"
+      },
+      "path": "progress.tsx"
+    },
+    {
+      "slug": "radio-group",
+      "title": "Radio Group",
+      "description": "Choose exactly one of several visible options.",
+      "refs": {
+        "neo": "radio-group",
+        "neu": "radio-group"
+      },
+      "path": "radio-group.tsx"
+    },
+    {
+      "slug": "resizable",
+      "title": "Resizable",
+      "description": "Adjust the space shared by neighboring panels.",
+      "refs": {
+        "neo": "resizable",
+        "neu": "resizable"
+      },
+      "path": "resizable.tsx"
+    },
+    {
+      "slug": "scroll-area",
+      "title": "Scroll Area",
+      "description": "Scroll a bounded area with custom scrollbars.",
+      "refs": {
+        "neo": "scroll-area",
+        "neu": "scroll-area"
+      },
+      "path": "scroll-area.tsx"
+    },
+    {
+      "slug": "select",
+      "title": "Select",
+      "description": "Choose from a fixed list using a compact menu.",
+      "refs": {
+        "neo": "select",
+        "neu": "select"
+      },
+      "path": "select.tsx"
+    },
+    {
+      "slug": "separator",
+      "title": "Separator",
+      "description": "Divide neighboring areas or items.",
+      "refs": {
+        "neo": "separator",
+        "neu": "separator"
+      },
+      "path": "separator.tsx"
+    },
+    {
+      "slug": "sheet",
+      "title": "Sheet",
+      "description": "Open a modal panel from the side of the screen.",
+      "refs": {
+        "neo": "sheet",
+        "neu": "sheet"
+      },
+      "path": "sheet.tsx"
+    },
+    {
+      "slug": "sidebar",
+      "title": "Sidebar",
+      "description": "Compose collapsible navigation for an application.",
+      "refs": {
+        "neo": "sidebar",
+        "neu": "sidebar"
+      },
+      "path": "sidebar.tsx"
+    },
+    {
+      "slug": "skeleton",
+      "title": "Skeleton",
+      "description": "Reserve space while content loads.",
+      "refs": {
+        "neo": "skeleton",
+        "neu": "skeleton"
+      },
+      "path": "skeleton.tsx"
+    },
+    {
+      "slug": "slider",
+      "title": "Slider",
+      "description": "Change a numeric value along a track.",
+      "refs": {
+        "neo": "slider",
+        "neu": "slider"
+      },
+      "path": "slider.tsx"
+    },
+    {
+      "slug": "sonner",
+      "title": "Sonner",
+      "description": "Send brief notifications through a shared queue.",
+      "refs": {
+        "neo": "sonner"
+      },
+      "path": "sonner.tsx"
+    },
+    {
+      "slug": "switch",
+      "title": "Switch",
+      "description": "Turn a setting on or off.",
+      "refs": {
+        "neo": "switch",
+        "neu": "switch"
+      },
+      "path": "switch.tsx"
+    },
+    {
+      "slug": "table",
+      "title": "Table",
+      "description": "Read structured data in rows and columns.",
+      "refs": {
+        "neo": "table",
+        "neu": "table"
+      },
+      "path": "table.tsx"
+    },
+    {
+      "slug": "tabs",
+      "title": "Tabs",
+      "description": "Switch between related views without losing context.",
+      "refs": {
+        "neo": "tabs",
+        "neu": "tabs"
+      },
+      "path": "tabs.tsx"
+    },
+    {
+      "slug": "textarea",
+      "title": "Textarea",
+      "description": "Edit multi-line text.",
+      "refs": {
+        "neo": "textarea",
+        "neu": "textarea"
+      },
+      "path": "textarea.tsx"
+    },
+    {
+      "slug": "toast",
+      "title": "Toast",
+      "description": "Show an accessible notification with optional actions.",
+      "refs": {
+        "neu": "toast"
+      },
+      "path": "toast.tsx"
+    },
+    {
+      "slug": "toggle",
+      "title": "Toggle",
+      "description": "Keep a pressed or unpressed action visible.",
+      "refs": {
+        "neu": "toggle"
+      },
+      "path": "toggle.tsx"
+    },
+    {
+      "slug": "toggle-group",
+      "title": "Toggle Group",
+      "description": "Choose one or more controls from a grouped set.",
+      "refs": {
+        "neu": "toggle-group"
+      },
+      "path": "toggle-group.tsx"
+    },
+    {
+      "slug": "toolbar",
+      "title": "Toolbar",
+      "description": "Arrange related actions with shared keyboard navigation.",
+      "refs": {
+        "neu": "toolbar"
+      },
+      "path": "toolbar.tsx"
+    },
+    {
+      "slug": "tooltip",
+      "title": "Tooltip",
+      "description": "Add a concise hint on hover and keyboard focus.",
+      "refs": {
+        "neo": "tooltip",
+        "neu": "tooltip"
+      },
+      "path": "tooltip.tsx"
+    }
+  ],
+  "charts": [
+    {
+      "slug": "chart-revenue-target",
+      "title": "Revenue Target",
+      "description": "Compare actual revenue with its monthly target.",
+      "refs": {
+        "neo": "chart-revenue-target",
+        "neu": "chart-revenue"
+      },
+      "path": "charts/chart-revenue-target.tsx"
+    },
+    {
+      "slug": "chart-signup-conversion",
+      "title": "Signup Conversion",
+      "description": "See where people drop off along a signup funnel.",
+      "refs": {
+        "neo": "chart-signup-conversion"
+      },
+      "path": "charts/chart-signup-conversion.tsx"
+    },
+    {
+      "slug": "chart-service-latency",
+      "title": "Service Latency",
+      "description": "Inspect response times across percentile series.",
+      "refs": {
+        "neo": "chart-service-latency",
+        "neu": "chart-service-latency"
+      },
+      "path": "charts/chart-service-latency.tsx"
+    },
+    {
+      "slug": "chart-release-activity",
+      "title": "Release Activity",
+      "description": "Compare release volume across periods and environments.",
+      "refs": {
+        "neo": "chart-release-activity",
+        "neu": "chart-release-activity"
+      },
+      "path": "charts/chart-release-activity.tsx"
+    },
+    {
+      "slug": "chart-delivery-capacity",
+      "title": "Delivery Capacity",
+      "description": "Compare planned capacity, completed work and load.",
+      "refs": {
+        "neo": "chart-delivery-capacity",
+        "neu": "chart-delivery-capacity"
+      },
+      "path": "charts/chart-delivery-capacity.tsx"
+    },
+    {
+      "slug": "chart-build-duration",
+      "title": "Build Duration",
+      "description": "Identify runs with long or unusual build durations.",
+      "refs": {
+        "neo": "chart-build-duration",
+        "neu": "chart-build-duration"
+      },
+      "path": "charts/chart-build-duration.tsx"
+    },
+    {
+      "slug": "chart-work-allocation",
+      "title": "Work Allocation",
+      "description": "Inspect how a team distributes its work.",
+      "refs": {
+        "neo": "chart-work-allocation"
+      },
+      "path": "charts/chart-work-allocation.tsx"
+    },
+    {
+      "slug": "chart-install-diagnostics",
+      "title": "Install Diagnostics",
+      "description": "Find the leading causes of unsuccessful installation.",
+      "refs": {
+        "neo": "chart-install-diagnostics",
+        "neu": "chart-install-diagnostics"
+      },
+      "path": "charts/chart-install-diagnostics.tsx"
+    },
+    {
+      "slug": "chart-channel",
+      "title": "Channel",
+      "description": "Compare how acquisition is distributed across channels.",
+      "refs": {
+        "neu": "chart-channel"
+      },
+      "path": "charts/chart-channel.tsx"
+    },
+    {
+      "slug": "chart-conversion",
+      "title": "Conversion",
+      "description": "Follow changes in conversion rate over time.",
+      "refs": {
+        "neu": "chart-conversion"
+      },
+      "path": "charts/chart-conversion.tsx"
+    }
+  ],
+  "templates": [
+    {
+      "slug": "template-dashboard",
+      "title": "Dashboard",
+      "description": "Track projects, status and activity across a workspace.",
+      "refs": {
+        "neo": "dashboard-template"
+      },
+      "path": "templates/template-dashboard.tsx"
+    },
+    {
+      "slug": "template-analytics",
+      "title": "Analytics",
+      "description": "Explore revenue, acquisition and conversion.",
+      "refs": {
+        "neu": "template-analytics"
+      },
+      "path": "templates/template-analytics.tsx"
+    },
+    {
+      "slug": "template-settings",
+      "title": "Settings",
+      "description": "Edit and save account and workspace preferences.",
+      "refs": {
+        "neu": "template-settings"
+      },
+      "path": "templates/template-settings.tsx"
+    },
+    {
+      "slug": "template-data-manager",
+      "title": "Data Manager",
+      "description": "Search, sort and edit a collection of records.",
+      "refs": {
+        "neu": "template-data-manager"
+      },
+      "path": "templates/template-data-manager.tsx"
+    },
+    {
+      "slug": "template-cms",
+      "title": "CMS",
+      "description": "Manage editorial drafts and published content.",
+      "refs": {
+        "neo": "cms-template",
+        "neu": "template-cms"
+      },
+      "path": "templates/template-cms.tsx"
+    },
+    {
+      "slug": "template-landing",
+      "title": "Landing",
+      "description": "Present a product with a clear next step.",
+      "refs": {
+        "neo": "landing-template"
+      },
+      "path": "templates/template-landing.tsx"
+    },
+    {
+      "slug": "template-portfolio",
+      "title": "Portfolio",
+      "description": "Browse a portfolio and open case studies.",
+      "refs": {
+        "neo": "portfolio-template",
+        "neu": "template-portfolio"
+      },
+      "path": "templates/template-portfolio.tsx"
+    },
+    {
+      "slug": "template-blog",
+      "title": "Blog",
+      "description": "Browse, search and filter published articles.",
+      "refs": {
+        "neo": "blog-template",
+        "neu": "template-blog"
+      },
+      "path": "templates/template-blog.tsx"
+    },
+    {
+      "slug": "template-blog-post",
+      "title": "Blog Post",
+      "description": "Read a long-form article with a section index.",
+      "refs": {
+        "neu": "template-blog-post",
+        "neoDocs": "blog/[slug]"
+      },
+      "path": "templates/template-blog-post.tsx"
+    },
+    {
+      "slug": "template-link-hub",
+      "title": "Link Hub",
+      "description": "Share a curated collection of destinations.",
+      "refs": {
+        "neo": "link-hub-template",
+        "neu": "template-link-hub"
+      },
+      "path": "templates/template-link-hub.tsx"
+    }
+  ]
+}

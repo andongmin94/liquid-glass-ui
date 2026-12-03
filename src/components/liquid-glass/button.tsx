@@ -1,0 +1,99 @@
+"use client";
+
+import * as React from "react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { Button as GlassButton, Spinner } from "glisse";
+import { cn, mergeClassName } from "./component-utils";
+
+const variants = [
+  "default", "primary", "secondary", "soft", "neutral", "outline", "ghost",
+  "destructive", "link", "noShadow", "reverse",
+] as const;
+const sizes = ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"] as const;
+
+export type ButtonVariant = (typeof variants)[number];
+export type ButtonSize = (typeof sizes)[number];
+
+export interface ButtonProps extends React.ComponentPropsWithRef<"button"> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  render?: ButtonPrimitive.Props["render"];
+  loading?: boolean;
+  loadingLabel?: React.ReactNode;
+  complete?: boolean;
+  completeLabel?: React.ReactNode;
+}
+
+function buttonVariants({
+  variant = "default",
+  size = "default",
+  className,
+}: Pick<ButtonProps, "variant" | "size" | "className"> = {}) {
+  return cn("lq-button", `lq-button-${variant}`, `lq-button-size-${size}`, className);
+}
+
+function Button({
+  ref,
+  variant = "default",
+  size = "default",
+  loading = false,
+  complete = false,
+  loadingLabel,
+  completeLabel,
+  children,
+  className,
+  render,
+  onClick,
+  disabled,
+  "aria-disabled": ariaDisabled,
+  ...props
+}: ButtonProps) {
+  const stage = loading ? "loading" : complete && completeLabel !== undefined ? "complete" : "idle";
+  const isDisabled = disabled || loading || ariaDisabled === true || ariaDisabled === "true";
+  const content = (
+    <span className="lq-button-grid">
+      <span className="lq-button-state" data-current={stage === "idle" ? "" : undefined} aria-hidden={stage !== "idle"}>
+        {children}
+      </span>
+      <span className="lq-button-state" data-current={stage === "loading" ? "" : undefined} aria-hidden={stage !== "loading"}>
+        <span className="lq-button-spinner" aria-hidden>{loading && <Spinner aria-hidden size="sm" />}</span>
+        {loadingLabel ?? (typeof children === "string" || typeof children === "number" ? children : <span className="sr-only">Loading</span>)}
+      </span>
+      {completeLabel !== undefined && (
+        <span className="lq-button-state" data-current={stage === "complete" ? "" : undefined} aria-hidden={stage !== "complete"}>
+          {completeLabel}
+        </span>
+      )}
+    </span>
+  );
+  const buttonProps = {
+    "data-lq": "",
+    "data-slot": "button",
+    "data-size": size,
+    "data-ui-variant": variant,
+    ...props,
+    "aria-busy": loading || undefined,
+    "aria-disabled": loading || ariaDisabled || undefined,
+    className: buttonVariants({ variant, size, className }),
+    disabled,
+    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+      if (isDisabled) {
+        event.preventDefault();
+        return;
+      }
+      onClick?.(event);
+    },
+    ref,
+  };
+  return render ? (
+    <ButtonPrimitive {...buttonProps} render={render} className={mergeClassName("lq-button", buttonProps.className)}>
+      {content}
+    </ButtonPrimitive>
+  ) : (
+    <GlassButton variant={variant === "primary" ? "filled" : "glass"} {...buttonProps}>
+      {content}
+    </GlassButton>
+  );
+}
+
+export { Button, buttonVariants };

@@ -1,0 +1,49 @@
+"use client";
+
+import { useState } from "react";
+import { CartesianPlot, ChartFrame, ChartSelect, formatNumber, rate, sum, useChartData, type ChartRecipeProps } from "./chart-frame";
+
+export type ChannelPoint = { channel: string; visits: number; converted: number };
+export type ChannelProps = ChartRecipeProps<ChannelPoint>;
+
+const sample: readonly ChannelPoint[] = [
+  { channel: "Organic search", visits: 9470, converted: 486 },
+  { channel: "Direct", visits: 8011, converted: 420 },
+  { channel: "Referral", visits: 6297, converted: 404 },
+  { channel: "Newsletter", visits: 3320, converted: 245 },
+];
+const options = [
+  { value: "visits", label: "Visits" },
+  { value: "converted", label: "Converted visits" },
+  { value: "conversion", label: "Conversion rate" },
+] as const;
+
+export function ChartChannel({ data, groups = [{ label: "This month", data: sample }], title = "Acquisition mix", locale = "en-US" }: ChannelProps) {
+  const { rows, selector } = useChartData(data, groups, "Period");
+  const [metric, setMetric] = useState<(typeof options)[number]["value"]>("visits");
+  const count = formatNumber(locale);
+  const percent = formatNumber(locale, { style: "percent", maximumFractionDigits: 2 });
+  const plot = rows.map(({ channel, visits, converted }) => ({ label: channel, visits, converted, conversion: rate(converted, visits) }));
+  const visits = sum(rows, (row) => row.visits);
+  const converted = sum(rows, (row) => row.converted);
+
+  return (
+    <ChartFrame
+      title={title}
+      description="Compare acquisition channels by visits, converted visits, or conversion rate."
+      controls={<>{selector}<ChartSelect label="Channel metric" value={metric} items={options} onChange={setMetric} /></>}
+      metrics={[["Visits", count(visits)], ["Converted", count(converted)], ["Conversion rate", percent(rate(converted, visits))]]}
+      columns={["Channel", "Visits", "Converted", "Conversion rate"]}
+      rows={plot.map((row) => [row.label, count(row.visits), count(row.converted), percent(row.conversion)])}
+      hasPlot={plot.some((row) => row[metric] != null)}
+    >
+      <CartesianPlot
+        rows={plot} horizontal axisWidth={100}
+        series={[{ key: metric, name: options.find((option) => option.value === metric)!.label }]}
+        domain={metric === "conversion" ? [0, 1] : [0, "auto"]}
+        format={metric === "conversion" ? percent : count}
+        compact={metric === "conversion" ? percent : formatNumber(locale, { notation: "compact" })}
+      />
+    </ChartFrame>
+  );
+}

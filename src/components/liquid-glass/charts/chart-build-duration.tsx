@@ -1,0 +1,47 @@
+"use client";
+
+import { useState } from "react";
+import { CartesianPlot, ChartFrame, ChartSelect, formatNumber, palette, sum, useChartData, type ChartRecipeProps } from "./chart-frame";
+
+export type BuildDurationPoint = { label: string; coldSeconds: number; cachedSeconds: number };
+export type BuildDurationProps = ChartRecipeProps<BuildDurationPoint> & { budgetSeconds?: number };
+
+const sample: readonly BuildDurationPoint[] = [
+  { label: "B1", coldSeconds: 210, cachedSeconds: 108 }, { label: "B2", coldSeconds: 195, cachedSeconds: 102 },
+  { label: "B3", coldSeconds: 238, cachedSeconds: 114 }, { label: "B4", coldSeconds: 226, cachedSeconds: 109 },
+  { label: "B5", coldSeconds: 204, cachedSeconds: 96 }, { label: "B6", coldSeconds: 188, cachedSeconds: 93 },
+];
+const options = [
+  { value: "both", label: "Both builds" }, { value: "cold", label: "Cold only" }, { value: "cached", label: "Cached only" },
+] as const;
+
+export function ChartBuildDuration({
+  data, groups = [{ label: "Recent builds", data: sample }], title = "Build duration", locale = "en-US", budgetSeconds = 220,
+}: BuildDurationProps) {
+  const { rows, selector } = useChartData(data, groups, "Period");
+  const [series, setSeries] = useState<(typeof options)[number]["value"]>("both");
+  const seconds = formatNumber(locale, { style: "unit", unit: "second", unitDisplay: "short", maximumFractionDigits: 2 });
+  const count = formatNumber(locale);
+  const saved = sum(rows, ({ coldSeconds, cachedSeconds }) => coldSeconds - cachedSeconds);
+  const exceeded = rows.filter((row) => row.coldSeconds > budgetSeconds).length;
+
+  return (
+    <ChartFrame
+      title={title}
+      description="Compare paired build runs to see how much time the cache saves and when a cold run exceeds budget."
+      controls={<>{selector}<ChartSelect label="Visible series" value={series} items={options} onChange={setSeries} /></>}
+      metrics={[
+        ["Mean time saved", seconds(rows.length ? saved / rows.length : null)],
+        ["Total time saved", seconds(rows.length ? saved : null)],
+        ["Cold runs over budget", `${count(exceeded)} / ${count(rows.length)}`],
+      ]}
+      columns={["Build", "Cold", "Cached", "Time saved"]}
+      rows={rows.map(({ label, coldSeconds, cachedSeconds }) => [label, seconds(coldSeconds), seconds(cachedSeconds), seconds(coldSeconds - cachedSeconds)])}
+    >
+      <CartesianPlot rows={[...rows]} series={[
+        ...(series !== "cached" ? [{ key: "coldSeconds", name: "Cold build", kind: "line" as const, color: palette[0] }] : []),
+        ...(series !== "cold" ? [{ key: "cachedSeconds", name: "Cached build", kind: "line" as const, color: palette[1], dash: "6 3" }] : []),
+      ]} reference={{ value: budgetSeconds, label: `Budget · ${seconds(budgetSeconds)}` }} format={seconds} />
+    </ChartFrame>
+  );
+}
