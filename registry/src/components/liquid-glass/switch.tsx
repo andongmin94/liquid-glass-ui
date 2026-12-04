@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { cn } from "./component-utils";
-import { commitCheckedChange } from "./checked-change";
+import { commitCheckedChange, prepareCheckedChange } from "./checked-change";
 import { tactilePress } from "./tactile-press";
 import "./switch.css";
 
@@ -140,7 +140,9 @@ function Switch({
           if (readOnly || trailingClick) {
             event.preventDefault();
             event.stopPropagation();
+            return;
           }
+          prepareCheckedChange(event);
         }}
       />
       <span

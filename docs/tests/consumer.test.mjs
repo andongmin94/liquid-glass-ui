@@ -36,6 +36,10 @@ const cases = {
     assert.equal(await dialog.getByRole("heading").evaluate(el => getComputedStyle(el).fontWeight), "800");
     await page.setViewportSize({ width: 520, height: 800 });
     await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-slot="popover-content"]')).getPropertyValue("--lg-accent").trim() === "#1457d3");
+    for (const [mode, color] of [["dark", "#1a2a23"], ["light", "#fbfcf8"]]) {
+      await page.evaluate(value => { document.documentElement.dataset.lqPreference = value; }, mode);
+      await page.waitForFunction(expected => getComputedStyle(document.querySelector('[data-slot="popover-content"]')).getPropertyValue("--lg-surface").trim() === expected, color);
+    }
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     assert.equal(await trigger.evaluate(el => el.matches(":focus")), true);

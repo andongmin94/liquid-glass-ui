@@ -30,15 +30,21 @@ export function ChartRevenueTarget({
   const money = formatNumber(locale, { style: "currency", currency });
   const compact = formatNumber(locale, { style: "currency", currency, notation: "compact" });
   const signed = formatNumber(locale, { style: "currency", currency, signDisplay: "exceptZero" });
+  const { maximumFractionDigits } = new Intl.NumberFormat(locale, { style: "currency", currency }).resolvedOptions();
+  const scale = 10 ** (maximumFractionDigits ?? 0);
+  const decimal = formatNumber("en-US", { useGrouping: false, maximumFractionDigits });
+  // Compare and sum the amounts as displayed in this currency's minor units.
+  const toMinorUnits = (amount: number) => Math.round(Number(decimal(amount)) * scale);
+  const signedMinorUnits = (amount: number | null) => signed(amount == null ? null : amount / scale);
   const count = formatNumber(locale);
   const hasRevenue = rows.some(({ revenue }) => revenue != null);
   const hasTarget = rows.some(({ target }) => target != null);
   const plot = rows.map((row) => ({
-    ...row, variance: row.revenue != null && row.target != null ? row.revenue - row.target : null,
+    ...row, varianceUnits: row.revenue != null && row.target != null ? toMinorUnits(row.revenue) - toMinorUnits(row.target) : null,
   }));
-  const comparable = plot.filter((row) => row.variance != null);
-  const variance = sum(comparable, (row) => row.variance);
-  const periodsMet = comparable.filter((row) => row.variance !== null && row.variance >= 0).length;
+  const comparable = plot.filter((row) => row.varianceUnits != null);
+  const varianceUnits = sum(comparable, (row) => row.varianceUnits);
+  const periodsMet = comparable.filter((row) => row.varianceUnits !== null && row.varianceUnits >= 0).length;
   const targetVisible = visibility === "show";
 
   return (
@@ -51,18 +57,18 @@ export function ChartRevenueTarget({
       metrics={[
         ["Revenue", money(hasRevenue ? sum(rows, (row) => row.revenue) : null)],
         ["Target", money(hasTarget ? sum(rows, (row) => row.target) : null)],
-        ["Variance", signed(comparable.length ? variance : null), variance < 0 ? "caution" : variance > 0 ? "positive" : undefined],
+        ["Variance", signedMinorUnits(comparable.length ? varianceUnits : null), varianceUnits < 0 ? "caution" : varianceUnits > 0 ? "positive" : undefined],
       ]}
       insight={comparable.length > 0 && <><strong>{count(periodsMet)} of {count(comparable.length)} comparable periods</strong> met or exceeded target. Variance uses periods with both values.</>}
       columns={["Period", "Revenue", "Target", "Variance"]}
-      rows={plot.map(({ label, revenue, target, variance }) => [label, money(revenue), money(target), signed(variance)])}
+      rows={plot.map(({ label, revenue, target, varianceUnits }) => [label, money(revenue), money(target), signedMinorUnits(varianceUnits)])}
       hasPlot={hasRevenue || (targetVisible && hasTarget)}
     >
       <CartesianPlot rows={plot} minTickGap={8} series={[
         { key: "revenue", name: "Revenue", fillOpacity: 0.42 },
         ...(targetVisible ? [{ key: "target", name: "Target", kind: "line" as const, color: "var(--lq-plot-text)", dash: "5 4" }] : []),
       ]} format={money} compact={compact} axisWidth={60}
-        tooltipDetails={targetVisible ? [{ key: "variance", label: "Variance", format: signed }] : undefined} />
+        tooltipDetails={targetVisible ? [{ key: "varianceUnits", label: "Variance", format: signedMinorUnits }] : undefined} />
     </ChartFrame>
   );
 }

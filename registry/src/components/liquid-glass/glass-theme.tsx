@@ -76,7 +76,7 @@ export function GlassTheme({ children, className, dir, mode = "system", ref, sty
 
     const observer = new MutationObserver(syncScope);
     for (let ancestor: HTMLElement | null = scope; ancestor; ancestor = ancestor.parentElement) {
-      observer.observe(ancestor, { attributes: true, attributeFilter: ["class", "style", "dir", "data-theme", "data-lq-theme"] });
+      observer.observe(ancestor, { attributes: true, attributeFilter: ["class", "style", "dir", "data-theme", "data-lq-theme", "data-lq-preference"] });
     }
     const media = themeMediaQueries.map(query => view.matchMedia(query));
     media.forEach(query => query.addEventListener("change", syncScope));

@@ -33,12 +33,48 @@ export async function verifyControls(page) {
   }
   assert.match(await form.getByRole("status").textContent(), /Guarded checkbox: true, Guarded switch: true$/);
 
-  const carousel = page.getByRole("region", { name: "RTL case studies" });
-  const next = carousel.getByRole("button", { name: "Next slide" });
-  await next.and(page.locator(':not([aria-disabled="true"])')).press("Enter");
-  await page.waitForFunction(element => {
-    const viewport = element.querySelector('[data-slot="carousel-content"]').getBoundingClientRect();
-    const slide = element.querySelector('[aria-label="Second study"]').getBoundingClientRect();
-    return Math.min(viewport.right, slide.right) - Math.max(viewport.left, slide.left) >= viewport.width - 2;
-  }, await carousel.elementHandle());
+  const parent = page.getByRole("form", { name: "Parent cancellation" });
+  const parentCheckbox = parent.getByRole("checkbox", { name: "Parent controlled checkbox" });
+  const parentSwitch = parent.getByRole("switch", { name: "Parent uncontrolled switch" });
+  await parentCheckbox.click();
+  assert.equal(await parentCheckbox.isChecked(), false);
+  assert.equal(await parent.getByRole("status").textContent(), "Parent changes: none");
+  await parentCheckbox.press("Space");
+  assert.equal(await parentCheckbox.isChecked(), true);
+  assert.equal(await parent.getByRole("status").textContent(), "Parent changes: Checkbox: true");
+  assert.deepEqual(await parentSwitch.evaluate(input => {
+    input.click();
+    const afterCancellation = input.checked;
+    input.click();
+    return [afterCancellation, input.checked];
+  }), [false, true]);
+  assert.equal(await parentSwitch.isChecked(), true);
+  assert.equal(await parent.getByRole("status").textContent(), "Parent changes: Checkbox: true, Switch: true");
+
+  const carousel = kind => page.getByRole("region", { name: kind + " case studies" });
+  const next = kind => carousel(kind).getByRole("button", { name: "Next slide" });
+  async function expectSlide(kind, name) {
+    const slide = carousel(kind).getByRole("group", { name });
+    await page.waitForFunction(element => {
+      const view = element.closest('[data-slot="carousel-content"]').getBoundingClientRect();
+      const item = element.getBoundingClientRect();
+      return Math.min(view.right, item.right) - Math.max(view.left, item.left) >= view.width - 2;
+    }, await slide.elementHandle());
+  }
+  for (const kind of ["Inherited", "Breakpoint", "Responsive CSS"]) {
+    await next(kind).and(page.locator(':not([aria-disabled="true"])')).press("Enter");
+    await expectSlide(kind, "Second study");
+  }
+  await page.setViewportSize({ width: 520, height: 800 });
+  for (const [kind, key] of [["Breakpoint", "ArrowRight"], ["Responsive CSS", "ArrowLeft"]]) {
+    await expectSlide(kind, "Second study");
+    await next(kind).press(key);
+    await expectSlide(kind, "Third study");
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const [kind, key] of [["Breakpoint", "ArrowRight"], ["Responsive CSS", "ArrowLeft"]]) {
+    await expectSlide(kind, "Third study");
+    await next(kind).press(key);
+    await expectSlide(kind, "Second study");
+  }
 }

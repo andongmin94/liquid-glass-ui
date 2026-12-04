@@ -65,6 +65,7 @@ export function DashboardTemplate({ projectName = "Launch dashboard", initialTas
   });
   const pages = Math.max(1, Math.ceil(matches.length / 5));
   const currentPage = Math.min(page, pages - 1);
+  if (currentPage !== page) setPage(currentPage);
   const failedTasks = tasks.filter(task => changes.get(task.id) === "error");
 
   useLayoutEffect(() => {

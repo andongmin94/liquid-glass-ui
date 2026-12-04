@@ -51,9 +51,72 @@ test("every catalog item has its own documentation and installable sources", asy
       assert.ok(html.includes(`/r/${slug}.json`), slug);
     }
   }
+  for (const { slug } of catalog.templates) {
+    const html = await (await get(`/preview/${slug}`)).text();
+    assert.match(html, /class="fullscreen-preview"/, slug);
+    assert.match(html, /<h1(?:\s|>)/, slug);
+    assert.doesNotMatch(html, /Loading demo…|npx shadcn@latest add|<div hidden id="S:/, slug);
+  }
   for (const path of ["/components/does-not-exist", "/r/missing.json"]) {
     assert.equal((await fetch(new URL(path, origin))).status, 404, path);
   }
+});
+
+test("documents honor dark preferences before the app runs", async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  t.after(() => browser.close());
+
+  const systemPage = await browser.newPage({ colorScheme: "dark", javaScriptEnabled: false });
+  for (const [path, title] of [["/", "Liquid Glass UI"], ["/theme", "Theme workbench"]]) {
+    await systemPage.goto(new URL(path, origin).href);
+    assert.ok(await systemPage.getByRole("heading", { name: title, exact: true }).isVisible());
+    assert.equal(await systemPage.locator(".site-shell").evaluate(node => getComputedStyle(node).backgroundColor), "rgb(18, 27, 24)");
+  }
+  await systemPage.goto(new URL("/components/popover", origin).href);
+  assert.equal(await systemPage.locator(".site-shell").evaluate(node => getComputedStyle(node).backgroundColor), "rgb(18, 27, 24)");
+  await systemPage.goto(new URL("/preview/template-blog", origin).href);
+  assert.equal(await systemPage.getByRole("heading", { name: "Notes on working with software" }).count(), 1);
+  assert.equal(await systemPage.locator("#root .fullscreen-preview").evaluate(node => getComputedStyle(node).colorScheme), "dark");
+  await systemPage.close();
+
+  const savedPage = await browser.newPage({ colorScheme: "light" });
+  await savedPage.addInitScript(() => localStorage.setItem("liquid-glass-mode", "dark"));
+  await savedPage.route("**/assets/*.js", route => route.abort());
+  await savedPage.goto(new URL("/components/popover", origin).href);
+  assert.equal(await savedPage.locator(".site-shell").evaluate(node => getComputedStyle(node).backgroundColor), "rgb(18, 27, 24)");
+  await savedPage.close();
+});
+
+test("the full-screen blog applies the query theme before hydration and preserves its content", async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ colorScheme: "light", viewport: { width: 390, height: 844 } });
+  await page.addInitScript(() => localStorage.setItem("liquid-glass-mode", "light"));
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  let ready;
+  const held = new Promise(resolve => { ready = resolve; });
+  await page.route("**/assets/*.js", async route => { await held; await route.continue(); });
+
+  const heading = page.getByRole("heading", { name: "Notes on working with software" });
+  try {
+    await page.goto(new URL("/preview/template-blog?mode=dark", origin).href, { waitUntil: "commit" });
+    await heading.waitFor();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#root .fullscreen-preview")).colorScheme === "dark");
+    await heading.evaluate(node => { window.initialHeading = node; });
+  } finally {
+    ready();
+  }
+  await page.locator("[data-lq-portal].fullscreen-preview").waitFor({ state: "attached" });
+  assert.ok(await heading.evaluate(node => node === window.initialHeading));
+  assert.equal(await page.locator("#root .fullscreen-preview").evaluate(node => getComputedStyle(node).colorScheme), "dark");
+  const article = page.getByRole("button", { name: /^Read / }).first();
+  await article.press("Enter");
+  await page.getByRole("button", { name: "Back to articles" }).press("Enter");
+  await heading.waitFor();
+  assert.ok(await article.evaluate(node => node === document.activeElement));
+  assert.deepEqual(errors, []);
 });
 
 test("production Popover keeps its theme, switch value and keyboard focus", async t => {

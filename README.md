@@ -101,6 +101,8 @@ export default function ScopedAction() {
 
 Keep overrides in your own stylesheet and use a token class on `GlassTheme`. The class and inline custom properties are shared with the portal host for menus, popovers, and dialogs. Light and dark modes are available explicitly as well. The registry installs namespaced source files and keeps the consumer stylesheet as the place for custom overrides.
 
+`mode="system"` follows the operating system. If your app remembers a theme choice, set `data-lq-preference="light"` or `data-lq-preference="dark"` on `<html>` before first paint. System-mode containers and their open menus follow that choice.
+
 ## Develop locally
 
 The repository contains two npm workspaces with a shared lockfile. Run the following commands from the root.

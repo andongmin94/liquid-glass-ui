@@ -57,7 +57,7 @@ export default function Workbench({ mode }: { mode: GlassMode }) {
         <button type="button" className="secondary-action" onClick={() => setEdits({})}>Reset tokens</button>
       </section>
       <div className="theme-result">
-        <MaterialStage scene><GlassTheme mode={mode} style={tokens}>
+        <MaterialStage scene><GlassTheme mode={mode} style={mode === "system" ? undefined : tokens}>
           <GlassSurface className="workbench-sample">
             <span className="workbench-label">Theme preview</span>
             <h2>Workspace settings</h2>

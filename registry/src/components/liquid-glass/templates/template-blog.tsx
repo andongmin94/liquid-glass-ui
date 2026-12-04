@@ -46,6 +46,7 @@ export function BlogTemplate({ title = "Field Notes", posts = demoPosts, article
     .sort((a, b) => order === "title" ? a.title.localeCompare(b.title) : dateDirection * (Date.parse(a.published) - Date.parse(b.published)));
   const pages = Math.max(1, Math.ceil(matches.length / 4));
   const currentPage = Math.min(page, pages - 1);
+  if (currentPage !== page) setPage(currentPage);
   const visible = matches.slice(currentPage * 4, currentPage * 4 + 4);
   const feature = currentPage === 0 && topic === null && query.trim() === "" && order === "newest" ? visible[0] : undefined;
 

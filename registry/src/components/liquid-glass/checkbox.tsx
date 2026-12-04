@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { cn } from "./component-utils";
-import { commitCheckedChange } from "./checked-change";
+import { commitCheckedChange, prepareCheckedChange } from "./checked-change";
 import { tactilePress } from "./tactile-press";
 import "./control-state.css";
 
@@ -79,7 +79,9 @@ function Checkbox({
           if (readOnly) {
             event.preventDefault();
             event.stopPropagation();
+            return;
           }
+          prepareCheckedChange(event);
         }}
         onChange={(event) => {
           if (readOnly || !commitCheckedChange(event, onChange, onCheckedChange)) return;

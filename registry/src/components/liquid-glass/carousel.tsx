@@ -46,6 +46,7 @@ type CarouselProps = {
 };
 
 type CarouselContextValue = {
+  direction: "ltr" | "rtl";
   carouselRef: ReturnType<typeof useEmblaCarousel>[0];
   api: ReturnType<typeof useEmblaCarousel>[1];
   scrollPrev: () => void;
@@ -75,15 +76,21 @@ function Carousel({
 }: React.ComponentProps<"div"> & CarouselProps) {
   const [viewport, setViewport] = React.useState<HTMLElement | null>(null);
   const [inheritedDirection, setInheritedDirection] = React.useState<"ltr" | "rtl">("ltr");
-  const layoutDirection = opts?.direction ?? dir;
+  const [mediaDirection, setMediaDirection] = React.useState<"ltr" | "rtl">();
+  const layoutDirection = mediaDirection ?? opts?.direction ?? dir;
   const direction = layoutDirection === "rtl" || layoutDirection === "ltr" ? layoutDirection : inheritedDirection;
   const reducedMotion = "(prefers-reduced-motion: reduce)";
+  // Apply direction to the DOM before Embla measures the slides. Other
+  // breakpoint options keep Embla's own media-query handling.
+  const breakpoints = Object.fromEntries(
+    Object.entries(opts?.breakpoints ?? {}).map(([query, { direction: _, ...options }]) => [query, options]),
+  );
   const [emblaRef, api] = useEmblaCarousel(
     {
       ...opts,
       axis: orientation === "horizontal" ? "x" : "y",
       direction,
-      breakpoints: { ...opts?.breakpoints, [reducedMotion]: { duration: 0, ...opts?.breakpoints?.[reducedMotion] } },
+      breakpoints: { ...breakpoints, [reducedMotion]: { duration: 0, ...breakpoints[reducedMotion] } },
     },
     plugins,
   );
@@ -91,6 +98,19 @@ function Carousel({
     setViewport(node);
     emblaRef(node);
   }, [emblaRef]);
+
+  React.useLayoutEffect(() => {
+    const view = viewport?.ownerDocument.defaultView;
+    if (!view) return;
+    const queries = Object.entries(opts?.breakpoints ?? {}).flatMap(([query, options]) =>
+      options.direction ? [{ media: view.matchMedia(query), direction: options.direction }] : []);
+    // Later matching breakpoints take precedence, as they do in Embla.
+    queries.reverse();
+    const sync = () => setMediaDirection(queries.find(({ media }) => media.matches)?.direction);
+    sync();
+    queries.forEach(({ media }) => media.addEventListener("change", sync));
+    return () => queries.forEach(({ media }) => media.removeEventListener("change", sync));
+  }, [viewport, opts?.breakpoints]);
 
   React.useLayoutEffect(() => {
     if (!viewport || layoutDirection === "ltr" || layoutDirection === "rtl") return;
@@ -103,7 +123,11 @@ function Carousel({
     for (let ancestor: HTMLElement | null = viewport; ancestor; ancestor = ancestor.parentElement) {
       observer.observe(ancestor, { attributes: true, attributeFilter: ["dir", "class", "style"] });
     }
-    return () => observer.disconnect();
+    view.addEventListener("resize", syncDirection);
+    return () => {
+      view.removeEventListener("resize", syncDirection);
+      observer.disconnect();
+    };
   }, [viewport, layoutDirection]);
 
   const [canScrollPrev, setCanScrollPrev] = React.useState(false);
@@ -144,7 +168,7 @@ function Carousel({
           !target.matches('[data-slot="carousel-previous"], [data-slot="carousel-next"]'))
       ) return;
 
-      const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+      const rtl = direction === "rtl";
       const previousKey = orientation === "horizontal" ? rtl ? "ArrowRight" : "ArrowLeft" : "ArrowUp";
       const nextKey = orientation === "horizontal" ? rtl ? "ArrowLeft" : "ArrowRight" : "ArrowDown";
       if (event.key === previousKey) {
@@ -155,7 +179,7 @@ function Carousel({
         scrollNext();
       }
     },
-    [orientation, scrollNext, scrollPrev],
+    [direction, orientation, scrollNext, scrollPrev],
   );
 
   return (
@@ -163,6 +187,7 @@ function Carousel({
       value={{
         carouselRef,
         api,
+        direction,
         opts,
         plugins,
         orientation,
@@ -239,7 +264,7 @@ function CarouselPrevious({
   onClick,
   ...props
 }: CarouselButtonProps) {
-  const { orientation, scrollPrev, canScrollPrev } = useCarousel();
+  const { direction, orientation, scrollPrev, canScrollPrev } = useCarousel();
   return (
     <Button
       data-lq="" data-slot="carousel-previous"
@@ -261,7 +286,7 @@ function CarouselPrevious({
       }}
       {...props}
     >
-      {children ?? <svg aria-hidden="true" className={orientation === "horizontal" ? "rtl:rotate-180" : undefined} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={orientation === "horizontal" ? "m14 6-6 6 6 6" : "m6 14 6-6 6 6"} /></svg>}
+      {children ?? <svg aria-hidden="true" className={orientation === "horizontal" && direction === "rtl" ? "rotate-180" : undefined} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={orientation === "horizontal" ? "m14 6-6 6 6 6" : "m6 14 6-6 6 6"} /></svg>}
     </Button>
   );
 }
@@ -277,7 +302,7 @@ function CarouselNext({
   onClick,
   ...props
 }: CarouselButtonProps) {
-  const { orientation, scrollNext, canScrollNext } = useCarousel();
+  const { direction, orientation, scrollNext, canScrollNext } = useCarousel();
   return (
     <Button
       data-lq="" data-slot="carousel-next"
@@ -299,7 +324,7 @@ function CarouselNext({
       }}
       {...props}
     >
-      {children ?? <svg aria-hidden="true" className={orientation === "horizontal" ? "rtl:rotate-180" : undefined} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={orientation === "horizontal" ? "m10 6 6 6-6 6" : "m6 10 6 6 6-6"} /></svg>}
+      {children ?? <svg aria-hidden="true" className={orientation === "horizontal" && direction === "rtl" ? "rotate-180" : undefined} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={orientation === "horizontal" ? "m10 6 6 6-6 6" : "m6 10 6 6 6-6"} /></svg>}
     </Button>
   );
 }

@@ -11,7 +11,13 @@
   src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2") format("woff2");
 }
 
-html { scroll-behavior: smooth; }
+html {
+  color-scheme: light dark;
+  background: light-dark(#f8f8f4, #121b18);
+  scroll-behavior: smooth;
+}
+:root[data-lq-preference="light"] { color-scheme: light; }
+:root[data-lq-preference="dark"] { color-scheme: dark; }
 body {
   margin: 0;
   --site-sans: "DM Sans", "Pretendard Variable", system-ui, sans-serif;
@@ -28,28 +34,17 @@ body {
 button, a { -webkit-tap-highlight-color: transparent; }
 
 .site-shell {
-  --site-bg: #f8f8f4;
-  --site-panel: #fff;
-  --site-ink: #182b26;
-  --site-muted: #53635c;
-  --site-edge: #d8dfd7;
-  --site-soft: #e8eee8;
-  --site-accent: #1c624c;
-  --site-focus: #187459;
+  --site-bg: light-dark(#f8f8f4, #121b18);
+  --site-panel: light-dark(#fff, #1a2722);
+  --site-ink: light-dark(#182b26, #f0f5ee);
+  --site-muted: light-dark(#53635c, #b3c1b7);
+  --site-edge: light-dark(#d8dfd7, #38463f);
+  --site-soft: light-dark(#e8eee8, #293a32);
+  --site-accent: light-dark(#1c624c, #a6dcc1);
+  --site-focus: light-dark(#187459, #92dabb);
   min-height: 100vh;
   color: var(--site-ink);
   background: var(--site-bg);
-}
-.site-shell[data-site-mode="dark"] {
-  color-scheme: dark;
-  --site-bg: #121b18;
-  --site-panel: #1a2722;
-  --site-ink: #f0f5ee;
-  --site-muted: #b3c1b7;
-  --site-edge: #38463f;
-  --site-soft: #293a32;
-  --site-accent: #a6dcc1;
-  --site-focus: #92dabb;
 }
 .site-shell :where(a, button, input):focus-visible { outline: 2px solid var(--site-focus); outline-offset: 3px; }
 .site-wrap { width: min(1216px, calc(100% - 4rem)); margin-inline: auto; }

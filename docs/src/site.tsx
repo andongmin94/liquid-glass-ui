@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Code2, Command, Expand,
   Image as ImageIcon, Menu, Monitor, Moon, Search, Smartphone, Sun, X,
@@ -8,29 +8,37 @@ import { CatalogView } from "./catalog-view";
 import { CopyBlock, MaterialStage, RegistrySource } from "./doc-surfaces";
 import { GlassTheme, type GlassMode } from "@liquid-glass/registry/components/glass-theme";
 
-const Home = lazy(() => import("./home"));
-const Workbench = lazy(() => import("./workbench"));
 type DemoEntry = { Demo?: ComponentType; code: string; options: string; examplePackages?: string[] };
 
-async function loadDemo(category: Category, slug: string, renderTemplate: boolean): Promise<DemoEntry> {
+type Page = ReturnType<typeof pageFor>;
+
+export async function loadDocumentScreen({ path, preview }: Page) {
+  if (preview) {
+    const { templateExamples } = await import("./demos/templates");
+    return { kind: "preview", Screen: await templateExamples[preview.slug].load() } as const;
+  }
+  if (path === "/") return { kind: "home", Screen: (await import("./home")).default } as const;
+  if (path === "/theme") return { kind: "theme", Screen: (await import("./workbench")).default } as const;
+}
+
+async function loadDemo(category: Category, slug: string): Promise<DemoEntry> {
   if (category === "charts" || slug === "chart") return (await import("./demos/charts")).chartDemoLoaders[slug]();
   if (category === "templates") {
-    const { load, code, options } = (await import("./demos/templates")).templateExamples[slug];
-    // The iframe renders the screen. Its parent only needs the documentation.
-    return { code, options, Demo: renderTemplate ? await load() : undefined };
+    const { code, options } = (await import("./demos/templates")).templateExamples[slug];
+    return { code, options };
   }
   return (await import("./demos/components")).componentDemoLoaders[slug]();
 }
 
-function useDemo(category: Category, slug: string, renderTemplate = false) {
+function useDemo(category: Category, slug: string) {
   const [result, setResult] = useState<{ slug: string; value?: DemoEntry }>();
   useEffect(() => {
     let active = true;
-    void loadDemo(category, slug, renderTemplate).then(value => {
+    void loadDemo(category, slug).then(value => {
       if (active) setResult({ slug, value });
     }).catch(() => { if (active) setResult({ slug }); });
     return () => { active = false; };
-  }, [category, slug, renderTemplate]);
+  }, [category, slug]);
   return result?.slug === slug ? result.value ?? null : undefined;
 }
 
@@ -153,7 +161,7 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
         </div>
         {panel === "preview" ? (category === "templates"
           ? <iframe title={`${entry.title} template preview`} src={mode ? `/preview/${entry.slug}?mode=${mode}` : undefined} />
-          : <MaterialStage scene={scene} className={`item-stage ${category === "charts" || entry.slug === "chart" ? "chart-stage" : ""}`}><GlassTheme className={`demo-scope ${narrow ? "demo-narrow" : ""}`} mode={mode ?? "light"}><DemoContent demo={demo} /></GlassTheme></MaterialStage>)
+          : <MaterialStage scene={scene} className={`item-stage ${category === "charts" || entry.slug === "chart" ? "chart-stage" : ""}`}><GlassTheme className={`demo-scope ${narrow ? "demo-narrow" : ""}`} mode={mode ?? "system"}><DemoContent demo={demo} /></GlassTheme></MaterialStage>)
           : panel === "source" ? <RegistrySource slug={entry.slug} /> : <CopyBlock text={demo?.code ?? ""} />}
       </div>
       <section className="detail-section"><h2>Installation</h2><CopyBlock label="Copy install command" text={run(entry.slug)} />
@@ -169,14 +177,8 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
   </main>;
 }
 
-function FullPreview({ entry, mode }: { entry: Entry; mode: GlassMode }) {
-  const demo = useDemo("templates", entry.slug, true);
-  if (demo === undefined) return <main className="site-wrap directory" id="main">
-    <div className="directory-head"><h1>{entry.title}</h1><p>{entry.description}</p></div>
-    <CopyBlock label="Copy install command" text={run(entry.slug)} />
-    <DemoContent demo={demo} />
-  </main>;
-  return <GlassTheme className="fullscreen-preview" mode={mode}><DemoContent demo={demo} /></GlassTheme>;
+function FullPreview({ Screen }: { Screen: ComponentType }) {
+  return <GlassTheme className="fullscreen-preview"><Screen /></GlassTheme>;
 }
 
 function Footer() {
@@ -186,29 +188,35 @@ function Footer() {
   </div></footer>;
 }
 
-export function App({ pathname }: { pathname: string }) {
+export function App({ page, screen }: { page: Page; screen: Awaited<ReturnType<typeof loadDocumentScreen>> }) {
   const [browserMode, setMode] = useState<GlassMode>();
   const mode = browserMode ?? "light";
-  const { path, category, entry, listing, preview, title, description } = pageFor(pathname);
+  const { path, category, entry, listing, preview, title, description } = page;
   useLayoutEffect(() => {
-    const saved = localStorage.getItem("liquid-glass-mode");
-    const requested = preview ? new URLSearchParams(window.location.search).get("mode") : null;
-    if (requested === "light" || requested === "dark") setMode(requested);
-    else setMode(saved === "dark" || (saved === null && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
+    if (preview) return;
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    function updateMode() {
+      const preferred = document.documentElement.dataset.lqPreference;
+      setMode(preferred === "light" || preferred === "dark" ? preferred : system.matches ? "dark" : "light");
+    }
+    updateMode();
+    system.addEventListener("change", updateMode);
+    return () => system.removeEventListener("change", updateMode);
   }, [preview]);
   useEffect(() => {
     document.title = title;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
   }, [title, description]);
-  if (preview) return <FullPreview entry={preview} mode={mode} />;
+  if (screen?.kind === "preview") return <FullPreview Screen={screen.Screen} />;
   return <div className="site-shell" data-site-mode={mode}>
     <a className="skip-link" href="#main">Skip to content</a>
     <Header path={path} mode={mode} changeMode={() => {
       const next = mode === "dark" ? "light" : "dark";
-      localStorage.setItem("liquid-glass-mode", next);
+      document.documentElement.dataset.lqPreference = next;
+      try { localStorage.setItem("liquid-glass-mode", next); } catch {}
       setMode(next);
     }} />
-    {path === "/" ? <Suspense fallback={<main className="site-wrap directory" id="main" role="status">Loading library…</main>}><Home /></Suspense> : path === "/theme" ? <Suspense fallback={<main className="site-wrap directory" id="main" role="status">Loading theme workbench…</main>}><Workbench mode={mode} /></Suspense>
+    {screen?.kind === "home" ? <screen.Screen /> : screen?.kind === "theme" ? <screen.Screen mode={browserMode ?? "system"} />
       : category && entry ? <Detail category={category} entry={entry} mode={browserMode} />
         : listing ? <Listing category={listing} />
           : <main className="site-wrap directory" id="main"><h1>Page not found</h1><a href="/">Back to the registry</a></main>}

@@ -1,4 +1,4 @@
-import { createServer, defineConfig } from "vite";
+import { createServer, defineConfig, normalizePath, type Rolldown } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { readFileSync, readdirSync } from "node:fs";
@@ -31,7 +31,26 @@ function escapeHtml(text: string) {
   return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
-async function prerenderDocs(outDir: string, mode: string) {
+function screenAssets(bundle: Rolldown.OutputBundle, path: string) {
+  const id = normalizePath(path);
+  const entry = Object.values(bundle).find(chunk => chunk.type === "chunk" && chunk.facadeModuleId === id);
+  if (!entry) throw new Error(`Missing document screen entry for ${path}`);
+
+  const visited = new Set<string>();
+  const styles = new Set<string>();
+  function visit(file: string) {
+    if (visited.has(file)) return;
+    visited.add(file);
+    const chunk = bundle[file];
+    if (chunk?.type !== "chunk") return;
+    chunk.imports.forEach(visit);
+    chunk.viteMetadata?.importedCss.forEach(css => styles.add(css));
+  }
+  visit(entry.fileName);
+  return { module: entry.fileName, styles: [...styles] };
+}
+
+async function prerenderDocs(outDir: string, mode: string, bundle: Rolldown.OutputBundle) {
   const template = await readFile(join(outDir, "index.html"), "utf8");
   const server = await createServer({
     root: docsRoot,
@@ -43,21 +62,33 @@ async function prerenderDocs(outDir: string, mode: string) {
   });
 
   try {
-    const { App } = await server.ssrLoadModule("/src/site.tsx");
+    const { App, loadDocumentScreen } = await server.ssrLoadModule("/src/site.tsx");
     const { catalog, documentPaths, pageFor } = await server.ssrLoadModule("/src/catalog-data.ts");
 
     for (const path of documentPaths) {
-      const { title, description } = pageFor(path);
+      const page = pageFor(path);
+      const { title, description, preview } = page;
       const canonical = new URL(path, catalog.registryOrigin).href;
-      const { prelude } = await prerender(createElement(StrictMode, null, createElement(App, { pathname: path })));
+      const screen = await loadDocumentScreen(page);
+      const { prelude } = await prerender(createElement(StrictMode, null, createElement(App, { page, screen })));
       const markup = await new Response(prelude).text();
       const metadata = [
         `<meta name="description" content="${escapeHtml(description)}" />`,
         `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
       ].join("\n    ");
+      const modulePath = preview ? join(registryRoot, "src/components/liquid-glass", preview.path)
+        : path === "/" ? join(docsRoot, "src/home.tsx")
+          : path === "/theme" ? join(docsRoot, "src/workbench.tsx") : undefined;
+      const assets = modulePath ? screenAssets(bundle, modulePath) : undefined;
+      const links = assets ? [
+        ...assets.styles.filter(file => !template.includes(`href="/${file}"`))
+          .map(file => `<link rel="stylesheet" crossorigin href="/${file}" />`),
+        `<link rel="modulepreload" crossorigin href="/${assets.module}" />`,
+      ].join("\n    ") : "";
       const html = template
         .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
         .replace(/<meta name="description" content="[^"]*"\s*\/?>/, () => metadata)
+        .replace("</head>", () => links ? `  ${links}\n  </head>` : "</head>")
         .replace('<div id="root"></div>', () => `<div id="root" data-document-path="${escapeHtml(path)}">${markup}</div>`);
       const file = join(outDir, path === "/" ? "index.html" : `${path.slice(1)}.html`);
       await mkdir(dirname(file), { recursive: true });
@@ -82,8 +113,8 @@ export default defineConfig(({ command, mode }) => ({
     {
       name: "liquid-glass-prerender",
       apply: "build",
-      async writeBundle({ dir }) {
-        if (dir) await prerenderDocs(dir, mode);
+      async writeBundle({ dir }, bundle) {
+        if (dir) await prerenderDocs(dir, mode, bundle);
       },
     },
     {

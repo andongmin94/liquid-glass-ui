@@ -28,7 +28,7 @@
   --lg-chart-6: #536882;
 }
 
-:where([data-lq-theme="dark"]) {
+:where([data-lq-theme="dark"], :root[data-lq-preference="dark"] [data-lq-theme="system"]) {
   color-scheme: dark;
   --lg-opacity: 80%;
   --lq-rim-light: rgb(230 249 237 / 38%);
@@ -55,7 +55,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :where([data-lq-theme="system"], [data-lq]:not(:is([data-lq], [data-lq-theme]) *)) {
+  :where([data-lq-theme="system"]:not(:root[data-lq-preference="light"] *), [data-lq]:not(:is([data-lq], [data-lq-theme]) *)) {
     color-scheme: dark;
     --lg-opacity: 80%;
     --lq-rim-light: rgb(230 249 237 / 38%);

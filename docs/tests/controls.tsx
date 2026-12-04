@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext } from "@liquid-glass/registry/components/carousel";
 import { Checkbox } from "@liquid-glass/registry/components/checkbox";
 import { Switch } from "@liquid-glass/registry/components/switch";
@@ -6,6 +6,9 @@ import { Switch } from "@liquid-glass/registry/components/switch";
 export default function Controls() {
   const [locked, setLocked] = useState(true);
   const [changes, setChanges] = useState<string[]>([]);
+  const [parentChecked, setParentChecked] = useState(false);
+  const [parentChanges, setParentChanges] = useState<string[]>([]);
+  const parentCanceled = useRef(new Set<string>());
   const record = (name: string) => (checked: boolean) => setChanges(current => [...current, `${name}: ${checked}`]);
 
   return <main>
@@ -17,8 +20,27 @@ export default function Controls() {
       <button type="button" onClick={() => setLocked(false)}>Allow editing</button>
       <output>Changes: {changes.join(", ") || "none"}</output>
     </form>
-    <div dir="rtl" style={{ width: 260 }}>
-      <Carousel aria-label="RTL case studies">
+    <form aria-label="Parent cancellation" className="flex items-center gap-4" onChange={event => {
+      const target = event.nativeEvent.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      const { name } = target;
+      if (name === "switch") event.stopPropagation();
+      if (parentCanceled.current.has(name)) return;
+      parentCanceled.current.add(name);
+      event.preventDefault();
+    }}>
+      <Checkbox name="checkbox" aria-label="Parent controlled checkbox" checked={parentChecked} onCheckedChange={checked => {
+        setParentChecked(checked);
+        setParentChanges(current => [...current, `Checkbox: ${checked}`]);
+      }} />
+      <Switch name="switch" aria-label="Parent uncontrolled switch" onCheckedChange={checked => {
+        setParentChanges(current => [...current, `Switch: ${checked}`]);
+      }} />
+      <output>Parent changes: {parentChanges.join(", ") || "none"}</output>
+    </form>
+    <style>{'@media (max-width: 640px) { .responsive-studies { direction: rtl; } }'}</style>
+    {["Inherited", "Breakpoint", "Responsive CSS"].map(kind => <div key={kind} dir={kind === "Inherited" ? "rtl" : undefined} className={kind === "Responsive CSS" ? "responsive-studies" : undefined} style={{ width: 260 }}>
+      <Carousel aria-label={kind + " case studies"} opts={kind === "Breakpoint" ? { breakpoints: { "(min-width: 701px)": { direction: "rtl" } } } : undefined}>
         <CarouselContent>
           <CarouselItem aria-label="First study"><div className="p-4">First case study</div></CarouselItem>
           <CarouselItem aria-label="Second study"><div className="p-4">Second case study</div></CarouselItem>
@@ -26,6 +48,6 @@ export default function Controls() {
         </CarouselContent>
         <CarouselNext />
       </Carousel>
-    </div>
+    </div>)}
   </main>;
 }
