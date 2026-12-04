@@ -283,12 +283,21 @@
   border-color: transparent;
 }
 [data-lq][data-slot="popover-content"] :is(.lq-switch-track, .lq-switch-lens) { backdrop-filter: none; }
+@media (pointer: coarse) and (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  /* Glisse supplies the fitted filter's color finish. A short frost and a crisp
+     contact shadow keep the live photo visible without a second broad blur. */
+  [data-lq-popover-lens].lg-glass:not([data-drawn="whole"]) {
+    backdrop-filter: blur(calc(var(--lg-blur) * .4)) var(--lg-filter, saturate(138%));
+    box-shadow: 0 2px 0 -1px var(--lg-shadow-color);
+  }
+}
 @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
-  /* During the first entrance, frost the live backdrop and paint the fitted
-     sheen in one layer. Glisse takes over the rim and refraction at rest. */
+  /* The first frame uses the live backdrop, tint and a lit edge. The fitted
+     rim and reflection become visible after the foreground finishes moving. */
   [data-lq-first-entry] > [data-lq-popover-lens].lg-glass {
-    backdrop-filter: blur(calc(var(--lg-blur) * .32));
-    background-image: var(--lq-popover-sheen, var(--lq-sheen));
+    backdrop-filter: blur(calc(var(--lg-blur) * .2));
+    background-image: none;
+    border-top-color: color-mix(in srgb, var(--lg-border) 45%, var(--lq-rim-light));
     box-shadow: none;
   }
   [data-lq-first-entry] > [data-lq-popover-lens]::before { content: none; }
