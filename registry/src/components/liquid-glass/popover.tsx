@@ -3,7 +3,7 @@
 import { Button } from "./button";
 import { useGlassPortal } from "./glass-theme";
 import { Glass } from "glisse";
-import { createContext, useContext, useState, type ComponentPropsWithRef } from "react";
+import { createContext, memo, useContext, useState, type ComponentPropsWithRef } from "react";
 import { Popover as Primitive } from "@base-ui/react/popover";
 import { useDirection } from "@base-ui/react/direction-provider";
 import { mergeClassName } from "./component-utils";
@@ -12,10 +12,15 @@ import "./glass-overlay.css";
 
 const FirstOpenComplete = createContext(true);
 
+// Glisse fits this stationary surface when it gets its size. Re-rendering it at
+// the end of the entrance would ask Glisse to fit the same shape again.
+const PopoverLens = memo(function PopoverLens() {
+  return <Glass ref={fitPopoverSheen} aria-hidden="true" data-lq="" data-lq-popover-lens="" />;
+});
+
 function Popover<Payload = unknown>({ onOpenChangeComplete, ...props }: Primitive.Root.Props<Payload>) {
   const [hasOpened, setHasOpened] = useState(false);
   function handleOpenChangeComplete(open: boolean) {
-    // Fit the first lens at rest. Its cached map is available on subsequent opens.
     if (open) setHasOpened(true);
     onOpenChangeComplete?.(open);
   }
@@ -52,8 +57,8 @@ function PopoverContent({ className, style, render, side = "bottom", align = "ce
   const separateLens = className == null && style == null && render == null;
   return (
     <Primitive.Portal container={useGlassPortal()} keepMounted={keepMounted}>
-      <Primitive.Positioner dir={direction} side={side} align={align} sideOffset={sideOffset} alignOffset={alignOffset} className="z-50 outline-none">
-        {separateLens && <Glass ref={fitPopoverSheen} aria-hidden="true" data-lq="" data-lq-popover-lens="" data-glisse-refraction={ready ? undefined : "off"} />}
+      <Primitive.Positioner data-lq-first-entry={separateLens && !ready ? "" : undefined} dir={direction} side={side} align={align} sideOffset={sideOffset} alignOffset={alignOffset} className="z-50 outline-none">
+        {separateLens && <PopoverLens />}
         <Primitive.Popup dir={direction}
           data-lq="" data-lq-overlay="" data-slot="popover-content" data-lq-separate-lens={separateLens ? "" : undefined}
           data-glisse-refraction={separateLens || !ready ? "off" : undefined}

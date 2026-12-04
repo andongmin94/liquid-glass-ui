@@ -284,6 +284,15 @@
 }
 [data-lq][data-slot="popover-content"] :is(.lq-switch-track, .lq-switch-lens) { backdrop-filter: none; }
 @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  /* During the first entrance, frost the live backdrop and paint the fitted
+     sheen in one layer. Glisse takes over the rim and refraction at rest. */
+  [data-lq-first-entry] > [data-lq-popover-lens].lg-glass {
+    backdrop-filter: blur(calc(var(--lg-blur) * .32));
+    background-image: var(--lq-popover-sheen, var(--lq-sheen));
+    box-shadow: none;
+  }
+  [data-lq-first-entry] > [data-lq-popover-lens]::before { content: none; }
+  [data-lq-first-entry] > [data-lq-popover-lens] > .lg-drawn { visibility: hidden; }
   [data-lq][data-slot="popover-content"] .lq-switch-track { box-shadow: 0 1px 0 var(--lq-rim-light); }
   /* The popup already samples the backdrop. Paint its nested lens only on contact. */
   [data-lq][data-slot="popover-content"] .lq-switch:not([data-dragging])
