@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { cn } from "./component-utils";
+import { commitCheckedChange } from "./checked-change";
 import { tactilePress } from "./tactile-press";
 import "./control-state.css";
 
@@ -26,6 +27,8 @@ function Checkbox({
   disabled,
   onChange,
   onCheckedChange,
+  onClickCapture,
+  readOnly,
   ref,
   ...props
 }: CheckboxProps) {
@@ -68,12 +71,18 @@ function Checkbox({
         checked={checked === "indeterminate" ? false : checked}
         defaultChecked={checked === undefined ? defaultChecked : undefined}
         disabled={disabled}
+        readOnly={readOnly}
+        aria-readonly={readOnly || undefined}
         aria-checked={isIndeterminate ? "mixed" : undefined}
+        onClickCapture={(event) => {
+          onClickCapture?.(event);
+          if (readOnly) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
         onChange={(event) => {
-          if (event.nativeEvent.defaultPrevented) return;
-          onChange?.(event);
-          if (event.defaultPrevented) return;
-          onCheckedChange?.(event.currentTarget.checked);
+          if (readOnly || !commitCheckedChange(event, onChange, onCheckedChange)) return;
 
           if (isIndeterminate) {
             event.currentTarget.indeterminate = true;

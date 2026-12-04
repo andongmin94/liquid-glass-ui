@@ -18,6 +18,7 @@
     "deploy:cloudflare": "npm run deploy:cloudflare --workspace @liquid-glass/docs --",
     "preview": "npm run preview --workspace @liquid-glass/docs --",
     "typecheck": "npm run typecheck --workspaces",
+    "test": "node --test docs/tests/*.test.mjs",
     "registry:build": "npm run build --workspace @liquid-glass/registry"
   }
 }

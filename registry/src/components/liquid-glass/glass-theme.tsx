@@ -80,9 +80,11 @@ export function GlassTheme({ children, className, dir, mode = "system", ref, sty
     }
     const media = themeMediaQueries.map(query => view.matchMedia(query));
     media.forEach(query => query.addEventListener("change", syncScope));
+    view.addEventListener("resize", syncScope);
     return () => {
       observer.disconnect();
       media.forEach(query => query.removeEventListener("change", syncScope));
+      view.removeEventListener("resize", syncScope);
     };
   }, [portal, syncScope]);
 
@@ -92,9 +94,9 @@ export function GlassTheme({ children, className, dir, mode = "system", ref, sty
         <div {...props} ref={source} className={className} dir={dir} data-lq-theme={mode} style={style}>
           {children}
         </div>
-        {mounted && createPortal(
+        {mounted && source.current && createPortal(
           <div className={className} data-lq-portal="" data-lq-theme={mode} dir={direction} ref={setPortal} />,
-          document.body,
+          source.current.ownerDocument.body,
         )}
       </PortalContext.Provider>
     </DirectionProvider>

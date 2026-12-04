@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Code2, Command, Expand,
   Image as ImageIcon, Menu, Monitor, Moon, Search, Smartphone, Sun, X,
 } from "lucide-react";
-import { catalog, catalogSections, categories, detailUrl, entries, groups, run, type Category, type Entry } from "./catalog-data";
+import { catalogSections, categories, detailUrl, entries, groups, pageFor, run, type Category, type Entry } from "./catalog-data";
 import { CatalogView } from "./catalog-view";
 import { CopyBlock, MaterialStage, RegistrySource } from "./doc-surfaces";
 import { GlassTheme, type GlassMode } from "@liquid-glass/registry/components/glass-theme";
@@ -113,7 +113,7 @@ function DemoContent({ demo }: { demo: DemoEntry | null | undefined }) {
   return <demo.Demo />;
 }
 
-function Detail({ category, entry, mode }: { category: Category; entry: Entry; mode: GlassMode }) {
+function Detail({ category, entry, mode }: { category: Category; entry: Entry; mode?: GlassMode }) {
   const demo = useDemo(category, entry.slug);
   const [panel, setPanel] = useState<"preview" | "code" | "source">("preview");
   const [narrow, setNarrow] = useState(false);
@@ -152,8 +152,8 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
             </div>}
         </div>
         {panel === "preview" ? (category === "templates"
-          ? <iframe title={`${entry.title} template preview`} src={`/preview/${entry.slug}?mode=${mode}`} />
-          : <MaterialStage scene={scene} className={`item-stage ${category === "charts" || entry.slug === "chart" ? "chart-stage" : ""}`}><GlassTheme className={`demo-scope ${narrow ? "demo-narrow" : ""}`} mode={mode}><DemoContent demo={demo} /></GlassTheme></MaterialStage>)
+          ? <iframe title={`${entry.title} template preview`} src={mode ? `/preview/${entry.slug}?mode=${mode}` : undefined} />
+          : <MaterialStage scene={scene} className={`item-stage ${category === "charts" || entry.slug === "chart" ? "chart-stage" : ""}`}><GlassTheme className={`demo-scope ${narrow ? "demo-narrow" : ""}`} mode={mode ?? "light"}><DemoContent demo={demo} /></GlassTheme></MaterialStage>)
           : panel === "source" ? <RegistrySource slug={entry.slug} /> : <CopyBlock text={demo?.code ?? ""} />}
       </div>
       <section className="detail-section"><h2>Installation</h2><CopyBlock label="Copy install command" text={run(entry.slug)} />
@@ -171,6 +171,11 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
 
 function FullPreview({ entry, mode }: { entry: Entry; mode: GlassMode }) {
   const demo = useDemo("templates", entry.slug, true);
+  if (demo === undefined) return <main className="site-wrap directory" id="main">
+    <div className="directory-head"><h1>{entry.title}</h1><p>{entry.description}</p></div>
+    <CopyBlock label="Copy install command" text={run(entry.slug)} />
+    <DemoContent demo={demo} />
+  </main>;
   return <GlassTheme className="fullscreen-preview" mode={mode}><DemoContent demo={demo} /></GlassTheme>;
 }
 
@@ -181,17 +186,21 @@ function Footer() {
   </div></footer>;
 }
 
-export function App() {
-  const [mode, setMode] = useState<GlassMode>(() => localStorage.getItem("liquid-glass-mode") === "dark" || (localStorage.getItem("liquid-glass-mode") === null && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
-  const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  const [, section, slug] = path.split("/");
-  const category = categories.find(entry => entry === section);
-  const entry = category && catalog[category].find(item => item.slug === slug);
-  const full = section === "preview" && catalog.templates.find(item => item.slug === slug);
-  const previewMode = new URLSearchParams(window.location.search).get("mode");
-  const title = full ? full.title : entry?.title ?? (category ? groups[category].title : section === "theme" ? "Theme workbench" : undefined);
-  useEffect(() => { document.title = title ? `${title} · Liquid Glass UI` : "Liquid Glass UI"; }, [title]);
-  if (full) return <FullPreview entry={full} mode={previewMode === "dark" || previewMode === "light" ? previewMode : mode} />;
+export function App({ pathname }: { pathname: string }) {
+  const [browserMode, setMode] = useState<GlassMode>();
+  const mode = browserMode ?? "light";
+  const { path, category, entry, listing, preview, title, description } = pageFor(pathname);
+  useLayoutEffect(() => {
+    const saved = localStorage.getItem("liquid-glass-mode");
+    const requested = preview ? new URLSearchParams(window.location.search).get("mode") : null;
+    if (requested === "light" || requested === "dark") setMode(requested);
+    else setMode(saved === "dark" || (saved === null && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
+  }, [preview]);
+  useEffect(() => {
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+  }, [title, description]);
+  if (preview) return <FullPreview entry={preview} mode={mode} />;
   return <div className="site-shell" data-site-mode={mode}>
     <a className="skip-link" href="#main">Skip to content</a>
     <Header path={path} mode={mode} changeMode={() => {
@@ -200,8 +209,8 @@ export function App() {
       setMode(next);
     }} />
     {path === "/" ? <Suspense fallback={<main className="site-wrap directory" id="main" role="status">Loading library…</main>}><Home /></Suspense> : path === "/theme" ? <Suspense fallback={<main className="site-wrap directory" id="main" role="status">Loading theme workbench…</main>}><Workbench mode={mode} /></Suspense>
-      : category && entry ? <Detail category={category} entry={entry} mode={mode} />
-        : category && !slug ? <Listing category={category} />
+      : category && entry ? <Detail category={category} entry={entry} mode={browserMode} />
+        : listing ? <Listing category={listing} />
           : <main className="site-wrap directory" id="main"><h1>Page not found</h1><a href="/">Back to the registry</a></main>}
     <Footer />
   </div>;

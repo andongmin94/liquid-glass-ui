@@ -180,7 +180,7 @@
       "title": "Data Table",
       "description": "Sort, filter and paginate structured records.",
       "refs": {
-        "neoDocs": "data-table",
+        "neo": "data-table",
         "neu": "data-table"
       },
       "path": "data-table.tsx"

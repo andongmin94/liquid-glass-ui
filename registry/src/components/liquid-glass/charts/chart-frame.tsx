@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import {
   Area, Bar, CartesianGrid, Cell, ComposedChart, Line, ReferenceLine, XAxis, YAxis,
 } from "recharts";
@@ -139,6 +139,24 @@ function shorten(value: string, limit: number) {
   return value.length > limit ? `${value.slice(0, limit - 1)}…` : value;
 }
 
+const chartRowKeys = new WeakSet<KeyboardEvent>();
+
+function navigateChartRows(event: ReactKeyboardEvent<HTMLDivElement>) {
+  const { key, target, nativeEvent } = event;
+  if (chartRowKeys.has(nativeEvent) || nativeEvent.isComposing || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (!(target instanceof Element && target.matches("svg.recharts-surface"))) return;
+  if (key !== "ArrowDown" && key !== "ArrowUp" && key !== "ArrowLeft" && key !== "ArrowRight") return;
+
+  // Recharts advances to the next row with Left in its vertical layout.
+  // Keep its tooltip and screen reader behavior while matching the chart's visual direction.
+  const rechartsKey = key === "ArrowDown" || key === "ArrowRight" ? "ArrowLeft" : "ArrowRight";
+  const forwarded = new KeyboardEvent("keydown", { key: rechartsKey, bubbles: true, cancelable: true });
+  chartRowKeys.add(forwarded);
+  event.preventDefault();
+  event.stopPropagation();
+  target.dispatchEvent(forwarded);
+}
+
 export function CartesianPlot({
   rows, series, reference, domain = [0, "auto"], horizontal, format, compact = format,
   axisWidth = 56, labelLimit = 12, minTickGap = 18, ticks, tooltipDetails, legend,
@@ -181,12 +199,13 @@ export function CartesianPlot({
         ))}
         {reference?.label && <li><i style={{ color: reference.color ?? budgetStroke }} aria-hidden="true" data-indicator="dashed" />{reference.label}</li>}
       </ul>
-      <ChartContainer>
+      <ChartContainer onKeyDownCapture={horizontal ? navigateChartRows : undefined}>
         <ComposedChart
           data={rows}
           layout={horizontal ? "vertical" : "horizontal"}
           margin={{ top: 8, right: 12, bottom: 4, left: 0 }}
           accessibilityLayer
+          desc={horizontal ? "Use the Up and Down arrow keys to move between rows." : undefined}
         >
           <CartesianGrid horizontal={!horizontal} vertical={Boolean(horizontal)} stroke={gridStroke} strokeDasharray="3 4" />
           <XAxis {...axes} {...(horizontal ? numericTicks : categoryTicks)} />
@@ -198,7 +217,23 @@ export function CartesianPlot({
               return <Line key={entry.key} dataKey={entry.key} name={entry.name} type="linear" stroke={color} strokeWidth={2.5} strokeDasharray={entry.dash} dot={{ r: 2.5, fill: color }} activeDot={{ r: 4 }} isAnimationActive={false} />;
             }
             if (entry.kind === "area") {
-              return <Area key={entry.key} dataKey={entry.key} name={entry.name} type="linear" stackId={entry.stack} fill={color} fillOpacity={0.22} stroke={color} strokeWidth={2.5} strokeDasharray={entry.dash} connectNulls={false} isAnimationActive={false} />;
+              return (
+                <Area
+                  key={entry.key}
+                  dataKey={entry.key}
+                  name={entry.name}
+                  type="linear"
+                  stackId={entry.stack}
+                  fill={color}
+                  fillOpacity={0.22}
+                  stroke={color}
+                  strokeWidth={2.5}
+                  strokeDasharray={entry.dash}
+                  dot={rows.length === 1 ? { r: 4, fill: color, stroke: "var(--lq-plot-bg)", strokeWidth: 1.5, strokeDasharray: "none" } : false}
+                  connectNulls={false}
+                  isAnimationActive={false}
+                />
+              );
             }
             return (
               <Bar

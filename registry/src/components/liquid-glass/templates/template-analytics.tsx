@@ -87,9 +87,13 @@ export function AnalyticsTemplate({ records = demoRecords, locale = "en-US", cur
   const conversionData = dates.map(date => ({ label: dateFormat.format(new Date(date)), visits: daily.get(date)?.visits ?? null, converted: daily.get(date)?.converted ?? null }));
 
   function exportReport() {
+    const csvMoney = new Intl.NumberFormat("en-US", {
+      useGrouping: false,
+      maximumFractionDigits: money.resolvedOptions().maximumFractionDigits,
+    });
     const rows = dates.map(date => {
       const row = daily.get(date);
-      return [date, row?.revenue, row?.target, row?.visits, row?.converted].join(",");
+      return row ? [date, csvMoney.format(row.revenue), csvMoney.format(row.target), row.visits, row.converted].join(",") : `${date},,,,`;
     });
     onExport([`date,revenue_${currency},target_${currency},visits,converted`, ...rows].join("\r\n"), `analytics-${lastDate}.csv`);
   }

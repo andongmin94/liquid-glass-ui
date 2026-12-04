@@ -69,18 +69,43 @@ function Carousel({
   plugins,
   className,
   children,
+  dir,
   onKeyDown,
   ...props
 }: React.ComponentProps<"div"> & CarouselProps) {
+  const [viewport, setViewport] = React.useState<HTMLElement | null>(null);
+  const [inheritedDirection, setInheritedDirection] = React.useState<"ltr" | "rtl">("ltr");
+  const layoutDirection = opts?.direction ?? dir;
+  const direction = layoutDirection === "rtl" || layoutDirection === "ltr" ? layoutDirection : inheritedDirection;
   const reducedMotion = "(prefers-reduced-motion: reduce)";
-  const [carouselRef, api] = useEmblaCarousel(
+  const [emblaRef, api] = useEmblaCarousel(
     {
       ...opts,
       axis: orientation === "horizontal" ? "x" : "y",
+      direction,
       breakpoints: { ...opts?.breakpoints, [reducedMotion]: { duration: 0, ...opts?.breakpoints?.[reducedMotion] } },
     },
     plugins,
   );
+  const carouselRef = React.useCallback((node: HTMLElement | null) => {
+    setViewport(node);
+    emblaRef(node);
+  }, [emblaRef]);
+
+  React.useLayoutEffect(() => {
+    if (!viewport || layoutDirection === "ltr" || layoutDirection === "rtl") return;
+    const view = viewport.ownerDocument.defaultView;
+    if (!view) return;
+
+    const syncDirection = () => setInheritedDirection(view.getComputedStyle(viewport).direction === "rtl" ? "rtl" : "ltr");
+    syncDirection();
+    const observer = new MutationObserver(syncDirection);
+    for (let ancestor: HTMLElement | null = viewport; ancestor; ancestor = ancestor.parentElement) {
+      observer.observe(ancestor, { attributes: true, attributeFilter: ["dir", "class", "style"] });
+    }
+    return () => observer.disconnect();
+  }, [viewport, layoutDirection]);
+
   const [canScrollPrev, setCanScrollPrev] = React.useState(false);
   const [canScrollNext, setCanScrollNext] = React.useState(false);
 
@@ -151,6 +176,7 @@ function Carousel({
       <div
         data-lq="" data-slot="carousel"
         role="region"
+        dir={layoutDirection}
         aria-roledescription="carousel"
         onKeyDown={(event) => {
           onKeyDown?.(event);

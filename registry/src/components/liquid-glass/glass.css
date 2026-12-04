@@ -82,7 +82,9 @@
   }
 }
 
-[data-lq-portal] { display: contents; }
+/* A consumer layout class is also present here for descendant selectors.
+   Only the source container should generate a layout box. */
+[data-lq-portal] { display: contents !important; }
 :where([data-lq-theme], [data-lq]:not(:is([data-lq], [data-lq-theme]) *)) {
   font-family: var(--lg-font-sans, inherit);
 }

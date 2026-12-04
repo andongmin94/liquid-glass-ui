@@ -1,13 +1,16 @@
-import { defineConfig } from "vite";
+import { createServer, defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { readFileSync, readdirSync } from "node:fs";
-import { basename, join } from "node:path";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { StrictMode, createElement } from "react";
+import { prerender } from "react-dom/static";
 import ts from "typescript";
-import catalog from "@liquid-glass/registry/catalog" with { type: "json" };
 import { getGeneratedRegistryFiles, getRegistryDocument } from "@liquid-glass/registry/builder";
 
+const docsRoot = fileURLToPath(new URL("./", import.meta.url));
 const registryRoot = fileURLToPath(new URL("../registry/", import.meta.url));
 
 // Vite discovers import.meta.glob demos only when someone visits them. Prepare
@@ -24,22 +27,52 @@ function externalImports(src: string) {
   return [...packages];
 }
 
-function documentRoutes() {
-  const sections = ["components", "charts", "templates"] as const;
-  return [
-    "/theme",
-    ...sections.flatMap(section => [
-      `/${section}`,
-      ...catalog[section].map(({ slug }) => `/${section}/${slug}`),
-    ]),
-    ...catalog.templates.map(({ slug }) => `/preview/${slug}`),
-  ];
+function escapeHtml(text: string) {
+  return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
-export default defineConfig(({ command }) => ({
+async function prerenderDocs(outDir: string, mode: string) {
+  const template = await readFile(join(outDir, "index.html"), "utf8");
+  const server = await createServer({
+    root: docsRoot,
+    configFile: false,
+    mode,
+    server: { middlewareMode: true, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+    oxc: { jsx: { runtime: "automatic" } },
+  });
+
+  try {
+    const { App } = await server.ssrLoadModule("/src/site.tsx");
+    const { catalog, documentPaths, pageFor } = await server.ssrLoadModule("/src/catalog-data.ts");
+
+    for (const path of documentPaths) {
+      const { title, description } = pageFor(path);
+      const canonical = new URL(path, catalog.registryOrigin).href;
+      const { prelude } = await prerender(createElement(StrictMode, null, createElement(App, { pathname: path })));
+      const markup = await new Response(prelude).text();
+      const metadata = [
+        `<meta name="description" content="${escapeHtml(description)}" />`,
+        `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+      ].join("\n    ");
+      const html = template
+        .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
+        .replace(/<meta name="description" content="[^"]*"\s*\/?>/, () => metadata)
+        .replace('<div id="root"></div>', () => `<div id="root" data-document-path="${escapeHtml(path)}">${markup}</div>`);
+      const file = join(outDir, path === "/" ? "index.html" : `${path.slice(1)}.html`);
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, html);
+    }
+    console.log(`Prerendered ${documentPaths.length} documentation pages.`);
+  } finally {
+    await server.close();
+  }
+}
+
+export default defineConfig(({ command, mode }) => ({
   optimizeDeps: {
     include: command === "serve" ? [...new Set([
-      ...externalImports(fileURLToPath(new URL("./src/", import.meta.url))),
+      ...externalImports(join(docsRoot, "src")),
       ...externalImports(join(registryRoot, "src")),
     ])] : [],
   },
@@ -47,12 +80,10 @@ export default defineConfig(({ command }) => ({
     react(),
     tailwindcss(),
     {
-      name: "liquid-glass-document-routes",
+      name: "liquid-glass-prerender",
       apply: "build",
-      generateBundle() {
-        // Only document URLs use the client entry page. Missing assets remain 404s.
-        const rules = documentRoutes().flatMap(path => [`${path} / 200`, `${path}/ / 200`]);
-        this.emitFile({ type: "asset", fileName: "_redirects", source: rules.join("\n") + "\n" });
+      async writeBundle({ dir }) {
+        if (dir) await prerenderDocs(dir, mode);
       },
     },
     {

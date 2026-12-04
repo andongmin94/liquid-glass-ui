@@ -119,6 +119,15 @@ Open the [local docs](http://127.0.0.1:4173/). Install commands use the public r
 
 The demos import the registry workspace directly. Copyable usage examples use the component paths installed in a consumer app.
 
+Pull requests run the registry type check, production build, and browser regressions for consumer props, keyboard interactions, and published routes. To run the same checks locally:
+
+```sh
+npm run typecheck --workspace @liquid-glass/registry
+npm run build
+npx playwright install chromium
+npm test
+```
+
 ## Catalog and hosting
 
 Glisse supplies the glass refraction, highlights and press motion. Liquid Glass UI provides scoped material tokens, the interaction primitives and their design, chart compositions, full screens and documentation. Base UI supplies the keyboard and focus behavior of compound controls, and Recharts provides chart rendering. The BaaS console informed the use of glass for navigation and focused controls, with readable surfaces for charts, tables, and forms.
@@ -127,7 +136,7 @@ Glisse supplies the glass refraction, highlights and press motion. Liquid Glass 
 
 The generated registry defaults to `https://liquid-glass-ui.andongmin.com`. Set the build environment variable `REGISTRY_URL` to use a different origin. Set `VITE_REGISTRY_URL` as well if documentation on another origin should display commands for that registry.
 
-Cloudflare Workers serves `docs/dist/` on `liquid-glass-ui.andongmin.com`. The build writes a `_redirects` file from the catalog so documented pages and full-screen previews load the client entry. Registry requests use the generated JSON files in `/r/`. Missing routes and assets return HTTP 404. [Wrangler configuration](docs/wrangler.jsonc)
+Cloudflare Workers serves `docs/dist/` on `liquid-glass-ui.andongmin.com`. The build renders documentation and preview routes from the catalog into individual HTML files. React loads the interactive demos in the browser. The site serves extensionless page URLs and registry JSON under `/r/`. Missing routes and assets return HTTP 404. [Wrangler configuration](docs/wrangler.jsonc)
 
 Each push to `main` triggers Cloudflare Workers Builds. It runs `npm run build` from the repository root with Node.js 24, then publishes the site and registry with `npm run deploy:cloudflare`. The Cloudflare check on the GitHub commit links to the build log.
 

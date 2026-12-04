@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
@@ -38,6 +38,9 @@ export function DashboardTemplate({ projectName = "Launch dashboard", initialTas
   const queueId = useId();
   const progressId = useId();
   const pendingChanges = useRef(new Set<string>());
+  const taskList = useRef<HTMLUListElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
+  const focusAfterSave = useRef<{ checkbox: HTMLInputElement; index: number } | null>(null);
   const [tasks, setTasks] = useState([...initialTasks]);
   const [changes, setChanges] = useState<ReadonlyMap<string, "saving" | "error">>(new Map());
   const [query, setQuery] = useState("");
@@ -64,6 +67,17 @@ export function DashboardTemplate({ projectName = "Launch dashboard", initialTas
   const currentPage = Math.min(page, pages - 1);
   const failedTasks = tasks.filter(task => changes.get(task.id) === "error");
 
+  useLayoutEffect(() => {
+    const previous = focusAfterSave.current;
+    focusAfterSave.current = null;
+    if (!previous || previous.checkbox.isConnected) return;
+    const ownerDocument = previous.checkbox.ownerDocument;
+    if (ownerDocument.activeElement !== ownerDocument.body) return;
+    const checkboxes = taskList.current?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+    const target = checkboxes?.item(Math.min(previous.index, checkboxes.length - 1)) ?? searchField.current;
+    target?.focus();
+  }, [tasks]);
+
   function setChange(id: string, state?: "saving" | "error") {
     setChanges(current => {
       const next = new Map(current);
@@ -73,7 +87,7 @@ export function DashboardTemplate({ projectName = "Launch dashboard", initialTas
     });
   }
 
-  async function setDone(task: ProjectTask, done: boolean) {
+  async function setDone(task: ProjectTask, done: boolean, checkbox: HTMLInputElement) {
     if (pendingChanges.current.has(task.id)) return;
     const updated = { ...task, done };
     if (onTaskChange) {
@@ -82,6 +96,10 @@ export function DashboardTemplate({ projectName = "Launch dashboard", initialTas
     }
     try {
       if (onTaskChange) await onTaskChange(updated);
+      if (checkbox.ownerDocument.activeElement === checkbox) {
+        const checkboxes = taskList.current?.querySelectorAll('input[type="checkbox"]') ?? [];
+        focusAfterSave.current = { checkbox, index: Array.from(checkboxes).indexOf(checkbox) };
+      }
       setTasks(current => current.map(item => item.id === task.id ? updated : item));
       if (onTaskChange) setChange(task.id);
     } catch {
@@ -113,12 +131,12 @@ export function DashboardTemplate({ projectName = "Launch dashboard", initialTas
       <div id={queueId}>
         <Panel title="Task queue" description={`${matches.length} ${matches.length === 1 ? "task" : "tasks"}${workstream ? ` in ${workstream}` : " in this view"}`}>
           <div className="lq-workspace-filters">
-            <label className="lq-workspace-field lq-workspace-search"><span>Find tasks</span><Input type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder="Search by title or owner" /></label>
+            <label className="lq-workspace-field lq-workspace-search"><span>Find tasks</span><Input ref={searchField} type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder="Search by title or owner" /></label>
             <label className="lq-workspace-field"><span id={`${queueId}-status`}>Status</span><NativeSelect aria-labelledby={`${queueId}-status`} value={status} onChange={event => filterStatus(event.target.value as TaskStatus)}>{statusOptions.map(({ value, option }) => <NativeSelectOption key={value} value={value}>{option}</NativeSelectOption>)}</NativeSelect></label>
             {workstream !== undefined && <Button variant="ghost" size="sm" onClick={() => { setWorkstream(undefined); setPage(0); }}>Clear workstream</Button>}
           </div>
-          {matches.length > 0 ? <ul className="lq-workspace-list lq-dashboard-tasks">{matches.slice(currentPage * 5, currentPage * 5 + 5).map(task => <li className="lq-dashboard-task" key={task.id} data-done={task.done}>
-            <Checkbox aria-label={`Mark ${task.title} ${task.done ? "open" : "complete"}`} checked={task.done} readOnly={changes.get(task.id) === "saving"} aria-busy={changes.get(task.id) === "saving"} onCheckedChange={checked => setDone(task, checked === true)} />
+          {matches.length > 0 ? <ul ref={taskList} className="lq-workspace-list lq-dashboard-tasks">{matches.slice(currentPage * 5, currentPage * 5 + 5).map(task => <li className="lq-dashboard-task" key={task.id} data-done={task.done}>
+            <Checkbox aria-label={`Mark ${task.title} ${task.done ? "open" : "complete"}`} checked={task.done} readOnly={changes.get(task.id) === "saving"} aria-busy={changes.get(task.id) === "saving"} onChange={event => setDone(task, event.currentTarget.checked, event.currentTarget)} />
             <div><strong>{task.title}</strong><small>{changes.get(task.id) === "saving" ? "Saving…" : `${task.id} · ${task.owner}`}</small></div>
             <Badge variant="outline">{task.group}</Badge>
           </li>)}</ul> : <Empty>No tasks match this search.</Empty>}

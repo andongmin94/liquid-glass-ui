@@ -2,15 +2,15 @@
 
 The comparison used both latest `main` revisions and the live registry indexes. The [catalog](../registry/catalog.json) provides each item’s original name and the pinned commits used for this comparison.
 
-| Source | Components in registry | Components in docs | Chart blocks | Templates |
+| Source | Installable components | Components in docs | Chart blocks | Templates |
 | --- | ---: | ---: | ---: | ---: |
-| Neobrutal UI | 46 | 49 | 8 | 6 |
+| Neobrutal UI | 47 | 49 | 8 | 6 |
 | Neumorphism UI | 56 | 56 | 8 | 8 |
 | Liquid Glass UI union | 57 | 57 | 10 | 10 |
 
 ## Inputs and mappings
 
-- Neobrutal UI registry definitions live in `registry/src/data/registry.ts` and `registry/src/data/chart-recipes.ts`. The docs component directory and MDX routes add Combobox, Date Picker and Data Table compositions. Those also exist as Neumorphism UI registry items. The chart gallery and six template families confirm the published entries. [Pinned source](https://github.com/andongmin94/neobrutal-ui/tree/7c8689ed32381039c40e0e40080180089f1cccff) · [Live registry](https://neobrutal-ui.andongmin.com/r/registry.json)
+- Neobrutal UI registry definitions live in `registry/src/data/registry.ts` and `registry/src/data/chart-recipes.ts`. The 47 installable components comprise 46 `registry:ui` entries and Data Table, published as a `registry:block`. The docs add Combobox and Date Picker compositions. Both are installable registry items in Neumorphism UI. The chart gallery and six template families confirm the published entries. [Pinned source](https://github.com/andongmin94/neobrutal-ui/tree/7c8689ed32381039c40e0e40080180089f1cccff) · [Live registry](https://neobrutal-ui.andongmin.com/r/registry.json)
 - Neumorphism UI defines its registry in `registry/catalog.json`. Its main docs directory and extra component docs, chart workbench, and template routes were checked alongside the deployed registry. [Pinned source](https://github.com/andongmin94/neumorphism-ui/tree/ac542bdc6cd2b71a06018786fa63a313b784f91b) · [Live registry](https://neumorphism-ui.andongmin.com/r/registry.json)
 - The two revenue recipes share `chart-revenue-target`. The signup funnel and conversion time series remain separate. The reusable `chart` primitive counts as a component.
 - The two versions of CMS, portfolio, blog and link hub map to four templates. Blog Post covers the standalone Neumorphism template and the Neobrutal Blog’s article route. Dashboard and Analytics both have their own templates.

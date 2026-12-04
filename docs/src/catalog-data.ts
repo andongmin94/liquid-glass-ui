@@ -11,6 +11,29 @@ export const groups = {
 };
 export const entries = categories.flatMap(category => catalog[category].map(entry => ({ category, entry })));
 export const detailUrl = (category: Category, entry: Entry) => "/" + category + "/" + entry.slug;
+const homeDescription = "Liquid Glass UI is a Glisse-powered shadcn registry for React. Explore components, charts and complete page templates.";
+const themeDescription = "Tune the material and copy its scoped CSS for your app.";
+
+export const documentPaths = [
+  "/", "/theme",
+  ...categories.map(category => `/${category}`),
+  ...entries.map(({ category, entry }) => detailUrl(category, entry)),
+  ...catalog.templates.map(({ slug }) => `/preview/${slug}`),
+];
+
+export function pageFor(pathname: string) {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  const [, section, slug, extra] = path.split("/");
+  const category = extra === undefined ? categories.find(entry => entry === section) : undefined;
+  const entry = category && catalog[category].find(item => item.slug === slug);
+  const preview = section === "preview" && extra === undefined ? catalog.templates.find(item => item.slug === slug) : undefined;
+  const listing = category && slug === undefined ? category : undefined;
+  const details = preview ?? entry ?? (listing ? groups[listing] : undefined);
+  const name = details?.title ?? (path === "/theme" ? "Theme workbench" : path === "/" ? undefined : "Page not found");
+  const description = details?.description ?? (path === "/theme" ? themeDescription : homeDescription);
+  return { path, category, entry, listing, preview, title: name ? `${name} · Liquid Glass UI` : "Liquid Glass UI", description };
+}
+
 export const run = (...names: string[]) => {
   const origin = (import.meta.env.VITE_REGISTRY_URL || catalog.registryOrigin).replace(/\/+$/, "");
   return "npx shadcn@latest add " + names.map(name => origin + "/r/" + name + ".json").join(" ");

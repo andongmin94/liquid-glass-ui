@@ -19,18 +19,31 @@ export function BlogTemplate({ title = "Field Notes", posts = demoPosts, article
   const [topic, setTopic] = useState<string | null>(null);
   const [order, setOrder] = useState("newest");
   const [page, setPage] = useState(0);
-  const [reading, setReading] = useState<BlogPost | null>(null);
+  const [readingSlug, setReadingSlug] = useState<string | null>(null);
   const opener = useRef<string | null>(null);
   const links = useRef(new Map<string, HTMLElement>());
+  const searchField = useRef<HTMLInputElement>(null);
+  const reading = posts.find(post => post.slug === readingSlug);
+  const topics = [...new Set(posts.map(post => post.topic))].sort();
+  if (readingSlug !== null && !reading) setReadingSlug(null);
+  if (topic !== null && !topics.includes(topic)) {
+    setTopic(null);
+    setPage(0);
+  }
+
   useEffect(() => {
-    if (!reading && opener.current) {
-      links.current.get(opener.current)?.focus();
+    if (readingSlug === null && opener.current !== null) {
+      const target = links.current.get(opener.current) ?? searchField.current;
+      if (target && target.ownerDocument.activeElement === target.ownerDocument.body) target.focus();
       opener.current = null;
     }
-  }, [reading]);
+  }, [readingSlug]);
 
-  const topics = [...new Set(posts.map(post => post.topic))].sort();
-  const matches = posts.filter(post => (topic === null || topic === post.topic) && `${post.title} ${post.summary} ${post.author}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => order === "title" ? a.title.localeCompare(b.title) : order === "oldest" ? a.published.localeCompare(b.published) : b.published.localeCompare(a.published));
+  const search = query.trim().toLowerCase();
+  const dateDirection = order === "oldest" ? 1 : -1;
+  const matches = posts.filter(post => (topic === null || topic === post.topic) &&
+    `${post.title} ${post.summary} ${post.author} ${post.topic}`.toLowerCase().includes(search))
+    .sort((a, b) => order === "title" ? a.title.localeCompare(b.title) : dateDirection * (Date.parse(a.published) - Date.parse(b.published)));
   const pages = Math.max(1, Math.ceil(matches.length / 4));
   const currentPage = Math.min(page, pages - 1);
   const visible = matches.slice(currentPage * 4, currentPage * 4 + 4);
@@ -41,10 +54,10 @@ export function BlogTemplate({ title = "Field Notes", posts = demoPosts, article
     const label = `Read ${post.title}`;
     return articleHref
       ? <a className="lq-editorial-story-link" href={articleHref(post)} aria-label={label} onClick={() => onOpenArticle?.(post)}>{content}</a>
-      : <button className="lq-editorial-story-link" type="button" aria-label={label} ref={node => { if (node) links.current.set(post.slug, node); else links.current.delete(post.slug); }} onClick={() => { opener.current = post.slug; setReading(post); onOpenArticle?.(post); }}>{content}</button>;
+      : <button className="lq-editorial-story-link" type="button" aria-label={label} ref={node => { if (node) links.current.set(post.slug, node); else links.current.delete(post.slug); }} onClick={() => { opener.current = post.slug; setReadingSlug(post.slug); onOpenArticle?.(post); }}>{content}</button>;
   }
 
-  if (reading) return <BlogPostTemplate brand={title} post={reading} focusOnMount onBack={() => setReading(null)} />;
+  if (reading) return <BlogPostTemplate brand={title} post={reading} focusOnMount onBack={() => setReadingSlug(null)} />;
 
   return <Workspace brand={title} title="Notes on working with software" description="Field guides from the people who design, build, and maintain digital products." className="lq-editorial lq-journal" navigation={<nav className="lq-workspace-nav" aria-label="Journal sections"><a href={`#${archiveId}`}>Article archive</a></nav>}>
     {feature && <article className="lq-journal-lead">
@@ -65,7 +78,7 @@ export function BlogTemplate({ title = "Field Notes", posts = demoPosts, article
       <header><h2 id={`${archiveId}-heading`}>Article archive</h2><p role="status">{matches.length} {matches.length === 1 ? "article" : "articles"} found</p></header>
       <div className="lq-journal-controls">
         <div className="lq-workspace-filters">
-          <label className="lq-workspace-field lq-workspace-search"><span>Find an article</span><Input type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder="Search by title, author, or subject" /></label>
+          <label className="lq-workspace-field lq-workspace-search"><span>Find an article</span><Input ref={searchField} type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder="Search by title, author, or subject" /></label>
           <label className="lq-workspace-field"><span>Sort by</span><NativeSelect value={order} onChange={event => { setOrder(event.target.value); setPage(0); }}><NativeSelectOption value="newest">Newest first</NativeSelectOption><NativeSelectOption value="oldest">Oldest first</NativeSelectOption><NativeSelectOption value="title">Article title</NativeSelectOption></NativeSelect></label>
         </div>
         <div className="lq-workspace-pillbar" role="group" aria-label="Article topics">

@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { cn } from "./component-utils";
+import { commitCheckedChange } from "./checked-change";
 import { tactilePress } from "./tactile-press";
 import "./switch.css";
 
@@ -33,6 +34,8 @@ function Switch({
   disabled,
   onChange,
   onCheckedChange,
+  onClickCapture,
+  readOnly,
   ...props
 }: SwitchProps) {
   const gesture = React.useRef<SwitchDrag | null>(null);
@@ -42,7 +45,7 @@ function Switch({
     onPointerDown(event) {
       props.onPointerDown?.(event);
       const input = event.currentTarget;
-      if (event.defaultPrevented || !event.isPrimary || event.button !== 0 || input.matches(":disabled")) return;
+      if (readOnly || event.defaultPrevented || !event.isPrimary || event.button !== 0 || input.matches(":disabled")) return;
       const track = input.parentElement!;
       const width = track.getBoundingClientRect().width;
       dragRelease.current = null;
@@ -61,6 +64,7 @@ function Switch({
       props.onPointerMove?.(event);
       const drag = gesture.current;
       if (event.defaultPrevented || !drag || drag.pointer !== event.pointerId) return;
+      if (readOnly) return clearDrag(event);
       const input = event.currentTarget;
       const track = input.parentElement!;
       if (!drag.dragging) {
@@ -85,7 +89,7 @@ function Switch({
       if (!drag.dragging) return;
       // A drag may not emit a native click. Activate once, then discard any trailing pointer click.
       dragRelease.current = { x: event.clientX, y: event.clientY };
-      if (!event.defaultPrevented && next !== input.checked) input.click();
+      if (!readOnly && !event.defaultPrevented && next !== input.checked) input.click();
     },
     onPointerCancel(event) {
       clearDrag(event);
@@ -121,23 +125,22 @@ function Switch({
         data-lq="" data-slot="switch"
         className="lq-switch-input"
         disabled={disabled}
+        readOnly={readOnly}
+        aria-readonly={readOnly || undefined}
         onChange={(event) => {
-          if (event.nativeEvent.defaultPrevented) return;
-          onChange?.(event);
-          onCheckedChange?.(event.currentTarget.checked);
+          if (!readOnly) commitCheckedChange(event, onChange, onCheckedChange);
         }}
         {...props}
         {...pointer}
-        onClick={(event) => {
-          if (event.detail !== 0) {
-            const release = dragRelease.current;
-            dragRelease.current = null;
-            if (release && Math.abs(event.clientX - release.x) < 2 && Math.abs(event.clientY - release.y) < 2) {
-              event.preventDefault();
-              return;
-            }
+        onClickCapture={(event) => {
+          onClickCapture?.(event);
+          const release = event.detail === 0 ? null : dragRelease.current;
+          if (event.detail !== 0) dragRelease.current = null;
+          const trailingClick = release && Math.abs(event.clientX - release.x) < 2 && Math.abs(event.clientY - release.y) < 2;
+          if (readOnly || trailingClick) {
+            event.preventDefault();
+            event.stopPropagation();
           }
-          props.onClick?.(event);
         }}
       />
       <span
