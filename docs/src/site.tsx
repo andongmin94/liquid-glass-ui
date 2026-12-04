@@ -10,23 +10,27 @@ import { GlassTheme, type GlassMode } from "@liquid-glass/registry/components/gl
 
 const Home = lazy(() => import("./home"));
 const Workbench = lazy(() => import("./workbench"));
-type DemoEntry = { Demo: ComponentType; code: string; options: string };
+type DemoEntry = { Demo?: ComponentType; code: string; options: string; examplePackages?: string[] };
 
-async function loadDemo(category: Category, slug: string) {
+async function loadDemo(category: Category, slug: string, renderTemplate: boolean): Promise<DemoEntry> {
   if (category === "charts" || slug === "chart") return (await import("./demos/charts")).chartDemoLoaders[slug]();
-  if (category === "templates") return (await import("./demos/templates")).templateDemoLoaders[slug]();
+  if (category === "templates") {
+    const { load, code, options } = (await import("./demos/templates")).templateExamples[slug];
+    // The iframe renders the screen. Its parent only needs the documentation.
+    return { code, options, Demo: renderTemplate ? await load() : undefined };
+  }
   return (await import("./demos/components")).componentDemoLoaders[slug]();
 }
 
-function useDemo(category: Category, slug: string) {
+function useDemo(category: Category, slug: string, renderTemplate = false) {
   const [result, setResult] = useState<{ slug: string; value?: DemoEntry }>();
   useEffect(() => {
     let active = true;
-    void loadDemo(category, slug).then(value => {
+    void loadDemo(category, slug, renderTemplate).then(value => {
       if (active) setResult({ slug, value });
     }).catch(() => { if (active) setResult({ slug }); });
     return () => { active = false; };
-  }, [category, slug]);
+  }, [category, slug, renderTemplate]);
   return result?.slug === slug ? result.value ?? null : undefined;
 }
 
@@ -105,7 +109,7 @@ function Listing({ category }: { category: Category }) {
 
 function DemoContent({ demo }: { demo: DemoEntry | null | undefined }) {
   if (demo === undefined) return <p className="demo-message" role="status">Loading demo…</p>;
-  if (demo === null) return <p className="demo-message" role="status">Demo unavailable.</p>;
+  if (!demo?.Demo) return <p className="demo-message" role="status">Demo unavailable.</p>;
   return <demo.Demo />;
 }
 
@@ -129,6 +133,8 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
       .map(match => match[1])
       .filter(name => name !== entry.slug && (name === "glass-theme" || entries.some(({ entry }) => entry.slug === name))),
   );
+  const exampleCommands = [run(entry.slug, ...exampleImports)];
+  if (demo?.examplePackages?.length) exampleCommands.push(`npm install ${demo.examplePackages.join(" ")}`);
   return <main className="site-wrap detail-layout" id="main">
     <aside className="detail-sidebar" ref={sidebar}><nav aria-label={categoryTitle}><h2><a href={"/" + category}>{categoryTitle}</a></h2>
       {catalogSections(category).map(section => <div className="side-section" key={section.title}><h3>{section.title}</h3>{section.items.map(item => <a key={item.slug} href={detailUrl(category, item)} aria-current={item.slug === entry.slug ? "page" : undefined}>{item.title}</a>)}</div>)}
@@ -151,7 +157,7 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
           : panel === "source" ? <RegistrySource slug={entry.slug} /> : <CopyBlock text={demo?.code ?? ""} />}
       </div>
       <section className="detail-section"><h2>Installation</h2><CopyBlock label="Copy install command" text={run(entry.slug)} />
-        {exampleImports.size > 0 && <><p>Install the items used in the full example.</p><CopyBlock label="Copy example install command" text={run(entry.slug, ...exampleImports)} /></>}
+        {(exampleImports.size > 0 || exampleCommands.length > 1) && <><p>Install the items used in the full example.</p><CopyBlock label="Copy example install command" text={exampleCommands.join("\n")} /></>}
         {category === "templates" && <p>Supports Next.js and Vite. Render the exported template from your route and pass your data and callbacks.</p>}
       </section>
       <section className="detail-section"><h2>Key options</h2><p>{demo?.options}</p></section>
@@ -164,7 +170,7 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
 }
 
 function FullPreview({ entry, mode }: { entry: Entry; mode: GlassMode }) {
-  const demo = useDemo("templates", entry.slug);
+  const demo = useDemo("templates", entry.slug, true);
   return <GlassTheme className="fullscreen-preview" mode={mode}><DemoContent demo={demo} /></GlassTheme>;
 }
 

@@ -81,6 +81,7 @@ function InputOTPSlot({
   return (
     <div
       data-lq="" data-slot="input-otp-slot"
+      aria-hidden="true"
       data-active={isActive}
       className={cn(
         "relative flex h-10 w-10 min-w-0 shrink items-center justify-center rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] text-sm font-semibold tabular-nums text-[var(--lg-foreground)] [box-shadow:inset_0_1px_2px_var(--lq-edge-shadow)] outline-none transition-[background-color,border-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none data-[active=true]:z-10 data-[active=true]:border-[color:var(--lg-focus)] data-[active=true]:outline-1 data-[active=true]:outline-solid data-[active=true]:outline-[color:var(--lg-focus)]",
@@ -103,6 +104,7 @@ function InputOTPSeparator({ className, ...props }: React.ComponentProps<"div">)
   return (
     <div
       data-lq="" data-slot="input-otp-separator"
+      aria-hidden="true"
       className={cn("flex items-center px-0.5 text-[var(--lg-muted)]", className)}
       role="separator"
       {...props}

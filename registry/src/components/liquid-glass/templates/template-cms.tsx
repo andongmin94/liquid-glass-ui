@@ -6,7 +6,7 @@ import { Button } from "../button";
 import { Input } from "../input";
 import { NativeSelect, NativeSelectOption } from "../select";
 import { Textarea } from "../textarea";
-import { Empty, localSave, Panel, Workspace } from "./workspace";
+import { Empty, localSave, Panel, reconcileSaved, Workspace } from "./workspace";
 
 export type ArticleStatus = "Draft" | "In review" | "Published";
 export type CmsArticle = { id: string; title: string; description: string; body: string; status: ArticleStatus };
@@ -61,7 +61,7 @@ export function CmsTemplate({ initialArticles = demoArticles, onSave = saveLocal
     setState("saving");
     try {
       const saved = await onSave({ ...draft, title: draft.title.trim(), description: draft.description.trim() });
-      setArticles(current => draft.id ? current.map(item => item.id === draft.id ? saved : item) : [saved, ...current]);
+      setArticles(current => reconcileSaved(current, saved, draft.id));
       setDraft(saved);
       setState("saved");
     } catch {

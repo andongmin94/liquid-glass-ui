@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { registryItemSchema, registrySchema } from "shadcn/schema";
@@ -6,8 +6,8 @@ import ts from "typescript";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceDirectory = "src/components/liquid-glass";
-const catalog = JSON.parse(readFileSync(join(root, "catalog.json"), "utf8"));
-const versions = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).dependencies;
+const outputDirectory = join(root, "public", "r");
+const indexPath = join(outputDirectory, "registry.json");
 const itemSchema = "https://ui.shadcn.com/schema/registry-item.json";
 const theme = {
   slug: "glass-theme",
@@ -15,10 +15,19 @@ const theme = {
   title: "Glass Theme",
   description: "Scoped theme tokens, Glisse surfaces and a theme-aware portal host.",
 };
-const entries = [theme, ...catalog.components, ...catalog.charts, ...catalog.templates];
-const byPath = new Map(entries.map(entry => [entry.path, entry]));
-const bySlug = new Map(entries.map(entry => [entry.slug, entry]));
-const blocks = new Set([...catalog.charts, ...catalog.templates].map(entry => entry.slug));
+
+function loadRegistry() {
+  const catalog = JSON.parse(readFileSync(join(root, "catalog.json"), "utf8"));
+  const entries = [theme, ...catalog.components, ...catalog.charts, ...catalog.templates];
+  return {
+    origin: catalog.registryOrigin,
+    versions: JSON.parse(readFileSync(join(root, "package.json"), "utf8")).dependencies,
+    entries,
+    byPath: new Map(entries.map(entry => [entry.path, entry])),
+    bySlug: new Map(entries.map(entry => [entry.slug, entry])),
+    blocks: new Set([...catalog.charts, ...catalog.templates].map(entry => entry.slug)),
+  };
+}
 
 function resolveLocal(from, specifier) {
   const base = posix.normalize(posix.join(posix.dirname(from), specifier));
@@ -29,7 +38,7 @@ function resolveLocal(from, specifier) {
   return file;
 }
 
-function collectItem(entry, origin) {
+function collectItem(entry, origin, { byPath, blocks, versions }) {
   const files = new Map();
   const external = new Set();
   const registry = new Set(entry === theme ? [] : [theme.slug]);
@@ -90,36 +99,54 @@ function collectItem(entry, origin) {
   };
 }
 
+function registryIndex(documents, origin) {
+  return {
+    $schema: "https://ui.shadcn.com/schema/registry.json",
+    name: "liquid-glass-ui",
+    homepage: origin,
+    items: documents.map(({ $schema, files, ...item }) => ({
+      ...item,
+      files: files.map(({ content, ...file }) => file),
+    })),
+  };
+}
+
 export function getRegistryDocument(slug, origin) {
-  if (slug === "registry") {
-    return {
-      $schema: "https://ui.shadcn.com/schema/registry.json",
-      name: "liquid-glass-ui",
-      homepage: origin,
-      items: entries.map(entry => {
-        const { $schema, files, ...item } = collectItem(entry, origin);
-        return { ...item, files: files.map(({ content, ...file }) => file) };
-      }),
-    };
-  }
-  const entry = bySlug.get(slug);
-  return entry && collectItem(entry, origin);
+  // Vite can restart without reloading this workspace package's Node module.
+  const registry = loadRegistry();
+  if (slug === "registry") return registryIndex(registry.entries.map(entry => collectItem(entry, origin, registry)), origin);
+  const entry = registry.bySlug.get(slug);
+  return entry && collectItem(entry, origin, registry);
+}
+
+function assetPaths(index) {
+  return [indexPath, ...index.items
+    .filter(({ name }) => /^[a-z0-9-]+$/.test(name))
+    .map(({ name }) => join(outputDirectory, `${name}.json`))];
+}
+
+export function getGeneratedRegistryFiles() {
+  return assetPaths(registrySchema.parse(JSON.parse(readFileSync(indexPath, "utf8"))));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const origin = new URL(process.env.REGISTRY_URL || catalog.registryOrigin).origin;
-  const registry = getRegistryDocument("registry", origin);
-  registrySchema.parse(registry);
+  const registry = loadRegistry();
+  const origin = new URL(process.env.REGISTRY_URL || registry.origin).origin;
+  const documents = registry.entries.map(entry => collectItem(entry, origin, registry));
+  const index = registryIndex(documents, origin);
+  registrySchema.parse(index);
+  for (const document of documents) registryItemSchema.parse(document);
+  const nextFiles = new Set(assetPaths(index));
+  const previousFiles = existsSync(indexPath) ? getGeneratedRegistryFiles() : [];
   function write(file, value) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, JSON.stringify(value, null, 2) + "\n");
   }
-  write(join(root, "registry.json"), registry);
-  write(join(root, "public/r/registry.json"), registry);
-  for (const entry of entries) {
-    const document = getRegistryDocument(entry.slug, origin);
-    registryItemSchema.parse(document);
-    write(join(root, "public/r", `${entry.slug}.json`), document);
+  for (const document of documents) {
+    write(join(outputDirectory, `${document.name}.json`), document);
   }
-  console.log(`Built ${entries.length} registry items at ${origin}/r`);
+  for (const file of previousFiles) if (!nextFiles.has(file)) rmSync(file, { force: true });
+  write(indexPath, index);
+  write(join(root, "registry.json"), index);
+  console.log(`Built ${documents.length} registry items at ${origin}/r`);
 }

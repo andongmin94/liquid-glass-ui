@@ -23,6 +23,8 @@ function Slider<Value extends number | readonly number[]>({
   min = 0,
   max = 100,
   orientation = "horizontal",
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   thumbLabels,
   getAriaValueText,
   value,
@@ -50,6 +52,8 @@ function Slider<Value extends number | readonly number[]>({
       min={min}
       max={max}
       orientation={orientation}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
       thumbAlignment="edge"
       className={mergeClassName<SliderPrimitive.Root.State>(
         "relative flex w-full touch-none items-center select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[orientation=vertical]:h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col",
@@ -72,7 +76,8 @@ function Slider<Value extends number | readonly number[]>({
         </SliderPrimitive.Track>
         {values.map((_, index) => (
           <SliderPrimitive.Thumb
-            aria-label={thumbLabels?.[index]}
+            aria-label={thumbLabels?.[index] ?? (values.length === 1 ? ariaLabel : undefined)}
+            aria-labelledby={values.length === 1 && thumbLabels?.[index] === undefined ? ariaLabelledBy : undefined}
             getAriaValueText={getAriaValueText}
             data-lq="" data-slot="slider-thumb"
             key={index}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
@@ -14,7 +14,7 @@ export type ProjectTask = { id: string; title: string; owner: string; group: str
 export type DashboardTemplateProps = {
   projectName?: string;
   initialTasks?: readonly ProjectTask[];
-  onTaskChange?: (task: ProjectTask) => void;
+  onTaskChange?: (task: ProjectTask) => void | Promise<void>;
 };
 
 const demoTasks: ProjectTask[] = [
@@ -37,7 +37,9 @@ type TaskStatus = (typeof statusOptions)[number]["value"];
 export function DashboardTemplate({ projectName = "Launch dashboard", initialTasks = demoTasks, onTaskChange }: DashboardTemplateProps) {
   const queueId = useId();
   const progressId = useId();
+  const pendingChanges = useRef(new Set<string>());
   const [tasks, setTasks] = useState([...initialTasks]);
+  const [changes, setChanges] = useState<ReadonlyMap<string, "saving" | "error">>(new Map());
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<TaskStatus>("all");
   const [workstream, setWorkstream] = useState<string>();
@@ -60,11 +62,33 @@ export function DashboardTemplate({ projectName = "Launch dashboard", initialTas
   });
   const pages = Math.max(1, Math.ceil(matches.length / 5));
   const currentPage = Math.min(page, pages - 1);
+  const failedTasks = tasks.filter(task => changes.get(task.id) === "error");
 
-  function setDone(task: ProjectTask, done: boolean) {
+  function setChange(id: string, state?: "saving" | "error") {
+    setChanges(current => {
+      const next = new Map(current);
+      if (state) next.set(id, state);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  async function setDone(task: ProjectTask, done: boolean) {
+    if (pendingChanges.current.has(task.id)) return;
     const updated = { ...task, done };
-    setTasks(current => current.map(item => item.id === task.id ? updated : item));
-    onTaskChange?.(updated);
+    if (onTaskChange) {
+      pendingChanges.current.add(task.id);
+      setChange(task.id, "saving");
+    }
+    try {
+      if (onTaskChange) await onTaskChange(updated);
+      setTasks(current => current.map(item => item.id === task.id ? updated : item));
+      if (onTaskChange) setChange(task.id);
+    } catch {
+      setChange(task.id, "error");
+    } finally {
+      pendingChanges.current.delete(task.id);
+    }
   }
 
   function filterStatus(value: TaskStatus) {
@@ -94,11 +118,12 @@ export function DashboardTemplate({ projectName = "Launch dashboard", initialTas
             {workstream !== undefined && <Button variant="ghost" size="sm" onClick={() => { setWorkstream(undefined); setPage(0); }}>Clear workstream</Button>}
           </div>
           {matches.length > 0 ? <ul className="lq-workspace-list lq-dashboard-tasks">{matches.slice(currentPage * 5, currentPage * 5 + 5).map(task => <li className="lq-dashboard-task" key={task.id} data-done={task.done}>
-            <Checkbox aria-label={`Mark ${task.title} ${task.done ? "open" : "complete"}`} checked={task.done} onCheckedChange={checked => setDone(task, checked === true)} />
-            <div><strong>{task.title}</strong><small>{task.id} · {task.owner}</small></div>
+            <Checkbox aria-label={`Mark ${task.title} ${task.done ? "open" : "complete"}`} checked={task.done} readOnly={changes.get(task.id) === "saving"} aria-busy={changes.get(task.id) === "saving"} onCheckedChange={checked => setDone(task, checked === true)} />
+            <div><strong>{task.title}</strong><small>{changes.get(task.id) === "saving" ? "Saving…" : `${task.id} · ${task.owner}`}</small></div>
             <Badge variant="outline">{task.group}</Badge>
           </li>)}</ul> : <Empty>No tasks match this search.</Empty>}
           {pages > 1 && <Pages index={currentPage} count={pages} onChange={setPage} />}
+          <p className={failedTasks.length ? "lq-workspace-status" : "sr-only"} role="status" data-error="true">{failedTasks.length > 0 && `Could not update ${failedTasks.map(task => task.title).join(", ")}. Try again.`}</p>
         </Panel>
       </div>
       <div id={progressId}>

@@ -1,26 +1,26 @@
 import type { ComponentType } from "react";
 
-type TemplateDemo = { Demo: ComponentType; code: string; options: string };
+type TemplateExample = { load: () => Promise<ComponentType>; code: string; options: string };
 
-function example(slug: string, name: string, load: () => Promise<ComponentType>, options: string): () => Promise<TemplateDemo> {
+function example(slug: string, name: string, load: () => Promise<ComponentType>, options: string): TemplateExample {
   const code = `import { ${name} } from "@/components/liquid-glass/templates/${slug}"
 
 export default function Page() {
   return <${name} />
 }`;
-  return async () => ({ Demo: await load(), code, options });
+  return { load, code, options };
 }
 
-export const templateDemoLoaders: Record<string, () => Promise<TemplateDemo>> = {
+export const templateExamples: Record<string, TemplateExample> = {
   "template-dashboard": example(
     "template-dashboard", "DashboardTemplate",
     () => import("@liquid-glass/registry/components/templates/template-dashboard").then(({ DashboardTemplate }) => DashboardTemplate),
-    "Pass projectName and initialTasks. Connect onTaskChange to receive the updated ProjectTask when a user checks or reopens a task. The default list supports status filters, search, and pagination.",
+    "Pass projectName and initialTasks. onTaskChange receives the updated task and may return a promise. The dashboard updates completion after it saves and offers a retry if it fails.",
   ),
   "template-analytics": example(
     "template-analytics", "AnalyticsTemplate",
     () => import("@liquid-glass/registry/components/templates/template-analytics").then(({ AnalyticsTemplate }) => AnalyticsTemplate),
-    "Pass AnalyticsRecord[] with one ISO-dated observation per channel per day and amounts in currency units. Set locale and currency to format the report. Use onExport(csv, filename) to override the default CSV download.",
+    "Pass AnalyticsRecord[] with amounts in currency units. ISO dates and timestamps with an offset are grouped by UTC reporting day. Use locale and currency for formatting, and onExport(csv, filename) to handle the CSV.",
   ),
   "template-settings": example(
     "template-settings", "SettingsTemplate",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
@@ -8,7 +8,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, Di
 import { Input } from "../input";
 import { NativeSelect, NativeSelectOption } from "../select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../table";
-import { Empty, localSave, Metrics, Pages, Panel, Workspace } from "./workspace";
+import { Empty, localSave, Metrics, Pages, Panel, reconcileSaved, Workspace } from "./workspace";
 
 export type RecordStatus = "Active" | "Pending" | "Archived";
 export type WorkspaceRecord = { id: string; name: string; owner: string; status: RecordStatus; updated: string };
@@ -38,8 +38,13 @@ async function saveLocalRecord(draft: RecordDraft): Promise<WorkspaceRecord> {
   return { ...draft, id: draft.id ?? crypto.randomUUID(), updated: new Date().toISOString().slice(0, 10) };
 }
 
-function RecordEditor({ record, save }: { record?: WorkspaceRecord; save: (draft: RecordDraft) => Promise<void> }) {
+function RecordEditor({ record, save, fallbackFocus }: {
+  record?: WorkspaceRecord;
+  save: (draft: RecordDraft) => Promise<void>;
+  fallbackFocus: RefObject<HTMLInputElement | null>;
+}) {
   const submitting = useRef(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<RecordDraft>(record ?? emptyDraft);
   const [pending, setPending] = useState(false);
@@ -52,7 +57,8 @@ function RecordEditor({ record, save }: { record?: WorkspaceRecord; save: (draft
     setPending(true);
     setError("");
     try {
-      await save({ ...draft, name: draft.name.trim(), owner: draft.owner.trim() });
+      const { id, status } = draft;
+      await save({ ...(id === undefined ? {} : { id }), name: draft.name.trim(), owner: draft.owner.trim(), status });
       setOpen(false);
     } catch {
       setError("The record could not be saved. Your edits are still here.");
@@ -62,15 +68,25 @@ function RecordEditor({ record, save }: { record?: WorkspaceRecord; save: (draft
     }
   }
 
+  function finalFocus() {
+    const target = trigger.current;
+    if (!target?.isConnected) return fallbackFocus.current;
+    // The dialog's portal may clean up while the row is still connected.
+    queueMicrotask(() => {
+      if (!target.isConnected) fallbackFocus.current?.focus();
+    });
+    return target;
+  }
+
   return <Dialog open={open} onOpenChange={next => {
     if (submitting.current) return;
     if (next) { setDraft(record ?? emptyDraft); setError(""); }
     setOpen(next);
   }}>
-    <DialogTrigger render={<Button variant={record ? "ghost" : "default"} size={record ? "sm" : "default"} aria-label={record ? `Edit ${record.name}` : undefined} />}>
+    <DialogTrigger ref={node => { if (node) trigger.current = node; }} render={<Button variant={record ? "ghost" : "default"} size={record ? "sm" : "default"} aria-label={record ? `Edit ${record.name}` : undefined} />}>
       {record ? "Edit" : "New record"}
     </DialogTrigger>
-    <DialogContent showCloseButton={!pending}>
+    <DialogContent showCloseButton={!pending} finalFocus={finalFocus}>
       <DialogHeader><DialogTitle>{record ? "Edit record" : "Create record"}</DialogTitle>
         <DialogDescription>{record ? "Update this record in your workspace." : "Add an item to your workspace records."}</DialogDescription></DialogHeader>
       <form className="lq-template-dialog-form" onSubmit={submit}>
@@ -86,6 +102,7 @@ function RecordEditor({ record, save }: { record?: WorkspaceRecord; save: (draft
 
 export function DataManagerTemplate({ initialRecords = demoRecords, onSave = saveLocalRecord, onDelete = localSave }: DataManagerTemplateProps) {
   const deletion = useRef(false);
+  const searchField = useRef<HTMLInputElement>(null);
   const [records, setRecords] = useState([...initialRecords]);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [query, setQuery] = useState("");
@@ -96,7 +113,7 @@ export function DataManagerTemplate({ initialRecords = demoRecords, onSave = sav
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
-  const visible = records.filter(record => (status === "all" || status === record.status) && `${record.name} ${record.owner} ${record.id}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => order === "updated" ? b.updated.localeCompare(a.updated) : a[order].localeCompare(b[order]));
+  const visible = records.filter(record => (status === "all" || status === record.status) && `${record.name} ${record.owner} ${record.id}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => order === "updated" ? Date.parse(b.updated) - Date.parse(a.updated) : a[order].localeCompare(b[order]));
   const pageCount = Math.max(1, Math.ceil(visible.length / 5));
   const pageIndex = Math.min(page, pageCount - 1);
   const pageRecords = visible.slice(pageIndex * 5, pageIndex * 5 + 5);
@@ -115,7 +132,7 @@ export function DataManagerTemplate({ initialRecords = demoRecords, onSave = sav
 
   async function persist(draft: RecordDraft) {
     const saved = await onSave(draft);
-    setRecords(current => current.some(record => record.id === (draft.id ?? saved.id)) ? current.map(record => record.id === (draft.id ?? saved.id) ? saved : record) : [saved, ...current]);
+    setRecords(current => reconcileSaved(current, saved, draft.id));
     if (draft.id && saved.id !== draft.id) check([draft.id], false);
     setNotice(`${saved.name} saved.`);
   }
@@ -140,11 +157,11 @@ export function DataManagerTemplate({ initialRecords = demoRecords, onSave = sav
     }
   }
 
-  return <Workspace brand="Records Office" title="Data manager" description="Search, update, and organize the records connected to your workspace." actions={<RecordEditor save={persist} />}>
+  return <Workspace brand="Records Office" title="Data manager" description="Search, update, and organize the records connected to your workspace." actions={<RecordEditor save={persist} fallbackFocus={searchField} />}>
     <Metrics items={[{ label: "Records", value: records.length }, { label: "Active", value: records.filter(record => record.status === "Active").length }, { label: "Pending review", value: records.filter(record => record.status === "Pending").length }]} />
     <Panel title="All records" description={`${visible.length} ${visible.length === 1 ? "record" : "records"} match the current view.`}>
       <div className="lq-workspace-filters">
-        <label className="lq-workspace-field lq-workspace-search"><span>Find records</span><Input type="search" value={query} placeholder="Search name, owner, or ID" onChange={event => { setQuery(event.target.value); setPage(0); }} /></label>
+        <label className="lq-workspace-field lq-workspace-search"><span>Find records</span><Input ref={searchField} type="search" value={query} placeholder="Search name, owner, or ID" onChange={event => { setQuery(event.target.value); setPage(0); }} /></label>
         <label className="lq-workspace-field"><span>Status</span><NativeSelect value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}><NativeSelectOption value="all">All statuses</NativeSelectOption>{statuses.map(item => <NativeSelectOption key={item}>{item}</NativeSelectOption>)}</NativeSelect></label>
         <label className="lq-workspace-field"><span>Sort by</span><NativeSelect value={order} onChange={event => { setOrder(event.target.value as typeof order); setPage(0); }}><NativeSelectOption value="updated">Recently updated</NativeSelectOption><NativeSelectOption value="name">Name</NativeSelectOption><NativeSelectOption value="owner">Owner</NativeSelectOption></NativeSelect></label>
       </div>
@@ -169,7 +186,7 @@ export function DataManagerTemplate({ initialRecords = demoRecords, onSave = sav
             <TableCell><Checkbox aria-label={`Select ${record.name}`} checked={selected.has(record.id)} onCheckedChange={checked => check([record.id], checked === true)} /></TableCell>
             <TableCell className="lq-workspace-name"><strong>{record.name}</strong></TableCell><TableCell>{record.owner}</TableCell>
             <TableCell><Badge variant="outline">{record.status}</Badge></TableCell><TableCell><time dateTime={record.updated}>{dateFormat.format(new Date(record.updated))}</time></TableCell>
-            <TableCell><RecordEditor record={record} save={persist} /></TableCell>
+            <TableCell><RecordEditor record={record} save={persist} fallbackFocus={searchField} /></TableCell>
           </TableRow>)}
         </TableBody></Table> : <Empty>No records match this view.</Empty>}
       {pageCount > 1 && <Pages index={pageIndex} count={pageCount} onChange={setPage} />}

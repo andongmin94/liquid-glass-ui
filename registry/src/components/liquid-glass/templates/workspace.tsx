@@ -69,3 +69,9 @@ export function Empty({ children }: { children: ReactNode }) {
 export function localSave() {
   return new Promise<void>((resolve) => setTimeout(resolve, 650));
 }
+
+export function reconcileSaved<T extends { id: string }>(items: readonly T[], saved: T, previousId = saved.id) {
+  const existing = items.find(item => item.id === previousId) ?? items.find(item => item.id === saved.id);
+  if (!existing) return [saved, ...items];
+  return items.flatMap(item => item === existing ? [saved] : item.id === saved.id ? [] : [item]);
+}

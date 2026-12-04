@@ -9,7 +9,7 @@ import { ChartRevenueTarget } from "../charts/chart-revenue-target";
 import { NativeSelect, NativeSelectOption } from "../select";
 import { Empty, Metrics, Panel, Workspace } from "./workspace";
 
-/** Each record is a daily observation for one channel. Money amounts are in units of `currency`. */
+/** Each record is an observation for one channel. Use an ISO date or an ISO timestamp with a UTC offset. */
 export type AnalyticsRecord = { date: string; channel: string; revenue: number; target: number; visits: number; converted: number };
 export type AnalyticsTemplateProps = { records?: readonly AnalyticsRecord[]; locale?: string; currency?: string; onExport?: (csv: string, filename: string) => void };
 
@@ -71,10 +71,14 @@ function summarize(records: readonly AnalyticsRecord[], end: string | undefined,
 export function AnalyticsTemplate({ records = demoRecords, locale = "en-US", currency = "USD", onExport = downloadReport }: AnalyticsTemplateProps) {
   const [days, setDays] = useState(14);
   const [channel, setChannel] = useState<string | undefined>();
-  const sortedDates = records.map(record => record.date).sort();
+  const observations = records.flatMap(record => {
+    const timestamp = Date.parse(record.date);
+    return Number.isFinite(timestamp) ? [{ ...record, date: dateKey(timestamp) }] : [];
+  });
+  const sortedDates = observations.map(record => record.date).sort();
   const lastDate = sortedDates.at(-1);
-  const channelOptions = [...new Set(records.map(record => record.channel))].sort();
-  const { dates, daily, acquisition, summary } = summarize(records, lastDate, days, channel);
+  const channelOptions = [...new Set(observations.map(record => record.channel))].sort();
+  const { dates, daily, acquisition, summary } = summarize(observations, lastDate, days, channel);
   const dateFormat = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
   const number = new Intl.NumberFormat(locale);
   const money = new Intl.NumberFormat(locale, { style: "currency", currency });

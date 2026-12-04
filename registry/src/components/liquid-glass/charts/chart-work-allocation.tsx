@@ -23,13 +23,19 @@ export function ChartWorkAllocation({ data, groups = sample, title = "Work alloc
   const { rows, selector } = useChartData(data, groups, "Period");
   const [selection, setSelection] = useState("");
   const hours = formatNumber(locale, { style: "unit", unit: "hour", unitDisplay: "short", maximumFractionDigits: 3 });
+  const exactHours = formatNumber(locale, { style: "unit", unit: "hour", unitDisplay: "short", maximumFractionDigits: 20 });
   const percent = formatNumber(locale, { style: "percent", maximumFractionDigits: 2 });
   const total = sum(rows, (row) => row.hours);
-  const active = rows.find((row) => row.workstream === selection);
-  const plot = rows.map(({ workstream, hours }) => ({ label: workstream, hours }));
+  const occurrences = new Map<string, number>();
+  const plot = rows.map(({ workstream, hours }) => {
+    const occurrence = occurrences.get(workstream) ?? 0;
+    occurrences.set(workstream, occurrence + 1);
+    return { key: `${occurrence}:${workstream}`, label: workstream, hours };
+  });
+  const active = plot.find((row) => row.key === selection);
 
-  function select(workstream: string) {
-    setSelection((current) => current === workstream ? "" : workstream);
+  function select(key: string) {
+    setSelection((current) => current === key ? "" : key);
   }
 
   return (
@@ -38,10 +44,10 @@ export function ChartWorkAllocation({ data, groups = sample, title = "Work alloc
       description="Compare planned hours by workstream. Select a slice or a workstream to inspect it."
       controls={selector}
       insight={active
-        ? <><strong>{active.workstream}</strong> accounts for {hours(active.hours)} of {hours(total)} planned.</>
+        ? <><strong>{active.label}</strong> accounts for {hours(active.hours)} of {hours(total)} planned.</>
         : <><strong>{hours(total)} planned</strong> across {formatNumber(locale)(rows.length)} workstreams.</>}
       columns={["Workstream", "Planned hours", "Share"]}
-      rows={rows.map((row) => [row.workstream, hours(row.hours), percent(rate(row.hours, total))])}
+      rows={plot.map((row) => [row.label, exactHours(row.hours), percent(rate(row.hours, total))])}
       hasPlot={total > 0}
     >
       <figure className="lq-chart-figure lq-chart-allocation">
@@ -57,10 +63,10 @@ export function ChartWorkAllocation({ data, groups = sample, title = "Work alloc
                 paddingAngle={2}
                 stroke="var(--lq-plot-bg)"
                 isAnimationActive={false}
-                onClick={(_point, index) => select(plot[index].label)}
+                onClick={(_point, index) => select(plot[index].key)}
               >
-                {plot.map(({ label }, index) => (
-                  <Cell key={label} fill={palette[index % palette.length]} fillOpacity={active && active.workstream !== label ? 0.42 : 1} />
+                {plot.map(({ key }, index) => (
+                  <Cell key={key} fill={palette[index % palette.length]} fillOpacity={active && active.key !== key ? 0.42 : 1} />
                 ))}
               </Pie>
               <ChartTooltip cursor={false} content={<ChartTooltipContent labelKey="label" formatter={(value) => [
@@ -74,11 +80,11 @@ export function ChartWorkAllocation({ data, groups = sample, title = "Work alloc
           </div>
         </div>
         <ul className="lq-chart-legend lq-chart-allocation-list" aria-label="Inspect a workstream">
-          {rows.map(({ workstream, hours }, index) => (
-            <li key={workstream}>
-              <button type="button" aria-pressed={active?.workstream === workstream} onClick={() => select(workstream)}>
+          {plot.map(({ key, label, hours }, index) => (
+            <li key={key}>
+              <button type="button" aria-pressed={active?.key === key} onClick={() => select(key)}>
                 <i style={{ color: palette[index % palette.length] }} aria-hidden="true" />
-                <span>{workstream}</span><b>{percent(rate(hours, total))}</b>
+                <span>{label}</span><b>{percent(rate(hours, total))}</b>
               </button>
             </li>
             ))}

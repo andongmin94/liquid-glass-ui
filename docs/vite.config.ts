@@ -2,11 +2,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import catalog from "@liquid-glass/registry/catalog" with { type: "json" };
-import { getRegistryDocument } from "@liquid-glass/registry/builder";
+import { getGeneratedRegistryFiles, getRegistryDocument } from "@liquid-glass/registry/builder";
 
 const registryRoot = fileURLToPath(new URL("../registry/", import.meta.url));
 
@@ -58,9 +58,8 @@ export default defineConfig(({ command }) => ({
     {
       name: "liquid-glass-registry",
       generateBundle() {
-        const directory = join(registryRoot, "public", "r");
-        for (const file of readdirSync(directory)) {
-          this.emitFile({ type: "asset", fileName: `r/${file}`, source: readFileSync(join(directory, file)) });
+        for (const file of getGeneratedRegistryFiles()) {
+          this.emitFile({ type: "asset", fileName: `r/${basename(file)}`, source: readFileSync(file) });
         }
       },
       configureServer(server) {

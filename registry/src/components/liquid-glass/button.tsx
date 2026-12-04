@@ -20,6 +20,7 @@ export interface ButtonProps extends React.ComponentPropsWithRef<"button"> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   render?: ButtonPrimitive.Props["render"];
+  nativeButton?: ButtonPrimitive.Props["nativeButton"];
   loading?: boolean;
   loadingLabel?: React.ReactNode;
   complete?: boolean;
@@ -45,7 +46,9 @@ function Button({
   children,
   className,
   render,
+  nativeButton,
   onClick,
+  onClickCapture,
   disabled,
   "aria-disabled": ariaDisabled,
   ...props
@@ -78,6 +81,14 @@ function Button({
     "aria-disabled": loading || ariaDisabled || undefined,
     className: buttonVariants({ variant, size, className }),
     disabled,
+    onClickCapture: (event: React.MouseEvent<HTMLButtonElement>) => {
+      if (isDisabled) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      onClickCapture?.(event);
+    },
     onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
       if (isDisabled) {
         event.preventDefault();
@@ -87,8 +98,12 @@ function Button({
     },
     ref,
   };
+  // The rendered element's capture handler runs before Button's own handler.
+  const renderedButton = isDisabled && React.isValidElement<Pick<ButtonProps, "onClickCapture">>(render) && render.props.onClickCapture
+    ? React.cloneElement(render, { onClickCapture: buttonProps.onClickCapture })
+    : render;
   return render ? (
-    <ButtonPrimitive {...buttonProps} {...tactilePress(props)} render={render} className={mergeClassName("lq-button", buttonProps.className)}>
+    <ButtonPrimitive {...buttonProps} {...tactilePress(props)} render={renderedButton} nativeButton={nativeButton} className={mergeClassName("lq-button", buttonProps.className)}>
       {content}
     </ButtonPrimitive>
   ) : (

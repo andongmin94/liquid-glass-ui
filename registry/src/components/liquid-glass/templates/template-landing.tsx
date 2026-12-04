@@ -93,7 +93,7 @@ function PlanDialog({ plan, yearly, submitPlan }: { plan: LandingPlan; yearly: b
 export function LandingTemplate({ product = "Daymark", plans = demoPlans, currency = "USD", onSelectPlan = localSave }: LandingTemplateProps) {
   const id = useId();
   const [yearly, setYearly] = useState(false);
-  const money = new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 0 });
+  const money = new Intl.NumberFormat("en", { style: "currency", currency, minimumFractionDigits: 0 });
 
   return <Workspace brand={product} className="lq-landing-page" navigation={<nav className="lq-workspace-nav" aria-label="Product sections"><a href={`#${id}-features`}>Features</a><a href={`#${id}-plans`}>Pricing</a></nav>} intro={
     <header className="lq-landing-hero">

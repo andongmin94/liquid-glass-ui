@@ -70,7 +70,9 @@ function Checkbox({
         disabled={disabled}
         aria-checked={isIndeterminate ? "mixed" : undefined}
         onChange={(event) => {
+          if (event.nativeEvent.defaultPrevented) return;
           onChange?.(event);
+          if (event.defaultPrevented) return;
           onCheckedChange?.(event.currentTarget.checked);
 
           if (isIndeterminate) {

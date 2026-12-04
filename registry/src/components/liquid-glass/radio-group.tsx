@@ -158,9 +158,10 @@ function RadioGroupItem({
         disabled={isDisabled}
         required={required || context.required}
         onChange={(event) => {
+          if (event.nativeEvent.defaultPrevented) return;
           onChange?.(event);
 
-          if (event.currentTarget.checked) {
+          if (!event.defaultPrevented && event.currentTarget.checked) {
             context.onValueChange(value);
           }
         }}

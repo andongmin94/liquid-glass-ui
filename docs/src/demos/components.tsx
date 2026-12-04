@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-type ComponentDemo = { Demo: ComponentType; code: string; options: string };
+type ComponentDemo = { Demo: ComponentType; code: string; options: string; examplePackages?: string[] };
 const modules = import.meta.glob<{ default: ComponentType }>("./components/*.tsx");
 const sources = import.meta.glob<string>("./components/*.tsx", { query: "?raw", import: "default" });
 
@@ -68,6 +68,8 @@ export const componentDemoLoaders: Record<string, () => Promise<ComponentDemo>> 
     const path = "./components/" + slug + ".tsx";
     const [{ default: Demo }, source] = await Promise.all([modules[path](), sources[path]()]);
     const code = source.trim().replaceAll("@liquid-glass/registry/components/", "@/components/liquid-glass/");
-    return { Demo, code, options };
+    // The full example imports its icons directly from Lucide.
+    const examplePackages = slug === "dropdown-menu" ? ["lucide-react"] : undefined;
+    return { Demo, code, options, examplePackages };
   }]),
 );
