@@ -113,7 +113,7 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
   const demo = useDemo(category, entry.slug);
   const [panel, setPanel] = useState<"preview" | "code" | "source">("preview");
   const [narrow, setNarrow] = useState(false);
-  const [scene, setScene] = useState(["command", "button", "switch", "slider", "toolbar", "popover", "dropdown-menu", "combobox", "select"].includes(entry.slug));
+  const [scene, setScene] = useState(["command", "button", "card", "switch", "slider", "toolbar", "popover", "dropdown-menu", "combobox", "select", "toast", "sonner"].includes(entry.slug));
   const sidebar = useRef<HTMLElement>(null);
   useEffect(() => {
     const nav = sidebar.current;

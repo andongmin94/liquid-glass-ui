@@ -13,7 +13,7 @@ const options = {
   "breadcrumb": "href, current page, separator, ellipsis",
   "button": "variant, size, disabled, loading and loadingLabel, complete and completeLabel",
   "calendar": "mode, selected, onSelect, disabled, locale, numberOfMonths",
-  "card": "variant, header, content, action and footer slots",
+  "card": "Use variant=\"glass\" over an image or scrolling content. Other surfaces include raised (default), accent, soft, inset and flat. Compose the header, content, action and footer slots.",
   "carousel": "orientation, opts, plugins, setApi, previous and next labels",
   "checkbox": "checked / defaultChecked, onCheckedChange, indeterminate, name, required",
   "collapsible": "open / defaultOpen, onOpenChange, disabled",

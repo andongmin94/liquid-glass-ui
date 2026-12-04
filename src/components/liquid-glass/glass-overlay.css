@@ -52,6 +52,20 @@
   --lg-glass-dispersion: .72;
 }
 
+[data-lq][data-lq-overlay]:is([data-slot="select-content"], [data-slot="combobox-content"],
+  [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) {
+  --lq-menu-glass: color-mix(in srgb, var(--lg-surface) calc(var(--lg-opacity) * .87), transparent);
+  --lq-menu-muted: color-mix(in srgb, var(--lg-muted) 29%, var(--lg-foreground));
+  --lg-glass: var(--lq-menu-glass);
+  --lg-glass-bend: 2.1;
+  --lg-glass-dispersion: .76;
+  --lg-rim-shine: .57;
+  --lg-rim-lit: along;
+  background-color: var(--lq-menu-glass);
+  background-image: var(--lg-rim, none), var(--lq-sheen);
+  border-color: var(--lq-glass-edge);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-lq][data-lq-overlay][data-starting-style]:not([data-slot="popover-content"], [data-align-trigger="true"][data-side="none"]) {
     transform: translate3d(var(--lq-overlay-x), var(--lq-overlay-y), 0) scale(.96, .89);
@@ -69,6 +83,13 @@
   [data-slot="select-label"]
 ) {
   color: color-mix(in srgb, var(--lg-muted) 62%, var(--lg-foreground));
+}
+[data-lq][data-lq-overlay]:is([data-slot="select-content"], [data-slot="combobox-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"])
+  :is([data-slot="select-label"], [data-slot="combobox-group-label"], [data-slot="dropdown-menu-label"]) {
+  color: var(--lg-foreground);
+}
+[data-lq][data-lq-overlay] :is([data-slot="combobox-empty"], [data-slot="dropdown-menu-shortcut"]) {
+  color: var(--lq-menu-muted, var(--lg-muted));
 }
 
 [data-lq][data-lq-option],
@@ -110,10 +131,26 @@
   color: var(--lg-danger);
 }
 
+[data-lq][data-lq-option][data-lq-contact-surface] {
+  --lq-option-focus: color-mix(in srgb, var(--lq-selected) 79%, transparent);
+  --lq-option-checked: color-mix(in srgb, var(--lq-soft) 84%, transparent);
+  --lq-option-pressed: color-mix(in srgb, var(--lg-surface), var(--lg-accent) 20%);
+}
+[data-lq]:is([data-lq-option], [data-slot="combobox-clear"], [data-slot="combobox-trigger"])[data-lq-contact-surface]:is(:active, [data-lq-contact]):not(:disabled, [data-disabled]) {
+  background-color: var(--lq-option-pressed);
+  border-color: color-mix(in srgb, var(--lg-accent) 40%, transparent);
+  box-shadow: inset 0 2px 5px var(--lq-edge-shadow), inset 0 -1px var(--lq-rim-light);
+  transition-duration: 36ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-lq]:is([data-lq-option], [data-slot="combobox-clear"], [data-slot="combobox-trigger"])[data-lq-contact-surface]:is(:active, [data-lq-contact]):not(:disabled, [data-disabled]) { scale: .985 .955; }
+}
+
 [data-lq][data-slot="select-trigger"].lg-button {
-  --lg-field-glass: var(--lg-surface);
-  --lg-field-glass-active: var(--lq-soft);
-  --lg-field-shine: .38;
+  --lq-select-glass: color-mix(in srgb, var(--lg-surface) calc(42% + var(--lg-opacity) * .56), transparent);
+  --lg-field-glass: var(--lq-select-glass);
+  --lg-field-glass-active: var(--lq-selected);
+  --lg-field-shine: .53;
   --lg-field-outline: var(--lg-border);
   --lg-field-shade: transparent;
   --lg-field-inner: transparent;
@@ -122,8 +159,9 @@
   padding-inline: .75rem;
   border: 1px solid var(--lg-border);
   border-radius: var(--lg-radius);
-  background-color: var(--lg-surface);
-  box-shadow: inset 0 1px var(--lq-rim-light), 0 2px 4px var(--lg-shadow-color);
+  background-color: var(--lq-select-glass);
+  background-image: var(--lg-rim, none), var(--lq-sheen);
+  box-shadow: inset 0 1px var(--lq-rim-light), inset 0 -1px var(--lq-rim-low), var(--lq-glass-depth);
   font-size: .875rem;
   font-weight: 550;
   color: var(--lg-foreground);
@@ -131,13 +169,17 @@
 }
 [data-lq][data-slot="select-trigger"].lg-button[data-size="sm"] { height: 2.25rem; }
 [data-lq][data-slot="select-trigger"].lg-button[data-placeholder] { color: var(--lg-muted); }
-[data-lq][data-slot="select-trigger"].lg-button:is([data-pressed], [data-popup-open], :hover):not(:disabled) {
-  background-color: var(--lq-soft);
+[data-lq][data-slot="select-trigger"].lg-button:is([data-popup-open], :hover):not(:disabled) {
+  background-color: color-mix(in srgb, var(--lq-soft) 88%, transparent);
 }
 [data-lq][data-slot="select-trigger"].lg-button[data-popup-open]:not(:disabled) { border-color: var(--lg-accent); }
-[data-lq][data-slot="select-trigger"].lg-button:is(:active, [data-lq-touch-pressed]):not(:disabled) {
+[data-lq][data-slot="select-trigger"].lg-button:is(:active, [data-pressed], [data-lq-touch-pressed]):not(:disabled) {
   background-color: var(--lq-selected);
   box-shadow: inset 0 2px 6px var(--lq-edge-shadow), inset 0 -1px var(--lq-rim-light);
+}
+[data-lq]:is([data-slot="select-trigger"], [data-slot="dropdown-menu-trigger"]).lg-glass::after {
+  background: radial-gradient(ellipse 6rem 2.5rem at var(--lg-x, 50%) var(--lg-y, 50%),
+    var(--lq-rim-light), color-mix(in srgb, var(--lg-accent) 13%, transparent) 46%, transparent);
 }
 [data-lq][data-slot="select-trigger"].lg-button:focus-visible {
   outline: 2px solid var(--lg-focus);
@@ -151,7 +193,7 @@
 
 [data-lq][data-slot="dropdown-menu-trigger"][data-popup-open]:not(:disabled, [data-disabled]) {
   border-color: var(--lq-glass-edge);
-  box-shadow: inset 0 1px 4px var(--lq-edge-shadow), inset 0 -1px var(--lq-rim-light);
+  box-shadow: inset 0 1px 3px var(--lq-edge-shadow), inset 0 -1px var(--lq-rim-light), var(--lq-glass-depth);
 }
 
 [data-lq][data-slot="context-menu-trigger"]:is(:active, [data-lq-touch-pressed]):not([data-disabled]) {
@@ -239,9 +281,15 @@
   backdrop-filter: none;
   border-color: transparent;
 }
-[data-lq][data-slot="popover-content"] .lq-switch-track { backdrop-filter: none; }
+[data-lq][data-slot="popover-content"] :is(.lq-switch-track, .lq-switch-lens) { backdrop-filter: none; }
 @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
-  [data-lq-separate-lens] .lq-switch-thumb { background: var(--lq-switch-face); }
+  /* The popup already samples the backdrop. Paint its nested lens only on contact. */
+  [data-lq][data-slot="popover-content"] .lq-switch:not([data-dragging])
+    > .lq-switch-input:not(:active, [data-lq-touch-pressed]) + .lq-switch-track .lq-switch-lens {
+    display: none;
+  }
+  [data-lq][data-slot="popover-content"] .lq-switch-face { background: var(--lq-switch-face); }
+  [data-lq][data-slot="popover-content"] .lq-switch-lens { background-image: var(--lq-popover-sheen, none); }
   [data-lq-separate-lens] .lq-button-outline:not(.lg-glass) {
     background-image: var(--lq-popover-sheen, var(--lq-sheen));
     background-size: 100% 100%;
@@ -328,10 +376,25 @@
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   [data-lq][data-lq-overlay],
+  [data-lq][data-lq-overlay]:is([data-slot="select-content"], [data-slot="combobox-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]),
   [data-lq][data-slot="popover-content"].lg-glass {
     background: var(--lg-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  [data-lq][data-slot="select-trigger"].lg-button {
+    --lg-field-glass: var(--lg-surface);
+    --lg-field-glass-active: var(--lq-selected);
+    --lq-select-glass: var(--lg-surface);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  [data-lq][data-slot="select-trigger"].lg-button:is([data-popup-open], :hover):not(:disabled) { background-color: var(--lq-soft); }
+  [data-lq]:is([data-slot="select-trigger"], [data-slot="dropdown-menu-trigger"]).lg-glass::after { display: none; }
+  [data-lq][data-lq-option][data-lq-contact-surface] {
+    --lq-option-focus: var(--lq-selected);
+    --lq-option-checked: var(--lq-soft);
   }
   [data-lq][data-lq-overlay] > .lg-drawn { display: none; }
   [data-lq][data-slot="toolbar"].lg-glass {

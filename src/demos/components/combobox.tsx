@@ -50,7 +50,7 @@ export default function ComboboxDemo() {
               <Combobox.ComboboxItem key={entry.id} value={entry}>
                 <span className="grid min-w-0 gap-0.5 [overflow-wrap:anywhere]">
                   <span className="font-semibold">{entry.city}</span>
-                  <span className="text-xs text-[var(--lg-muted)]">{entry.id}</span>
+                  <span className="text-xs text-[var(--lq-menu-muted)]">{entry.id}</span>
                 </span>
               </Combobox.ComboboxItem>
             )}

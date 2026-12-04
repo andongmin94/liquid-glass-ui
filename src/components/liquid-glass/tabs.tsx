@@ -4,6 +4,7 @@ import { Glass } from "glisse";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 
 import { mergeClassName } from "./component-utils";
+import { tactilePress } from "./tactile-press";
 
 function Tabs({
   className,
@@ -51,6 +52,7 @@ function TabsTrigger({
         className,
       )}
       {...props}
+      {...tactilePress(props, { spot: true })}
     />
   );
 }

@@ -45,13 +45,6 @@
 }
 [data-lq][data-slot="alert"][data-variant="success"] { --lq-alert-tone: var(--lg-success); }
 
-[data-lq][data-slot="image-card-caption"][data-placement="overlay"] .lq-glass-surface {
-  --lg-glass-bend: 1.7;
-  --lg-rim-shine: .46;
-  border: 1px solid var(--lq-glass-edge);
-  box-shadow: inset 0 1px 0 var(--lq-rim-light), 0 3px 12px var(--lg-shadow-color);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   [data-lq][data-slot="marquee-viewport"] {
     mask-image: linear-gradient(90deg, transparent, black 9px, black calc(100% - 9px), transparent);
@@ -143,6 +136,12 @@
   --lg-rim-shine: .45;
 }
 
+[data-lq][data-slot="tabs-list"] {
+  --lq-tabs-glass: color-mix(in srgb, var(--lg-surface) calc(var(--lg-opacity) * .8), transparent);
+  --lg-glass: var(--lq-tabs-glass);
+  background-color: var(--lq-tabs-glass);
+}
+
 [data-lq][data-slot="tabs-indicator"] {
   position: absolute;
   z-index: 0;
@@ -153,14 +152,26 @@
   translate: var(--active-tab-left) var(--active-tab-top);
   border: 1px solid var(--lq-glass-edge);
   border-radius: var(--lq-small-radius);
-  background-color: color-mix(in srgb, var(--lq-selected) var(--lg-opacity), transparent);
+  background-color: color-mix(in srgb, var(--lq-selected) calc(var(--lg-opacity) * .74), transparent);
   background-image: var(--lg-rim, none), var(--lq-sheen);
   box-shadow: inset 0 1px 1px rgb(255 255 255 / 40%), var(--lq-glass-depth);
   pointer-events: none;
   transition: translate var(--lq-duration) cubic-bezier(.2, .72, .31, 1.23),
-    width var(--lq-duration) ease, height var(--lq-duration) ease;
+    width var(--lq-duration) ease, height var(--lq-duration) ease, scale var(--lq-duration) ease-out;
   --lg-glass-bend: 1.45;
   --lg-rim-shine: .48;
+}
+
+[data-lq][data-slot="tabs-trigger"]:is(:active, [data-lq-touch-pressed]):not([data-disabled]) {
+  color: var(--lg-foreground);
+  background-color: color-mix(in srgb, var(--lq-selected) calc(var(--lg-opacity) * .6), transparent);
+  box-shadow: inset 0 0 0 1px var(--lq-glass-edge);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-lq][data-slot="tabs-list"]:has([data-slot="tabs-trigger"][data-active]:is(:active, [data-lq-touch-pressed]):not([data-disabled])) > [data-slot="tabs-indicator"] {
+    scale: 1.04 1.08;
+  }
 }
 
 [data-lq][data-slot="toolbar-button"].lg-button {
@@ -267,8 +278,9 @@
 }
 
 .lq-button.lg-button[data-lq] {
-  --lg-field-glass: var(--lq-button-fill, var(--lq-translucent));
-  --lg-field-glass-active: var(--lq-button-hover, var(--lq-soft));
+  --lq-button-alpha: var(--lg-opacity);
+  --lg-field-glass: var(--lq-button-fill, color-mix(in srgb, var(--lg-surface) calc(var(--lq-button-alpha) * .85), transparent));
+  --lg-field-glass-active: var(--lq-button-hover, color-mix(in srgb, var(--lq-soft) var(--lq-button-alpha), transparent));
   --lg-field-outline: var(--lq-glass-edge);
   --lg-field-shade: var(--lg-shadow-color);
   --lg-field-inner: rgb(255 255 255 / 8%);
@@ -301,7 +313,7 @@
 }
 
 .lq-button.lg-button[data-lq]:is(:active, [data-pressed]):not(:disabled, [aria-disabled="true"]) {
-  background-color: var(--lq-button-press, var(--lq-selected));
+  background-color: var(--lq-button-press, color-mix(in srgb, var(--lq-selected) var(--lq-button-alpha), transparent));
   box-shadow: inset 0 1px 1px rgb(255 255 255 / 36%), 0 5px 14px -4px var(--lg-shadow-color);
 }
 
@@ -371,6 +383,9 @@
   :where([data-lq]) { --lq-translucent: var(--lg-surface); }
   [data-lq].lg-glass { --lg-blur: 0px; backdrop-filter: none; -webkit-backdrop-filter: none; }
   [data-lq].lg-glass > .lg-drawn { display: none; }
+  .lq-button.lg-button[data-lq] { --lq-button-alpha: 100%; --lg-field-glass: var(--lq-button-fill, var(--lg-surface)); }
+  [data-lq][data-slot="tabs-list"] { --lq-tabs-glass: var(--lg-surface); }
+  [data-lq][data-slot="tabs-indicator"] { background-color: var(--lq-selected); }
   .lq-button-outline { --lq-button-fill: var(--lg-surface); }
   [data-lq]:is([data-slot="select-content"], [data-slot="combobox-content"], [data-slot="dropdown-menu-content"],
     [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],

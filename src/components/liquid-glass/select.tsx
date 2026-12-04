@@ -174,7 +174,7 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
   return (
     <SelectPrimitive.Item
       data-lq="" data-lq-option="" data-slot="select-item"
-      {...props} {...tactilePress(props)}
+      {...props} {...tactilePress(props, { spot: true })}
       className={(state) =>
         cn(
           "relative flex min-h-10 w-full cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] border border-transparent py-1.5 ps-2 pe-8 text-sm font-medium outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",

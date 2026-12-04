@@ -146,7 +146,7 @@ function CommandGroup({ className, ...props }: React.ComponentProps<typeof Comma
     <CommandPrimitive.Group
       data-lq="" data-slot="command-group"
       className={cn(
-        "overflow-hidden py-1 text-[var(--lg-foreground)] [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-[var(--lg-muted)]",
+        "overflow-hidden py-1 text-[var(--lg-foreground)] [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold",
         className,
       )}
       {...props}
@@ -175,7 +175,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
         "lq-command-item relative flex min-h-10 min-w-0 cursor-default items-center gap-2.5 px-2.5 py-1.5 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
         className,
       )}
-      {...props} {...tactilePress(props)}
+      {...props} {...tactilePress(props, { spot: true })}
     />
   );
 }
@@ -184,7 +184,7 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) 
   return (
     <span
       data-lq="" data-slot="command-shortcut"
-      className={cn("ms-auto shrink-0 text-xs text-[var(--lg-muted)]", className)}
+      className={cn("ms-auto shrink-0 text-xs text-[var(--lq-command-muted)]", className)}
       {...props}
     />
   );

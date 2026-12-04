@@ -40,7 +40,7 @@ function PaletteContents({ onRun, dialog, result }: {
       <CommandSeparator />
       <CommandGroup heading="Team">{team.map(command => <ActionItem key={command.title} command={command} onRun={onRun} />)}</CommandGroup>
     </CommandList>
-    <div className="grid gap-1.5 border-t border-[color:var(--lg-border)]/45 px-3 py-2 text-xs text-[var(--lg-muted)]">
+    <div className="grid gap-1.5 border-t border-[color:var(--lg-border)]/45 px-3 py-2 text-xs text-[var(--lq-command-muted)]">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span><kbd className="font-sans font-semibold text-[var(--lg-foreground)]">↑ ↓</kbd> Move</span>
         <span><kbd className="font-sans font-semibold text-[var(--lg-foreground)]">Enter</kbd> Run</span>
@@ -61,7 +61,7 @@ function ActionItem({ command, onRun }: { command: WorkspaceCommand; onRun: (com
     </span>
     <span className="grid min-w-0 gap-0.5 [overflow-wrap:anywhere]">
       <span className="font-semibold leading-snug">{title}</span>
-      <span className="text-xs leading-snug text-[var(--lg-muted)]">{summary}</span>
+      <span className="text-xs leading-snug text-[var(--lq-command-muted)]">{summary}</span>
     </span>
     <CommandShortcut className="hidden rounded border border-[color:var(--lg-border)] px-1.5 font-sans opacity-0 sm:block group-data-[selected=true]:opacity-100" aria-hidden>↵</CommandShortcut>
   </CommandItem>;

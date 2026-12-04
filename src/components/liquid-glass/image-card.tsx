@@ -43,7 +43,7 @@ function ImageCard({
           data-lq="" data-slot="image-card-caption" data-placement={captionPlacement}
           className={captionPlacement === "overlay" ? "absolute inset-x-3 bottom-3 text-sm leading-relaxed" : "border-t border-[var(--lg-border)] bg-[var(--lg-surface)] px-4 py-3 text-sm leading-relaxed"}
         >
-          {captionPlacement === "overlay" ? <GlassSurface className="px-3 py-2.5">{caption}</GlassSurface> : caption}
+          {captionPlacement === "overlay" ? <GlassSurface className="lq-inset-glass px-3 py-2.5">{caption}</GlassSurface> : caption}
         </figcaption>
       ) : null}
     </figure>

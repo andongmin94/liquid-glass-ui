@@ -23,6 +23,7 @@ const openSurfaces = {
   sheet: ["button:Open preferences", "sheet-content"],
   drawer: ["drawer-trigger", "drawer-content"],
   toast: ["button:Show toast", "toast"],
+  sonner: ["button:Import three records", "[data-sonner-toast]"],
 };
 
 async function specimen(page, stage, slug) {
@@ -37,7 +38,8 @@ async function specimen(page, stage, slug) {
       : stage.locator('[data-slot="' + control + '"]').first();
     if (kind === "hover") await anchor.hover();
     else await anchor.click({ button: kind === "context" ? "right" : "left" });
-    target = page.locator('[data-slot="' + slot + '"]:visible').last();
+    const surface = slot.startsWith("[") ? slot : '[data-slot="' + slot + '"]';
+    target = page.locator(surface + ":visible").last();
     await target.waitFor();
   }
   if (slug === "drawer" || slug === "sheet") {

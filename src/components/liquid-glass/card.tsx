@@ -1,8 +1,10 @@
 import * as React from "react";
 
 import { cn } from "./component-utils";
+import { GlassSurface } from "./glass-theme";
 
 const cardVariants = {
+  glass: "lq-inset-glass",
   raised: "border-[color:var(--lq-glass-edge)] bg-[var(--lg-surface)] shadow-[inset_0_1px_var(--lq-rim-light),var(--lq-panel-shadow)]",
   accent: "border-transparent bg-[var(--lg-accent)] text-[var(--lg-accent-foreground)] shadow-[var(--lq-panel-shadow)] [&_[data-slot=card-description]]:text-[var(--lg-accent-foreground)]",
   soft: "bg-[var(--lq-soft)] shadow-none",
@@ -17,8 +19,9 @@ interface CardProps extends React.ComponentProps<"div"> {
 }
 
 function Card({ className, variant = "raised", ...props }: CardProps) {
+  const Surface = variant === "glass" ? GlassSurface : "div";
   return (
-    <div
+    <Surface
       data-lq="" data-slot="card"
       data-variant={variant}
       className={cn(
