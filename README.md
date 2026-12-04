@@ -13,7 +13,11 @@ The library cards show captures of the actual demos. With the development server
 <details>
 <summary>Artwork and typography</summary>
 
-The [optical glass study](public/optical-glass.webp) on the home page was created with ImageGen. The documentation uses self-hosted DM Sans and Instrument Serif. Their [font licenses](public/font-licenses) ship with the site.
+The documentation uses DM Sans for English interface text, Instrument Serif for English display headings, and Pretendard Variable for Korean. The site serves the fonts locally and the browser loads Pretendard subsets as needed. Code uses the system monospace stack. [Font licenses](public/font-licenses)
+
+Installed components inherit your app’s typeface. To use a specific family, set `--lg-font-sans` on your `GlassTheme` class. Editorial templates also accept `--lg-font-serif` for their display text. Web fonts are supplied by your app.
+
+The [optical glass study](public/optical-glass.webp) on the home page was created with ImageGen.
 
 The [lake photograph](public/material-lake.webp) was generated with the built-in ImageGen tool using this prompt.
 
@@ -114,7 +118,7 @@ Glisse supplies the glass refraction, highlights and press motion. Liquid Glass 
 
 `npm run build` produces a static site and shadcn JSON in `dist/`. The generated registry defaults to `https://liquid-glass-ui.andongmin.com`. Set the build environment variable `REGISTRY_URL` to use a different origin. Set `VITE_REGISTRY_URL` as well if documentation on another origin should display commands for that registry.
 
-Cloudflare Workers serves the files in `dist` on `liquid-glass-ui.andongmin.com`. The [Wrangler configuration](wrangler.jsonc) sets the custom domain and serves `index.html` for client-side navigation to documentation and preview pages. Registry requests use the generated JSON files in `/r/`.
+Cloudflare Workers serves `dist` on `liquid-glass-ui.andongmin.com`. The build writes a `_redirects` file from the catalog so documented pages and full-screen previews load the client entry. Registry requests use the generated JSON files in `/r/`. Missing routes and assets return HTTP 404. [Wrangler configuration](wrangler.jsonc)
 
 Each push to `main` triggers Cloudflare Workers Builds. It runs `npm run build` from the repository root with Node.js 24, then publishes the site and registry with `npm run deploy:cloudflare`. The Cloudflare check on the GitHub commit links to the build log.
 

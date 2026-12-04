@@ -1,5 +1,5 @@
 .lq-editorial {
-  --lq-editorial-serif: Georgia, "Times New Roman", serif;
+  --lq-editorial-serif: var(--lg-font-serif, Georgia, "Times New Roman", serif);
   --lq-editorial-paper: color-mix(in srgb, var(--lg-surface) 95%, #c5834c);
   background: linear-gradient(175deg, var(--lq-editorial-paper), var(--lg-bg) 28rem);
 }
@@ -46,12 +46,12 @@
   color: #542b26;
   border: 1px solid #fdf2dd;
   border-radius: 0.35rem;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--lq-editorial-serif);
   font-size: clamp(0.9rem, 1.7cqi, 1.1rem);
   transform: rotate(-4deg);
   box-shadow: 0.42rem 0.6rem #a849375d, 0.85rem 1.03rem #5f2f2763, 0 12px 35px #4d241c63;
 }
-.lq-journal-lead-sheet p { color: #81382e; margin-block-end: 0.4rem; font: 700 0.74rem/1.45 system-ui, sans-serif; }
+.lq-journal-lead-sheet p { color: #81382e; margin-block-end: 0.4rem; font: 700 0.74rem/1.45 var(--lg-font-sans, system-ui, sans-serif); }
 .lq-journal-lead-sheet ol { padding: 0; list-style: decimal inside; }
 .lq-journal-lead-sheet li { padding-block: 0.35rem; border-block-start: 1px solid #8e604055; }
 
@@ -114,7 +114,7 @@
   background: radial-gradient(ellipse at 16% 10%, #65886d, transparent 49%), linear-gradient(145deg, #387461, #0f3c39);
   box-shadow: inset 0 0 0 0.25rem #ebf8d929, 0 0.65rem 1.2rem -0.6rem #244b42a6;
   color: #fbffee;
-  font: 400 clamp(1.7rem, 4cqi, 3.15rem)/1 Georgia, "Times New Roman", serif;
+  font: 400 clamp(1.7rem, 4cqi, 3.15rem)/1 var(--lq-editorial-serif);
   letter-spacing: -0.075em;
 }
 .lq-link-monogram::before { content: ""; position: absolute; z-index: -1; inset: -45% 12% -42% 26%; border: 1px solid #eaf4b881; border-radius: 50%; transform: rotate(-34deg); box-shadow: 0 0 0 0.47rem #e5fbd425, 0 0 0 0.93rem #e5fbd419; }

@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import catalog from "./catalog.json" with { type: "json" };
 import { getRegistryDocument } from "./scripts/registry.mjs";
 
 // Vite discovers import.meta.glob demos only when someone visits them. Prepare
@@ -22,11 +23,32 @@ function demoDependencies() {
   return [...packages];
 }
 
+function documentRoutes() {
+  const sections = ["components", "charts", "templates"] as const;
+  return [
+    "/theme",
+    ...sections.flatMap(section => [
+      `/${section}`,
+      ...catalog[section].map(({ slug }) => `/${section}/${slug}`),
+    ]),
+    ...catalog.templates.map(({ slug }) => `/preview/${slug}`),
+  ];
+}
+
 export default defineConfig(({ command }) => ({
   optimizeDeps: { include: command === "serve" ? demoDependencies() : [] },
   plugins: [
     react(),
     tailwindcss(),
+    {
+      name: "liquid-glass-document-routes",
+      apply: "build",
+      generateBundle() {
+        // Only document URLs use the client entry page. Missing assets remain 404s.
+        const rules = documentRoutes().flatMap(path => [`${path} / 200`, `${path}/ / 200`]);
+        this.emitFile({ type: "asset", fileName: "_redirects", source: rules.join("\n") + "\n" });
+      },
+    },
     {
       name: "liquid-glass-registry",
       configureServer(server) {

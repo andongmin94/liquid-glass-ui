@@ -262,7 +262,8 @@
   --lg-edge: var(--lg-border);
   background-color: var(--lg-glass);
   background-image: var(--lg-rim, none);
-  box-shadow: var(--lq-material-depth);
+  /* The Glisse rim and painted sheen already provide the inset light. */
+  box-shadow: 0 8px 12px -8px var(--lg-shadow-color);
   backdrop-filter: blur(calc(var(--lg-blur) * .8)) saturate(138%) var(--lg-filter, brightness(1));
 }
 [data-lq-popover-lens]::before {
@@ -283,6 +284,7 @@
 }
 [data-lq][data-slot="popover-content"] :is(.lq-switch-track, .lq-switch-lens) { backdrop-filter: none; }
 @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  [data-lq][data-slot="popover-content"] .lq-switch-track { box-shadow: 0 1px 0 var(--lq-rim-light); }
   /* The popup already samples the backdrop. Paint its nested lens only on contact. */
   [data-lq][data-slot="popover-content"] .lq-switch:not([data-dragging])
     > .lq-switch-input:not(:active, [data-lq-touch-pressed]) + .lq-switch-track .lq-switch-lens {
@@ -293,7 +295,7 @@
   [data-lq-separate-lens] .lq-button-outline:not(.lg-glass) {
     background-image: var(--lq-popover-sheen, var(--lq-sheen));
     background-size: 100% 100%;
-    box-shadow: inset 0 1px var(--lq-rim-light), var(--lq-glass-depth);
+    box-shadow: inset 0 1px var(--lq-rim-light);
   }
 }
 

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "@fontsource/instrument-serif/latin-400.css";
 @import "@fontsource/instrument-serif/latin-400-italic.css";
 @font-face {
@@ -10,12 +11,22 @@
 }
 
 html { scroll-behavior: smooth; }
-body { margin: 0; font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
+body {
+  margin: 0;
+  --site-sans: "DM Sans", "Pretendard Variable", system-ui, sans-serif;
+  --font-sans: var(--site-sans);
+  --lg-font-sans: var(--site-sans);
+  --site-display: "Instrument Serif", "Pretendard Variable", Georgia, serif;
+  --font-mono: ui-monospace, Consolas, "Liberation Mono", Menlo, "Pretendard Variable", monospace;
+  --lg-font-serif: Georgia, "Pretendard Variable", serif;
+  font-family: var(--site-sans);
+}
+@layer base {
+  code, kbd, samp, pre { font-family: var(--font-mono); }
+}
 button, a { -webkit-tap-highlight-color: transparent; }
 
 .site-shell {
-  font-family: "DM Sans", system-ui, sans-serif;
-  --site-display: "Instrument Serif", Georgia, serif;
   --site-bg: #f8f8f4;
   --site-panel: #fff;
   --site-ink: #182b26;
@@ -84,7 +95,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .optical-photo { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .optical-hero::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#061a12aa,transparent 70%); pointer-events: none; }
 .optical-copy { max-width: 35rem; }
-.hero-context { display: flex; align-items: center; gap: .8em; font: 600 .71rem/1.4 "DM Sans",sans-serif; letter-spacing: .13em; text-transform: uppercase; color: #deeadc; }
+.hero-context { display: flex; align-items: center; gap: .8em; font: 600 .71rem/1.4 var(--site-sans); letter-spacing: .13em; text-transform: uppercase; color: #deeadc; }
 .hero-context span { opacity: .6; }
 .optical-copy h1 { margin: .32em 0 .23em; font: normal clamp(4.8rem, 7.4vw, 7.2rem)/.96 var(--site-display); letter-spacing: -.055em; }
 .optical-copy h1 em { font-weight: inherit; color: #d0edd7; }
@@ -102,8 +113,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .optics-presets { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; padding: 3px; margin-block: .85rem 1rem; border-radius: 10px; background: #25382a12; border: 1px solid #e0efe15e; }
 .optics-presets button { padding: .36rem .2rem; font-size: .77rem; font-weight: 700; border-radius: 7px; cursor: pointer; color: #10291d; }
 .optics-presets button[aria-pressed="true"] { background: #f5faedee; box-shadow: 0 1px 4px #304f3c45; }
-.optics-slider > div:first-child { display:flex; justify-content:space-between; align-items:center; font: 600 .8rem/1.3 "DM Sans",sans-serif; }
-.optics-slider output { font-family: ui-monospace, monospace; font-weight: 500; font-size: .74rem; }
+.optics-slider > div:first-child { display:flex; justify-content:space-between; align-items:center; font: 600 .8rem/1.3 var(--site-sans); }
+.optics-slider output { font-family: var(--font-mono); font-weight: 500; font-size: .74rem; }
 .optics-slider [data-slot="slider-control"] { height: 33px; }
 .optics-slider [data-slot="slider-track"] { height: 5px; }
 .optics-slider .lq-slider-thumb { inline-size: 18px; block-size: 18px; }
@@ -128,7 +139,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .catalog-filters button { border: 1px solid transparent; border-radius: 99px; padding: .43rem .75rem; font-weight: 590; font-size: .87rem; color: var(--site-muted); cursor: pointer; }
 .catalog-filters button[aria-pressed="true"] { background: var(--site-ink); color: var(--site-bg); }
 .catalog-filters button:not([aria-pressed="true"]):hover { border-color: var(--site-edge); }
-.catalog-filters button span { margin-left: .38rem; opacity: .78; font: .72rem/1 ui-monospace, monospace; }
+.catalog-filters button span { margin-left: .38rem; opacity: .78; font: .72rem/1 var(--font-mono); }
 .catalog-find { display:flex; gap:.5rem; align-items:center; padding:.45rem .7rem; border:1px solid var(--site-edge); border-radius: 9px; background: var(--site-panel); color:var(--site-muted); }
 .catalog-find input { min-width:0; width:10rem; background:transparent; font-size:.85rem; color:var(--site-ink); }
 .catalog-find:focus-within { outline: 2px solid var(--site-focus); outline-offset: 2px; }
@@ -150,7 +161,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .home-install h2 { font-size:2.45rem; }
 .home-install p { color:var(--site-muted); margin-top:.45rem; }
 .copy-block { display: flex; align-items: start; min-width: 0; color: #ecf4ea; background: #182822; border: 1px solid #36463d; border-radius: 12px; }
-.copy-block pre { padding: .95rem; min-width: 0; flex: 1; overflow: auto; white-space: pre; font: .82rem/1.6 ui-monospace, Consolas, monospace; }
+.copy-block pre { padding: .95rem; min-width: 0; flex: 1; overflow: auto; white-space: pre; font: .82rem/1.6 var(--font-mono); }
 .copy-block button { flex: none; display: grid; place-items: center; padding: .45rem; margin: .45rem; color: #b7c8e6; border-radius: 6px; cursor: pointer; }
 .copy-block button:hover { color: #fff; background: #2c426b; }
 .site-footer { border-top: 1px solid var(--site-edge); }
@@ -215,7 +226,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .theme-grid { display: grid; grid-template-columns: minmax(230px, .65fr) minmax(0, 1fr); align-items: start; gap: 1rem; }
 .theme-controls { display: grid; gap: .75rem; padding: 1rem; background: var(--site-panel); border: 1px solid var(--site-edge); border-radius: 13px; }
 .theme-controls label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem; font-weight: 650; }
-.theme-controls .token-value { color: var(--site-muted); font: .82rem ui-monospace, Consolas, monospace; }
+.theme-controls .token-value { color: var(--site-muted); font: .82rem var(--font-mono); }
 .theme-controls input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--site-accent); }
 .theme-controls input[type="color"] { width: 45px; height: 34px; cursor: pointer; }
 .theme-controls button { justify-self: start; }

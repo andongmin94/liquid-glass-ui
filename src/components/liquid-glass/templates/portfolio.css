@@ -2,7 +2,7 @@
 .lq-portfolio-page .lq-workspace-heading { padding-block: clamp(0.75rem, 3cqi, 2.35rem) 0; }
 .lq-portfolio-page .lq-workspace-heading h1,
 .lq-portfolio-section h2,
-.lq-portfolio-project h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+.lq-portfolio-project h3 { font-family: var(--lg-font-serif, Georgia, "Times New Roman", serif); font-weight: 400; }
 .lq-portfolio-page .lq-workspace-heading h1 { font-size: clamp(2.65rem, 7cqi, 6.1rem); max-inline-size: 13ch; line-height: 0.97; letter-spacing: -0.07em; text-wrap: balance; }
 .lq-portfolio-page .lq-workspace-heading p { max-inline-size: 44ch; margin-block-start: 0.8rem; font-size: clamp(1rem, 1.5cqi, 1.2rem); }
 .lq-portfolio-section { display: grid; gap: 1.15rem; min-inline-size: 0; }

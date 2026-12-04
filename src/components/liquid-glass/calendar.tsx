@@ -24,7 +24,7 @@ function Calendar({ className, classNames, components, showOutsideDays = true, .
   return <div data-lq="" data-slot="calendar" className="max-w-full"><DayPicker
     showOutsideDays={showOutsideDays}
     components={{ DayButton: TactileDay, NextMonthButton: TactileNextMonth, PreviousMonthButton: TactilePreviousMonth, ...components }}
-    className={cn("w-fit min-w-0 max-w-full rounded-[var(--lq-panel-radius)] border border-transparent bg-[var(--lg-surface)] p-4 font-sans text-[var(--lg-foreground)] [box-shadow:var(--lq-control-shadow)] [--cell-size:clamp(1.75rem,7.5vw,2.25rem)]", props.showWeekNumber ? "[--calendar-columns:8]" : "[--calendar-columns:7]", className)}
+    className={cn("w-fit min-w-0 max-w-full rounded-[var(--lq-panel-radius)] border border-transparent bg-[var(--lg-surface)] p-4 text-[var(--lg-foreground)] [box-shadow:var(--lq-control-shadow)] [--cell-size:clamp(1.75rem,7.5vw,2.25rem)]", props.showWeekNumber ? "[--calendar-columns:8]" : "[--calendar-columns:7]", className)}
     classNames={{
       months: "relative flex max-w-full flex-wrap justify-center gap-6",
       month: cn("flex min-w-0 max-w-full grow flex-col gap-3 w-[calc(var(--cell-size)*var(--calendar-columns))]", props.navLayout && "relative"),

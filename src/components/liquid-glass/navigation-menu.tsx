@@ -10,7 +10,7 @@ import "./glass-overlay.css";
 import { tactilePress } from "./tactile-press";
 
 function NavigationMenu<Value = any>({ className, ...props }: Primitive.Root.Props<Value>) {
-  return <Primitive.Root data-lq="" data-slot="navigation-menu" className={mergeClassName<Primitive.Root.State>("relative isolate w-fit max-w-full font-sans", className)} {...props} />;
+  return <Primitive.Root data-lq="" data-slot="navigation-menu" className={mergeClassName<Primitive.Root.State>("relative isolate w-fit max-w-full", className)} {...props} />;
 }
 function NavigationMenuList({ className, ...props }: Primitive.List.Props) {
   return <Primitive.List data-lq="" data-slot="navigation-menu-list" className={mergeClassName<Primitive.List.State>("lq-navigation-rail m-0 flex list-none flex-wrap items-center gap-1 rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] p-1", className)} {...props} />;

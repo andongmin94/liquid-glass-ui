@@ -61,13 +61,13 @@ export default function Workbench({ mode }: { mode: GlassMode }) {
           <GlassSurface className="workbench-sample">
             <span className="workbench-label">Theme preview</span>
             <h2>Workspace settings</h2>
-            <label>Workspace name<input defaultValue="Northstar" onChange={() => setSaved(false)} /></label>
+            <label>Workspace name<input defaultValue="Northstar 서울" onChange={() => setSaved(false)} /></label>
             <Button variant="primary" className="workbench-action" complete={saved} completeLabel="Saved" onClick={() => setSaved(true)}>Save changes</Button>
           </GlassSurface>
         </GlassTheme></MaterialStage>
         <CopyBlock text={css} label="Copy theme CSS" />
       </div>
     </div>
-    <section className="detail-section"><h2>Apply the theme</h2><p>Paste the CSS into your styles and use the class on a <code>GlassTheme</code> container. Its popovers and dialogs inherit the same tokens.</p><CopyBlock text={'import { GlassTheme } from "@/components/liquid-glass/glass-theme";\n\n<GlassTheme className="my-glass-theme">\n  <YourInterface />\n</GlassTheme>'} /></section>
+    <section className="detail-section"><h2>Apply the theme</h2><p>Paste the CSS into your styles and use the class on a <code>GlassTheme</code> container. To use your app’s typeface for controls and their menus, set <code>--lg-font-sans</code> on that class.</p><CopyBlock text={'import { GlassTheme } from "@/components/liquid-glass/glass-theme";\n\n<GlassTheme className="my-glass-theme">\n  <YourInterface />\n</GlassTheme>'} /></section>
   </main>;
 }

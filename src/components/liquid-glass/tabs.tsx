@@ -24,10 +24,14 @@ function Tabs({
   );
 }
 
-function TabsList({ className, children, ...props }: TabsPrimitive.List.Props) {
+type TabsListProps = TabsPrimitive.List.Props & { variant?: "default" | "line" };
+
+function TabsList({ className, children, variant = "default", activateOnFocus = variant === "line", ...props }: TabsListProps) {
   return (
     <TabsPrimitive.List
-      data-lq="" render={<Glass />} data-slot="tabs-list"
+      data-lq="" data-slot="tabs-list" data-variant={variant}
+      render={variant === "default" ? <Glass /> : undefined}
+      activateOnFocus={activateOnFocus}
       className={mergeClassName<TabsPrimitive.List.State>(
         "relative isolate inline-flex min-h-11 min-w-0 shrink-0 max-w-full w-fit items-center justify-start overflow-x-auto scroll-px-1 gap-1 rounded-[var(--lg-radius)] border p-1.5 data-[orientation=vertical]:h-fit data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:max-w-[50%] [&[data-orientation=vertical]>[data-slot=tabs-trigger]]:flex-none",
         className,
@@ -35,7 +39,7 @@ function TabsList({ className, children, ...props }: TabsPrimitive.List.Props) {
       {...props}
     >
       {children}
-      <TabsPrimitive.Indicator data-lq="" data-slot="tabs-indicator" render={<Glass />} />
+      {variant === "default" && <TabsPrimitive.Indicator data-lq="" data-slot="tabs-indicator" render={<Glass />} />}
     </TabsPrimitive.List>
   );
 }
@@ -74,3 +78,4 @@ function TabsContent({
 }
 
 export { Tabs, TabsContent, TabsList, TabsTrigger };
+export type { TabsListProps };

@@ -10,7 +10,9 @@
   min-block-size: 100%;
   color: var(--lg-foreground);
   background: radial-gradient(ellipse 65% 16rem at 18% 0%, var(--lq-workspace-wash), transparent), var(--lg-bg);
-  font: 400 0.9375rem/1.55 system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 0.9375rem;
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 

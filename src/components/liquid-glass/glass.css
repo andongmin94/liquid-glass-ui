@@ -83,6 +83,12 @@
 }
 
 [data-lq-portal] { display: contents; }
+:where([data-lq-theme], [data-lq]:not(:is([data-lq], [data-lq-theme]) *)) {
+  font-family: var(--lg-font-sans, inherit);
+}
+:where([data-lq-portal]) {
+  font-family: var(--lq-source-font, var(--lg-font-sans, inherit));
+}
 [data-lq-theme] { color: var(--lg-foreground); }
 
 .lq-glass-surface.lg-glass {

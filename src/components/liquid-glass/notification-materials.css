@@ -1,3 +1,5 @@
+[data-lq][data-slot="sonner"] [data-sonner-toaster] { font-family: inherit; }
+
 [data-lq][data-slot="toast"],
 [data-lq][data-slot="sonner"] [data-sonner-toast] {
   background-color: color-mix(in srgb, var(--lg-surface) clamp(64%, calc(var(--lg-opacity) + 8%), 100%), transparent);
