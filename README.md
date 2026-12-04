@@ -8,18 +8,18 @@ A Glisse-powered shadcn registry for React 19, TypeScript and Tailwind CSS 4. Th
 
 Each documentation page includes an interactive preview, a copyable CLI command, and usage code. Use the photo control to see the material over a landscape and a neutral surface.
 
-The library cards show captures of the actual demos. With the development server running, use `npx playwright install chromium` and `node scripts/capture-previews.mjs` to refresh them. Pass individual slugs to update only the demos you changed.
+The library cards show captures of the actual demos. With the development server running, use `npx playwright install chromium` and `npm run capture-previews --workspace @liquid-glass/docs` to refresh them. Append `-- badge tabs` to update individual demos.
 
 <details>
 <summary>Artwork and typography</summary>
 
-The documentation uses DM Sans for English interface text, Instrument Serif for English display headings, and Pretendard Variable for Korean. The site serves the fonts locally and the browser loads Pretendard subsets as needed. Code uses the system monospace stack. [Font licenses](public/font-licenses)
+The documentation uses DM Sans for English interface text, Instrument Serif for English display headings, and Pretendard Variable for Korean. The site serves the fonts locally and the browser loads Pretendard subsets as needed. Code uses the system monospace stack. [Font licenses](docs/public/font-licenses)
 
 Installed components inherit your app’s typeface. To use a specific family, set `--lg-font-sans` on your `GlassTheme` class. Editorial templates also accept `--lg-font-serif` for their display text. Web fonts are supplied by your app.
 
-The [optical glass study](public/optical-glass.webp) on the home page was created with ImageGen.
+The [optical glass study](docs/public/optical-glass.webp) on the home page was created with ImageGen.
 
-The [lake photograph](public/material-lake.webp) was generated with the built-in ImageGen tool using this prompt.
+The [lake photograph](docs/public/material-lake.webp) was generated with the built-in ImageGen tool using this prompt.
 
 > Wide editorial photograph of a rocky alpine lakeshore in cool turquoise and deep pine with sunlit amber granite entering from the right. Water ripples stretch horizontally across the clear middle. Natural daylight, crisp photographic detail. Full-bleed landscape backdrop for a liquid glass material preview. No graphics, text, people, or borders.
 
@@ -103,6 +103,8 @@ Keep overrides in your own stylesheet and use a token class on `GlassTheme`. The
 
 ## Develop locally
 
+The repository contains two npm workspaces with a shared lockfile. Run the following commands from the root.
+
 ```sh
 npm ci
 npm run dev
@@ -110,15 +112,22 @@ npm run dev
 
 Open the [local docs](http://127.0.0.1:4173/). Install commands use the public registry even when you browse locally. To test unpublished items, set `VITE_REGISTRY_URL` to your local server URL before starting Vite.
 
+| Project | Source | Build |
+| --- | --- | --- |
+| [Registry](registry/) | Installable components, charts, templates, catalog and JSON builder | `npm run registry:build` writes the shadcn index and items to `registry/public/r/`. |
+| [Documentation](docs/) | Vite site, interactive demos, theme workbench and preview assets | `npm run build` builds the registry, then the site and its `/r/` endpoints in `docs/dist/`. |
+
+The demos import the registry workspace directly. Copyable usage examples use the component paths installed in a consumer app.
+
 ## Catalog and hosting
 
 Glisse supplies the glass refraction, highlights and press motion. Liquid Glass UI provides scoped material tokens, the interaction primitives and their design, chart compositions, full screens and documentation. Base UI supplies the keyboard and focus behavior of compound controls, and Recharts provides chart rendering. The BaaS console informed the use of glass for navigation and focused controls, with readable surfaces for charts, tables, and forms.
 
-[catalog.json](catalog.json) records the upstream main commits and the source registry name for each item. [Catalog audit](docs/catalog-audit.md) describes the source, live deployment and navigation comparison.
+[catalog.json](registry/catalog.json) records the upstream main commits and the source registry name for each item. [Catalog audit](docs/catalog-audit.md) describes the source, live deployment and navigation comparison.
 
-`npm run build` produces a static site and shadcn JSON in `dist/`. The generated registry defaults to `https://liquid-glass-ui.andongmin.com`. Set the build environment variable `REGISTRY_URL` to use a different origin. Set `VITE_REGISTRY_URL` as well if documentation on another origin should display commands for that registry.
+The generated registry defaults to `https://liquid-glass-ui.andongmin.com`. Set the build environment variable `REGISTRY_URL` to use a different origin. Set `VITE_REGISTRY_URL` as well if documentation on another origin should display commands for that registry.
 
-Cloudflare Workers serves `dist` on `liquid-glass-ui.andongmin.com`. The build writes a `_redirects` file from the catalog so documented pages and full-screen previews load the client entry. Registry requests use the generated JSON files in `/r/`. Missing routes and assets return HTTP 404. [Wrangler configuration](wrangler.jsonc)
+Cloudflare Workers serves `docs/dist/` on `liquid-glass-ui.andongmin.com`. The build writes a `_redirects` file from the catalog so documented pages and full-screen previews load the client entry. Registry requests use the generated JSON files in `/r/`. Missing routes and assets return HTTP 404. [Wrangler configuration](docs/wrangler.jsonc)
 
 Each push to `main` triggers Cloudflare Workers Builds. It runs `npm run build` from the repository root with Node.js 24, then publishes the site and registry with `npm run deploy:cloudflare`. The Cloudflare check on the GitHub commit links to the build log.
 

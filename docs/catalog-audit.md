@@ -1,6 +1,6 @@
 # Catalog scope
 
-The comparison used both latest `main` revisions and the live registry indexes. The [catalog](../catalog.json) provides each item’s original name and the pinned commits used for this comparison.
+The comparison used both latest `main` revisions and the live registry indexes. The [catalog](../registry/catalog.json) provides each item’s original name and the pinned commits used for this comparison.
 
 | Source | Components in registry | Components in docs | Chart blocks | Templates |
 | --- | ---: | ---: | ---: | ---: |
@@ -18,7 +18,7 @@ The comparison used both latest `main` revisions and the live registry indexes. 
 
 The registry index adds a `glass-theme` support item. It is installed transitively and excluded from the three catalog counts.
 
-Both reference repositories separate `docs/` (Fumapress) and `registry/` into projects. Liquid Glass UI keeps the installable React source in `src/components/liquid-glass/` and the documentation demos in `src/demos/`. Its Vite build uses the same catalog for documentation routes and the per-item shadcn JSON published under `/r/`.
+Both reference repositories separate `docs/` (Fumapress) and `registry/` into projects. Liquid Glass UI keeps its application and demos in `docs/` and its installable React source and catalog in `registry/`. The Vite app imports that workspace catalog, and each shadcn item is published under `/r/`.
 
 The [BaaS console at d87f779](https://github.com/andongmin94/BaaS/tree/d87f779/apps/console) was the product reference for glass chrome, solid content surfaces, and a Glisse button composed with Base UI.
 

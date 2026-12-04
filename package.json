@@ -8,47 +8,16 @@
   "engines": {
     "node": ">=22.12"
   },
+  "workspaces": [
+    "docs",
+    "registry"
+  ],
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 4173 --strictPort",
-    "build": "npm run typecheck && npm run registry:build && vite build",
-    "deploy:cloudflare": "wrangler deploy",
-    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
-    "typecheck": "tsc --noEmit",
-    "registry:build": "node scripts/registry.mjs"
-  },
-  "dependencies": {
-    "@base-ui/react": "1.9.0",
-    "@daypicker/react": "10.0.2",
-    "@fontsource-variable/dm-sans": "^5.3.0",
-    "@fontsource/instrument-serif": "^5.3.0",
-    "@tanstack/react-table": "9.3.1",
-    "class-variance-authority": "0.7.1",
-    "clsx": "2.1.1",
-    "cmdk": "1.1.1",
-    "embla-carousel-react": "8.6.0",
-    "glisse": "1.0.2",
-    "input-otp": "1.5.0",
-    "lucide-react": "^1.0.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "react-is": "19.3.1",
-    "react-resizable-panels": "4.27.0",
-    "recharts": "3.11.3",
-    "sonner": "2.0.7",
-    "tailwind-merge": "3.7.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "4.3.5",
-    "@types/node": "^24.0.0",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.0.0",
-    "playwright": "1.65.2",
-    "pretendard": "1.3.9",
-    "shadcn": "4.23.1",
-    "tailwindcss": "4.3.5",
-    "typescript": "5.9.3",
-    "vite": "8.4.1",
-    "wrangler": "4.167.0"
+    "dev": "npm run dev --workspace @liquid-glass/docs --",
+    "build": "npm run build --workspace @liquid-glass/docs",
+    "deploy:cloudflare": "npm run deploy:cloudflare --workspace @liquid-glass/docs --",
+    "preview": "npm run preview --workspace @liquid-glass/docs --",
+    "typecheck": "npm run typecheck --workspaces",
+    "registry:build": "npm run build --workspace @liquid-glass/registry"
   }
 }
