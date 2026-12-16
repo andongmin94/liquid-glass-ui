@@ -37,7 +37,7 @@ async function verifyConsumer(framework, directory, origin) {
     dependencies: {
       ...dependencies,
       ...(next
-        ? { next: "16.5.0", "@tailwindcss/postcss": versions.tailwindcss }
+        ? { next: "16.5.2", "@tailwindcss/postcss": versions.tailwindcss }
         : { vite: versions.vite, "@tailwindcss/vite": versions["@tailwindcss/vite"], "@vitejs/plugin-react": versions["@vitejs/plugin-react"] }),
     },
   });
