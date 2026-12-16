@@ -53,28 +53,31 @@ export async function verifyControls(page) {
 
   const carousel = kind => page.getByRole("region", { name: kind + " case studies" });
   const next = kind => carousel(kind).getByRole("button", { name: "Next slide" });
-  async function expectSlide(kind, name) {
+  async function expectSlide(kind, name, direction) {
     const slide = carousel(kind).getByRole("group", { name });
-    await page.waitForFunction(element => {
-      const view = element.closest('[data-slot="carousel-content"]').getBoundingClientRect();
+    await page.waitForFunction(({ element, direction }) => {
+      const viewport = element.closest('[data-slot="carousel-content"]');
+      // The old layout can still show the selected slide before the breakpoint changes.
+      if (getComputedStyle(viewport).direction !== direction) return false;
+      const view = viewport.getBoundingClientRect();
       const item = element.getBoundingClientRect();
       return Math.min(view.right, item.right) - Math.max(view.left, item.left) >= view.width - 2;
-    }, await slide.elementHandle());
+    }, { element: await slide.elementHandle(), direction });
   }
   for (const kind of ["Inherited", "Breakpoint", "Responsive CSS"]) {
     await next(kind).and(page.locator(':not([aria-disabled="true"])')).press("Enter");
-    await expectSlide(kind, "Second study");
+    await expectSlide(kind, "Second study", kind === "Responsive CSS" ? "ltr" : "rtl");
   }
   await page.setViewportSize({ width: 520, height: 800 });
-  for (const [kind, key] of [["Breakpoint", "ArrowRight"], ["Responsive CSS", "ArrowLeft"]]) {
-    await expectSlide(kind, "Second study");
+  for (const [kind, key, direction] of [["Breakpoint", "ArrowRight", "ltr"], ["Responsive CSS", "ArrowLeft", "rtl"]]) {
+    await expectSlide(kind, "Second study", direction);
     await next(kind).press(key);
-    await expectSlide(kind, "Third study");
+    await expectSlide(kind, "Third study", direction);
   }
   await page.setViewportSize({ width: 1280, height: 800 });
-  for (const [kind, key] of [["Breakpoint", "ArrowRight"], ["Responsive CSS", "ArrowLeft"]]) {
-    await expectSlide(kind, "Third study");
+  for (const [kind, key, direction] of [["Breakpoint", "ArrowRight", "rtl"], ["Responsive CSS", "ArrowLeft", "ltr"]]) {
+    await expectSlide(kind, "Third study", direction);
     await next(kind).press(key);
-    await expectSlide(kind, "Second study");
+    await expectSlide(kind, "Second study", direction);
   }
 }
