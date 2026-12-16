@@ -136,7 +136,7 @@ npm audit --audit-level=high
 
 The consumer check installs a button, a chart and a settings page into fresh Vite and Next.js apps. It verifies that installation preserves custom tokens before building both apps. Select `comprehensive` in **Actions → Verify → Run workflow** to run the interaction cases in Firefox and WebKit as well.
 
-The [Published registry workflow](.github/workflows/verify-published-registry.yml) waits for the deployed commit, compares three registry responses with the local build and checks Popover in mobile Chromium. Run `npm run test:smoke --prefix docs` after building locally, or set `DOCS_TEST_URL` to the URL of a running preview.
+The [Published registry workflow](.github/workflows/verify-published-registry.yml) waits up to ten minutes for the deployed commit and home page modules. It compares three registry responses with the local build and checks Popover in mobile Chromium. Run `npm run test:smoke --prefix docs` after building locally, or set `DOCS_TEST_URL` to the URL of a running preview.
 
 ## Catalog and hosting
 
