@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { dirname, extname, join, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { registryItemSchema, registrySchema } from "shadcn/schema";
-import ts from "typescript";
+import ts from "@typescript/typescript6";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceDirectory = "src/components/liquid-glass";
@@ -104,9 +104,9 @@ function registryIndex(documents, origin) {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: "liquid-glass-ui",
     homepage: origin,
-    items: documents.map(({ $schema, files, ...item }) => ({
+    items: documents.map(({ $schema: _schema, files, ...item }) => ({
       ...item,
-      files: files.map(({ content, ...file }) => file),
+      files: files.map(({ content: _content, ...file }) => file),
     })),
   };
 }

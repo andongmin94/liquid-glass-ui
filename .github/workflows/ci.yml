@@ -1,25 +1,66 @@
 name: Verify
+
 on:
   pull_request:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      comprehensive:
+        description: Run extended browser and installation checks
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run typecheck --workspace @liquid-glass/registry
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - name: Install verification dependencies
+        run: npm ci
+      - name: Verify registry
+        working-directory: registry
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run build
+      - name: Verify docs and budgets
+        working-directory: docs
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run build:site
+          npm run check:budget
+      - name: Verify documentation and local registry
+        working-directory: docs
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:browser
+      - name: Verify fresh Vite and Next.js consumers
+        run: npm run consumer:verify --prefix registry
+      - name: Verify Firefox and WebKit interactions
+        if: ${{ inputs.comprehensive }}
+        working-directory: docs
+        run: |
+          npx playwright install --with-deps firefox webkit
+          PLAYWRIGHT_BROWSER=firefox node --test tests/consumer.test.mjs
+          PLAYWRIGHT_BROWSER=webkit node --test tests/consumer.test.mjs
+      - name: Verify unchanged sources
+        run: |
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
+      - name: Audit dependencies
+        if: ${{ !cancelled() }}
+        run: npm audit --audit-level=high

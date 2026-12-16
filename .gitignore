@@ -1,6 +1,9 @@
 node_modules/
 dist/
 .wrangler/
+docs/public/build-info.json
+docs/.source/
+docs/.waku/
 public/r/
 registry/public/r/
 registry.json

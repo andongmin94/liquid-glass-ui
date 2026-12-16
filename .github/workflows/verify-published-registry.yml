@@ -1,0 +1,41 @@
+name: Published registry
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: published-registry-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Production smoke
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPECTED_COMMIT: ${{ github.sha }}
+      DOCS_TEST_URL: https://liquid-glass-ui.andongmin.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Prepare registry metadata and smoke tests
+        run: |
+          npm ci
+          npm run registry:build
+      - name: Wait for this commit to reach production
+        working-directory: docs
+        run: npm run verify:deployment
+      - name: Check deployed pages and registry endpoints
+        working-directory: docs
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:smoke

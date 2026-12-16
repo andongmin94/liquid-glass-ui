@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=24"
   },
   "exports": {
     "./catalog": "./catalog.json",
@@ -19,6 +19,8 @@
   },
   "scripts": {
     "build": "node scripts/registry.mjs",
+    "lint": "oxlint src scripts",
+    "consumer:verify": "node scripts/verify-consumer.mjs",
     "typecheck": "tsc --project tsconfig.json"
   },
   "dependencies": {
@@ -29,11 +31,11 @@
     "embla-carousel-react": "8.6.0",
     "glisse": "1.0.2",
     "input-otp": "1.5.0",
-    "lucide-react": "^1.0.0",
+    "lucide-react": "^1.86.0",
     "react-is": "19.3.1",
     "react-resizable-panels": "4.27.0",
     "recharts": "3.11.3",
-    "sonner": "2.0.7",
+    "sonner": "2.0.8",
     "tailwind-merge": "3.7.1"
   },
   "peerDependencies": {
@@ -41,12 +43,14 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@typescript/typescript6": "6.0.2",
+    "oxlint": "1.95.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "shadcn": "4.23.1",
-    "typescript": "5.9.3"
+    "typescript": "^7.0.2"
   }
 }

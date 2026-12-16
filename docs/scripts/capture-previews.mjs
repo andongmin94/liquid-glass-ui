@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 
 const catalog = JSON.parse(await readFile(new URL("../../registry/catalog.json", import.meta.url), "utf8"));
 const output = new URL("../public/previews/", import.meta.url);

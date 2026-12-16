@@ -105,7 +105,7 @@ Keep overrides in your own stylesheet and use a token class on `GlassTheme`. The
 
 ## Develop locally
 
-The repository contains two npm workspaces with a shared lockfile. Run the following commands from the root.
+Use Node.js 24 and npm. The registry and Fumapress documentation share one workspace lockfile. Run these commands from the repository root.
 
 ```sh
 npm ci
@@ -117,18 +117,26 @@ Open the [local docs](http://127.0.0.1:4173/). Install commands use the public r
 | Project | Source | Build |
 | --- | --- | --- |
 | [Registry](registry/) | Installable components, charts, templates, catalog and JSON builder | `npm run registry:build` writes the shadcn index and items to `registry/public/r/`. |
-| [Documentation](docs/) | Vite site, interactive demos, theme workbench and preview assets | `npm run build` builds the registry, then the site and its `/r/` endpoints in `docs/dist/`. |
+| [Documentation](docs/) | Fumapress, interactive demos, theme workbench and preview assets | `npm run build` builds the registry and the site, including its `/r/` endpoints, in `docs/dist/public/`. |
 
 The demos import the registry workspace directly. Copyable usage examples use the component paths installed in a consumer app.
 
-Pull requests run the registry type check, production build, and browser regressions for consumer props, keyboard interactions, and published routes. To run the same checks locally:
+The [Verify workflow](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. Run its core checks locally with the following commands.
 
 ```sh
-npm run typecheck --workspace @liquid-glass/registry
+npm run lint
+npm run typecheck
 npm run build
+npm run check:budget --prefix docs
 npx playwright install chromium
 npm test
+npm run consumer:verify --prefix registry
+npm audit --audit-level=high
 ```
+
+The consumer check installs a button, a chart and a settings page into fresh Vite and Next.js apps. It verifies that installation preserves custom tokens before building both apps. Select `comprehensive` in **Actions → Verify → Run workflow** to run the interaction cases in Firefox and WebKit as well.
+
+The [Published registry workflow](.github/workflows/verify-published-registry.yml) waits for the deployed commit, compares three registry responses with the local build and checks Popover in mobile Chromium. Run `npm run test:smoke --prefix docs` after building locally, or set `DOCS_TEST_URL` to the URL of a running preview.
 
 ## Catalog and hosting
 
@@ -138,7 +146,7 @@ Glisse supplies the glass refraction, highlights and press motion. Liquid Glass 
 
 The generated registry defaults to `https://liquid-glass-ui.andongmin.com`. Set the build environment variable `REGISTRY_URL` to use a different origin. Set `VITE_REGISTRY_URL` as well if documentation on another origin should display commands for that registry.
 
-Cloudflare Workers serves `docs/dist/` on `liquid-glass-ui.andongmin.com`. The build renders documentation and preview routes from the catalog into individual HTML files. React loads the interactive demos in the browser. The site serves extensionless page URLs and registry JSON under `/r/`. Missing routes and assets return HTTP 404. [Wrangler configuration](docs/wrangler.jsonc)
+Cloudflare Workers serves `docs/dist/public/` on `liquid-glass-ui.andongmin.com`. Fumapress renders documentation and preview routes from the catalog into static HTML and navigation payloads. React loads each interactive demo in the browser. The site serves extensionless page URLs and registry JSON under `/r/`. Missing routes and assets return HTTP 404. [Wrangler configuration](docs/wrangler.jsonc)
 
 Each push to `main` triggers Cloudflare Workers Builds. It runs `npm run build` from the repository root with Node.js 24, then publishes the site and registry with `npm run deploy:cloudflare`. The Cloudflare check on the GitHub commit links to the build log.
 

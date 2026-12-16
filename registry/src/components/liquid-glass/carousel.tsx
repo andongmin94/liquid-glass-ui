@@ -83,7 +83,7 @@ function Carousel({
   // Apply direction to the DOM before Embla measures the slides. Other
   // breakpoint options keep Embla's own media-query handling.
   const breakpoints = Object.fromEntries(
-    Object.entries(opts?.breakpoints ?? {}).map(([query, { direction: _, ...options }]) => [query, options]),
+    Object.entries(opts?.breakpoints ?? {}).map(([query, { direction: _direction, ...options }]) => [query, options]),
   );
   const [emblaRef, api] = useEmblaCarousel(
     {

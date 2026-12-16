@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "@playwright/test";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
 import { createServer } from "vite";
 import { verifyControls } from "./verify-controls.mjs";
 import { verifyTemplates } from "./verify-templates.mjs";
@@ -9,10 +11,14 @@ import { verifyTemplates } from "./verify-templates.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 let server, browser, origin;
 before(async () => {
-  server = await createServer({ root, server: { host: "127.0.0.1", port: 0 }, logLevel: "error" });
+  server = await createServer({
+    root, configFile: false, plugins: [react(), tailwindcss()],
+    server: { host: "127.0.0.1", port: 0 }, logLevel: "error",
+  });
   await server.listen();
   origin = `http://127.0.0.1:${server.httpServer.address().port}/`;
-  browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  const engine = { chromium, firefox, webkit }[process.env.PLAYWRIGHT_BROWSER ?? "chromium"];
+  browser = await engine.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
 });
 after(async () => {
   await browser?.close();

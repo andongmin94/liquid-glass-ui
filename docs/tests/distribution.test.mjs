@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { preview } from "vite";
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 import catalog from "@liquid-glass/registry/catalog" with { type: "json" };
 
 const sections = ["components", "charts", "templates"];
@@ -14,6 +15,18 @@ before(async () => {
     server = await preview({
       root: fileURLToPath(new URL("../", import.meta.url)),
       configFile: false, appType: "mpa", logLevel: "error",
+      build: { outDir: "dist/public" },
+      plugins: [{
+        name: "cloudflare-directory-index",
+        configurePreviewServer({ middlewares }) {
+          middlewares.use((request, _response, next) => {
+            // Cloudflare serves /section/slug/index.html at /section/slug.
+            const path = request.url.split("?")[0];
+            if (!path.includes(".") && !path.endsWith("/")) request.url = request.url.replace(path, path + "/index.html");
+            next();
+          });
+        },
+      }],
       preview: { host: "127.0.0.1", port: 0 },
     });
     origin = `http://127.0.0.1:${server.httpServer.address().port}/`;
@@ -119,7 +132,13 @@ test("the full-screen blog applies the query theme before hydration and preserve
   assert.deepEqual(errors, []);
 });
 
-test("production Popover keeps its theme, switch value and keyboard focus", async t => {
+test("production smoke checks the registry, Popover theme, switch value and keyboard focus", async t => {
+  for (const name of ["registry", "glass-theme", "popover"]) {
+    const response = await get(`/r/${name}.json`);
+    assert.match(response.headers.get("content-type") ?? "", /application\/json/i);
+    const file = new URL(`../../registry/public/r/${name}.json`, import.meta.url);
+    assert.deepEqual(await response.json(), JSON.parse(await readFile(file, "utf8")), name);
+  }
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 360, height: 800 }, colorScheme: "dark", hasTouch: true, isMobile: true });

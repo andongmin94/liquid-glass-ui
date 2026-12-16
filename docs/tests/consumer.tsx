@@ -5,7 +5,7 @@ import { ChartReleaseActivity } from "@liquid-glass/registry/components/charts/c
 import { ChartChannel } from "@liquid-glass/registry/components/charts/chart-channel";
 import Controls from "./controls";
 import Templates from "./templates";
-import "../src/site.css";
+import "../src/app.css";
 
 function ThemeConsumer() {
   return <>

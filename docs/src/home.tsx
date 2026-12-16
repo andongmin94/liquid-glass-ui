@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import { CatalogView } from "./catalog-view";

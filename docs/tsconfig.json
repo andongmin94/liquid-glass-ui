@@ -12,5 +12,5 @@
     "esModuleInterop": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "tests/**/*.tsx", "vite.config.ts"]
+  "include": ["src", "tests/**/*.tsx", "press.config.tsx", "vite.config.ts"]
 }

@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@liquid-glass/registry/components/button";

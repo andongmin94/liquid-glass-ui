@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Code2, Command, Expand,
@@ -10,16 +12,9 @@ import { GlassTheme, type GlassMode } from "@liquid-glass/registry/components/gl
 
 type DemoEntry = { Demo?: ComponentType; code: string; options: string; examplePackages?: string[] };
 
-type Page = ReturnType<typeof pageFor>;
-
-export async function loadDocumentScreen({ path, preview }: Page) {
-  if (preview) {
-    const { templateExamples } = await import("./demos/templates");
-    return { kind: "preview", Screen: await templateExamples[preview.slug].load() } as const;
-  }
-  if (path === "/") return { kind: "home", Screen: (await import("./home")).default } as const;
-  if (path === "/theme") return { kind: "theme", Screen: (await import("./workbench")).default } as const;
-}
+type Screen =
+  | { kind: "home" | "preview"; Screen: ComponentType }
+  | { kind: "theme"; Screen: ComponentType<{ mode: GlassMode }> };
 
 async function loadDemo(category: Category, slug: string): Promise<DemoEntry> {
   if (category === "charts" || slug === "chart") return (await import("./demos/charts")).chartDemoLoaders[slug]();
@@ -188,10 +183,10 @@ function Footer() {
   </div></footer>;
 }
 
-export function App({ page, screen }: { page: Page; screen: Awaited<ReturnType<typeof loadDocumentScreen>> }) {
+export function App({ page, screen }: { page: ReturnType<typeof pageFor>; screen?: Screen }) {
   const [browserMode, setMode] = useState<GlassMode>();
   const mode = browserMode ?? "light";
-  const { path, category, entry, listing, preview, title, description } = page;
+  const { path, category, entry, listing, preview } = page;
   useLayoutEffect(() => {
     if (preview) return;
     const system = matchMedia("(prefers-color-scheme: dark)");
@@ -203,10 +198,6 @@ export function App({ page, screen }: { page: Page; screen: Awaited<ReturnType<t
     system.addEventListener("change", updateMode);
     return () => system.removeEventListener("change", updateMode);
   }, [preview]);
-  useEffect(() => {
-    document.title = title;
-    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
-  }, [title, description]);
   if (screen?.kind === "preview") return <FullPreview Screen={screen.Screen} />;
   return <div className="site-shell" data-site-mode={mode}>
     <a className="skip-link" href="#main">Skip to content</a>
