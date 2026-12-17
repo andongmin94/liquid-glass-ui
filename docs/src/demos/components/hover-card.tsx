@@ -7,7 +7,7 @@ export default function HoverCardDemo() {
   const profile = useId();
   const [revealed, setRevealed] = useState(false);
 
-  return <div className="grid w-full max-w-sm gap-3 text-sm text-[var(--lg-muted)]">
+  return <div data-lq="" className="grid w-full max-w-sm gap-3 text-sm text-[var(--lg-muted)]">
     <div className="rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-3">
       Project owner <HoverCard.HoverCard>
         <HoverCard.HoverCardTrigger render={<a href={`#${profile}`} className="font-semibold text-[var(--lg-accent)] underline underline-offset-4" onClick={() => setRevealed(true)} />}>Jules Patel</HoverCard.HoverCardTrigger>

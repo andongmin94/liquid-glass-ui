@@ -14,7 +14,7 @@ export default function PaginationDemo() {
   const [page, setPage] = useState(1);
   const update = updates[page - 1];
 
-  return <div className="mx-auto grid w-full max-w-md gap-3">
+  return <div data-lq="" className="mx-auto grid w-full max-w-md gap-3">
     <section id={viewId} className="grid min-h-28 content-start gap-1 rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-4" role="status">
       <p className="text-xs text-[var(--lg-muted)]">Page {page} of {updates.length}</p>
       <h3 className="font-semibold text-[var(--lg-foreground)]">{update.title}</h3>

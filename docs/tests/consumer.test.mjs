@@ -62,6 +62,15 @@ const cases = {
       assert.notDeepEqual(coords[0], coords[1]);
       assert.ok(await dots.evaluateAll(elements => elements.every(el => el.r.baseVal.value >= 4 && getComputedStyle(el).strokeDasharray === "none")));
     }
+    await release.getByRole("combobox", { name: "Period" }).selectOption({ label: "Sparse" });
+    const points = release.locator(".recharts-area-dot");
+    await points.nth(3).waitFor();
+    assert.equal(await points.count(), 4);
+    await release.locator("svg.recharts-surface[tabindex]").press("ArrowRight");
+    const quiet = release.getByRole("status").filter({ hasText: "Quiet" });
+    await quiet.waitFor();
+    assert.deepEqual(await quiet.locator("b, dd").allTextContents(), ["—", "—", "0"]);
+
     const channels = page.getByRole("region", { name: "Acquisition mix" });
     const plot = channels.locator("svg.recharts-surface[tabindex]");
     await plot.focus();
@@ -69,6 +78,20 @@ const cases = {
       await plot.press(key);
       await channels.getByRole("status").getByText(label, { exact: true }).waitFor();
     }
+    await page.setViewportSize({ width: 320, height: 780 });
+    const mobile = page.getByRole("region", { name: "Mobile traffic" });
+    const surface = mobile.locator("svg.recharts-surface[tabindex]");
+    await surface.focus();
+    const tip = mobile.getByRole("status").filter({ hasText: "모바일앱신규사용자추천채널가입이벤트" });
+    await tip.waitFor();
+    const axis = surface.locator("text").filter({ hasText: "모바일" });
+    await axis.waitFor();
+    assert.ok((await axis.boundingBox()).x >= (await surface.boundingBox()).x - 1);
+    // The SVG and tooltip are resized in separate ResizeObserver callbacks.
+    await page.waitForFunction(element => {
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && box.left >= 0 && box.right <= innerWidth;
+    }, await tip.elementHandle());
   },
 };
 

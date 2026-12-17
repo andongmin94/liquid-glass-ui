@@ -119,6 +119,19 @@ export function getRegistryDocument(slug, origin) {
   return entry && collectItem(entry, origin, registry);
 }
 
+// The documentation only needs dependency names, never the full registry or its source files.
+export function getComponentDependencies() {
+  const registry = loadRegistry();
+  const components = registry.entries.filter(entry => entry !== theme && !registry.blocks.has(entry.slug));
+  return Object.fromEntries(components.map(entry => {
+    const item = collectItem(entry, "", registry);
+    return [entry.slug, [
+      ...item.registryDependencies.map(url => posix.basename(url, ".json")),
+      ...item.dependencies.map(pkg => pkg.slice(0, pkg.lastIndexOf("@"))),
+    ]];
+  }));
+}
+
 function assetPaths(index) {
   return [indexPath, ...index.items
     .filter(({ name }) => /^[a-z0-9-]+$/.test(name))

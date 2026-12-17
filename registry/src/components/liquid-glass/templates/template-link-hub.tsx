@@ -11,30 +11,40 @@ export type HubProfile = { name: string; initials: string; bio: string; email: s
 export type LinkHubTemplateProps = { profile?: HubProfile; destinations?: readonly LinkDestination[]; onVisit?: (destination: LinkDestination) => void };
 
 const demoProfile: HubProfile = { name: "Cass Vale", initials: "CV", bio: "Independent designer and educator. I collect practical resources for people making digital things together.", email: "hello@example.com" };
-const demoLinks: LinkDestination[] = [
+const demoLinks = (email: string): LinkDestination[] => [
   { id: "journal", label: "Buttondown", description: "A small publishing tool for sending an independent newsletter.", group: "Writing", href: "https://buttondown.com/", external: true },
   { id: "library", label: "U.S. Web Design System", description: "Public guidance for writing and designing accessible government services.", group: "Writing", href: "https://designsystem.digital.gov/", external: true },
   { id: "projects", label: "Open-source projects", description: "A collection of public UI registries and component experiments on GitHub.", group: "Work", href: "https://github.com/andongmin94", external: true },
   { id: "archive", label: "Design Museum", description: "Exhibitions that place everyday objects in their design context.", group: "Work", href: "https://www.designmuseum.org/", external: true },
-  { id: "contact", label: "Send a note", description: "Propose a workshop or ask about collaborating on a project.", group: "Contact", href: "mailto:hello@example.com" },
+  { id: "contact", label: "Send a note", description: "Propose a workshop or ask about collaborating on a project.", group: "Contact", href: `mailto:${email}` },
 ];
 
-export function LinkHubTemplate({ profile = demoProfile, destinations = demoLinks, onVisit }: LinkHubTemplateProps) {
-  const linksId = useId();
-  const contactId = useId();
-  const [group, setGroup] = useState<string | null>(null);
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
-  const groups = [...new Set(destinations.map(destination => destination.group))];
-  const shownGroups = group === null ? groups : groups.filter(item => item === group);
+function CopyEmail({ email }: { email: string }) {
+  const [copyState, setCopyState] = useState<"idle" | "copying" | "copied" | "error">("idle");
 
   async function copyEmail() {
+    setCopyState("copying");
     try {
-      await navigator.clipboard.writeText(profile.email);
+      await navigator.clipboard.writeText(email);
       setCopyState("copied");
     } catch {
       setCopyState("error");
     }
   }
+
+  return <>
+    <Button size="sm" variant="outline" loading={copyState === "copying"} complete={copyState === "copied"} completeLabel="Email copied" onClick={copyEmail}>Copy email</Button>
+    <p role="status" data-error={copyState === "error"}>{copyState === "copied" ? "Email copied to your clipboard." : copyState === "error" ? "Clipboard unavailable. Select the address to copy it." : ""}</p>
+  </>;
+}
+
+export function LinkHubTemplate({ profile = demoProfile, destinations = demoLinks(profile.email), onVisit }: LinkHubTemplateProps) {
+  const linksId = useId();
+  const contactId = useId();
+  const [group, setGroup] = useState<string | null>(null);
+  const groups = [...new Set(destinations.map(destination => destination.group))];
+  if (group !== null && !groups.includes(group)) setGroup(null);
+  const shownGroups = group === null ? groups : [group];
 
   return <Workspace brand="Link studio" className="lq-link-hub" navigation={<nav className="lq-workspace-nav" aria-label="Profile sections"><a href={`#${linksId}`}>Links</a><a href={`#${contactId}`}>Contact</a></nav>} intro={
     <header className="lq-link-profile">
@@ -59,8 +69,7 @@ export function LinkHubTemplate({ profile = demoProfile, destinations = demoLink
     </section>
     <section id={contactId} className="lq-link-contact" aria-labelledby={`${contactId}-heading`}>
       <div className="lq-link-contact-address"><Mail size={21} aria-hidden /><div><h2 id={`${contactId}-heading`}>Get in touch</h2><a className="lq-workspace-link" href={`mailto:${profile.email}`}>{profile.email}</a></div></div>
-      <Button size="sm" variant="outline" complete={copyState === "copied"} completeLabel="Email copied" onClick={copyEmail}>Copy email</Button>
-      <p role="status" data-error={copyState === "error"}>{copyState === "copied" ? "Email copied to your clipboard." : copyState === "error" ? "Clipboard unavailable. Select the address to copy it." : ""}</p>
+      <CopyEmail key={profile.email} email={profile.email} />
     </section>
   </Workspace>;
 }

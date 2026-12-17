@@ -19,7 +19,7 @@ export default function ComboboxDemo() {
   const [timeZone, setTimeZone] = useState<TimeZone | null>(null);
 
   return (
-    <div className="grid w-full max-w-sm min-w-0 gap-4 rounded-[calc(var(--lg-radius)+6px)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-4 [box-shadow:var(--lq-control-shadow)]">
+    <div data-lq="" className="grid w-full max-w-sm min-w-0 gap-4 rounded-[calc(var(--lg-radius)+6px)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] text-[var(--lg-foreground)] p-4 [box-shadow:var(--lq-control-shadow)]">
       <Combobox.Combobox
         autoHighlight
         items={timeZones}

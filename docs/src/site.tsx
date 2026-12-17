@@ -5,12 +5,12 @@ import {
   ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Code2, Command, Expand,
   Image as ImageIcon, Menu, Monitor, Moon, Search, Smartphone, Sun, X,
 } from "lucide-react";
-import { catalogSections, categories, detailUrl, entries, groups, pageFor, run, type Category, type Entry } from "./catalog-data";
+import { catalogSections, categories, detailUrl, entries, groups, pageFor, run, searchRank, type Category, type Entry } from "./catalog-data";
 import { CatalogView } from "./catalog-view";
 import { CopyBlock, MaterialStage, RegistrySource } from "./doc-surfaces";
 import { GlassTheme, type GlassMode } from "@liquid-glass/registry/components/glass-theme";
 
-type DemoEntry = { Demo?: ComponentType; code: string; options: string; examplePackages?: string[] };
+type DemoEntry = { Demo?: ComponentType; code: string; options: string; exampleItems?: string[]; examplePackages?: string[] };
 
 type Screen =
   | { kind: "home" | "preview"; Screen: ComponentType }
@@ -43,16 +43,13 @@ function Brand() {
 
 function SearchDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | null> }) {
   const [query, setQuery] = useState("");
-  const needle = query.trim().toLowerCase();
-  const results = entries.map(item => {
-    const title = item.entry.title.toLowerCase();
-    const rank = title === needle ? 0 : title.startsWith(needle) ? 1 : title.includes(needle) ? 2 : 3;
-    return { ...item, rank };
-  }).filter(({ entry, rank }) => rank < 3 || entry.description.toLowerCase().includes(needle))
+  const needle = query.trim();
+  const results = entries.map(item => ({ ...item, rank: searchRank(item.entry, needle) }))
+    .filter(({ rank }) => rank >= 0)
     .sort((a, b) => a.rank - b.rank).slice(0, 12);
   return <dialog ref={dialog} className="site-search" aria-label="Search the catalog" onKeyDown={event => {
       const links = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>(".search-results a"));
-      if ((event.key !== "ArrowDown" && event.key !== "ArrowUp") || !links.length) return;
+      if (event.nativeEvent.isComposing || (event.key !== "ArrowDown" && event.key !== "ArrowUp") || !links.length) return;
       event.preventDefault();
       const index = links.findIndex(link => link === document.activeElement);
       const target = index < 0 ? (event.key === "ArrowDown" ? 0 : links.length - 1) : (index + (event.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
@@ -72,7 +69,7 @@ function SearchDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | 
 
 function Header({ path, mode, changeMode }: { path: string; mode: GlassMode; changeMode: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
+  const mobileNav = useRef<HTMLElement>(null);
   useEffect(() => {
     function handleSearch(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -84,18 +81,21 @@ function Header({ path, mode, changeMode }: { path: string; mode: GlassMode; cha
     window.addEventListener("keydown", handleSearch);
     return () => window.removeEventListener("keydown", handleSearch);
   }, []);
-  const links = [...categories.map(category => ({ path: `/${category}`, title: groups[category].title })), { path: "/theme", title: "Theme" }];
+  const links = [...categories.map(category => ({ path: `/${category}`, title: groups[category].title })), { path: "/theme", title: "Theme" }]
+    // Keep the links in the tab order when WebKit skips ordinary anchors.
+    .map(link => <a href={link.path} key={link.path} tabIndex={0} aria-current={path.startsWith(link.path) ? "page" : undefined}>{link.title}</a>);
   return <>
     <header className="site-header">
       <div className="site-header-inner">
         <Brand />
-        <nav className={`site-nav ${open ? "site-nav-open" : ""}`} aria-label="Main navigation">
-          {links.map(link => <a href={link.path} key={link.path} aria-current={path.startsWith(link.path) ? "page" : undefined}>{link.title}</a>)}
-        </nav>
-        <div className="header-actions">
+        <nav className="site-nav" aria-label="Main navigation">{links}</nav>
+        <div className="header-actions" onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) mobileNav.current?.hidePopover();
+        }}>
           <button className="search-trigger" onClick={() => dialog.current?.showModal()} aria-label="Search catalog"><Search size={17} /><span>Search</span><kbd><Command size={12} /> K</kbd></button>
           <button className="icon-button" onClick={changeMode} aria-label={mode === "dark" ? "Use light theme" : "Use dark theme"}>{mode === "dark" ? <Sun size={19} /> : <Moon size={19} />}</button>
-          <button className="icon-button mobile-menu" onClick={() => setOpen(!open)} aria-label="Toggle navigation" aria-expanded={open}>{open ? <X size={21} /> : <Menu size={21} />}</button>
+          <button className="icon-button mobile-menu" popoverTarget="mobile-nav" aria-label="Toggle navigation"><Menu size={21} /><X size={21} /></button>
+          <nav ref={mobileNav} id="mobile-nav" popover="auto" className="site-nav" aria-label="Main navigation">{links}</nav>
         </div>
       </div>
     </header>
@@ -131,12 +131,7 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
   const ordered = catalogSections(category).flatMap(section => section.items);
   const current = ordered.findIndex(item => item.slug === entry.slug);
   const previous = ordered[current - 1], next = ordered[current + 1];
-  const exampleImports = new Set(
-    [...(demo?.code ?? "").matchAll(/from\s+["']@\/components\/liquid-glass\/(?:[^/'"]+\/)*([^/'"]+)["']/g)]
-      .map(match => match[1])
-      .filter(name => name !== entry.slug && (name === "glass-theme" || entries.some(({ entry }) => entry.slug === name))),
-  );
-  const exampleCommands = [run(entry.slug, ...exampleImports)];
+  const exampleCommands = [run(entry.slug, ...(demo?.exampleItems ?? []))];
   if (demo?.examplePackages?.length) exampleCommands.push(`npm install ${demo.examplePackages.join(" ")}`);
   return <main className="site-wrap detail-layout" id="main">
     <aside className="detail-sidebar" ref={sidebar}><nav aria-label={categoryTitle}><h2><a href={"/" + category}>{categoryTitle}</a></h2>
@@ -157,10 +152,12 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
         {panel === "preview" ? (category === "templates"
           ? <iframe title={`${entry.title} template preview`} src={mode ? `/preview/${entry.slug}?mode=${mode}` : undefined} />
           : <MaterialStage scene={scene} className={`item-stage ${category === "charts" || entry.slug === "chart" ? "chart-stage" : ""}`}><GlassTheme className={`demo-scope ${narrow ? "demo-narrow" : ""}`} mode={mode ?? "system"}><DemoContent demo={demo} /></GlassTheme></MaterialStage>)
-          : panel === "source" ? <RegistrySource slug={entry.slug} /> : <CopyBlock text={demo?.code ?? ""} />}
+          : panel === "source" ? <RegistrySource slug={entry.slug} /> : demo
+            ? <CopyBlock text={demo.code} />
+            : <p className="demo-message" role="status">{demo === undefined ? "Loading code…" : "Usage code unavailable."}</p>}
       </div>
       <section className="detail-section"><h2>Installation</h2><CopyBlock label="Copy install command" text={run(entry.slug)} />
-        {(exampleImports.size > 0 || exampleCommands.length > 1) && <><p>Install the items used in the full example.</p><CopyBlock label="Copy example install command" text={exampleCommands.join("\n")} /></>}
+        {(demo?.exampleItems?.length || demo?.examplePackages?.length) ? <><p>For the full example, use this installation block. It includes the component above.</p><CopyBlock label="Copy example install command" text={exampleCommands.join("\n")} /></> : null}
         {category === "templates" && <p>Supports Next.js and Vite. Render the exported template from your route and pass your data and callbacks.</p>}
       </section>
       <section className="detail-section"><h2>Key options</h2><p>{demo?.options}</p></section>

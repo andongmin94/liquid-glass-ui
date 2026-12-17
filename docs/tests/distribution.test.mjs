@@ -132,6 +132,90 @@ test("the full-screen blog applies the query theme before hydration and preserve
   assert.deepEqual(errors, []);
 });
 
+test("mobile navigation, slug search and pagination work with a keyboard", async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true });
+  await page.goto(new URL("/components/pagination", origin).href);
+  const next = page.getByRole("link", { name: "Go to next page" });
+  await next.press("Enter");
+  await page.getByText("Page 2 of 3").waitFor();
+
+  const toggle = page.getByRole("button", { name: "Toggle navigation" });
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await toggle.press("Enter");
+  await page.keyboard.press("Tab");
+  assert.ok(await nav.getByRole("link", { name: "Components" }).evaluate(el => el.matches(":focus")));
+  await page.keyboard.press("Escape");
+  await nav.waitFor({ state: "hidden" });
+  assert.ok(await toggle.evaluate(el => el.matches(":focus")));
+  await toggle.tap();
+  await nav.waitFor();
+  await page.touchscreen.tap(10, 650);
+  await nav.waitFor({ state: "hidden" });
+  await toggle.press("Enter");
+  await nav.getByRole("link", { name: "Theme" }).press("Tab");
+  await nav.waitFor({ state: "hidden" });
+
+  await page.keyboard.press("Control+k");
+  const input = page.getByRole("textbox", { name: "Search the catalog" });
+  for (const [query, path] of [["template-cms", "/templates/template-cms"], ["DropdownMenu", "/components/dropdown-menu"]]) {
+    await input.fill(query);
+    await page.getByRole("dialog").locator(`a[href="${path}"]`).first().waitFor();
+    assert.equal(await page.getByRole("dialog").getByRole("link").first().getAttribute("href"), path);
+  }
+  await input.press("Escape");
+  await page.goto(new URL("/components", origin).href);
+  await page.getByRole("searchbox").fill("input-otp");
+  await page.locator(".catalog-tile").nth(1).waitFor({ state: "detached" });
+  await page.locator('.catalog-tile[href="/components/input-otp"]').waitFor();
+  assert.equal(await page.locator(".catalog-tile").count(), 1);
+  await page.setViewportSize({ width: 720, height: 860 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test("copy feedback follows the latest request and the current theme CSS", async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(new URL("/theme", origin).href);
+  await page.locator(".theme-result [data-lq-theme=light]").waitFor();
+  const block = page.locator(".theme-result .copy-block");
+  const button = block.getByRole("button");
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
+  await button.click();
+  await block.getByText(/Clipboard unavailable/).waitFor();
+  await page.evaluate(() => {
+    let first = true;
+    Object.defineProperty(navigator, "clipboard", { value: {
+      async writeText(text) {
+        if (first) {
+          first = false;
+          return new Promise((_, reject) => { window.rejectFirst = reject; });
+        }
+        window.clipboardText = text;
+      },
+    } });
+  });
+  await button.click();
+  await button.click();
+  await block.getByRole("button", { name: "Copied" }).waitFor();
+  assert.equal(await page.evaluate(() => window.clipboardText), await block.locator("code").textContent());
+  await page.evaluate(() => window.rejectFirst(new Error("Denied")));
+  assert.equal(await button.getAttribute("aria-label"), "Copied");
+  await page.getByRole("slider", { name: "Corner radius" }).press("ArrowRight");
+  assert.equal(await button.getAttribute("aria-label"), "Copy theme CSS");
+  await page.getByRole("button", { name: "Copy install command" }).click();
+  assert.equal(await page.evaluate(() => window.clipboardText), `npx shadcn@latest add ${catalog.registryOrigin}/r/button.json`);
+  await page.getByRole("button", { name: "Copy theme example" }).click();
+  const example = await page.evaluate(() => window.clipboardText);
+  assert.match(example, /<GlassTheme mode="light" className="my-glass-theme">/);
+  assert.match(example, /<Button variant="primary"/);
+  assert.deepEqual(errors, []);
+});
+
 test("production smoke checks the registry, Popover theme, switch value and keyboard focus", async t => {
   for (const name of ["registry", "glass-theme", "popover"]) {
     const response = await get(`/r/${name}.json`);

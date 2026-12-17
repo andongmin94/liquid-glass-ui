@@ -67,7 +67,7 @@ export default function DataTableDemo() {
   });
 
   return (
-    <div className="grid w-full max-w-lg min-w-0 gap-4 rounded-[calc(var(--lg-radius)+6px)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-3 [box-shadow:var(--lq-control-shadow)] sm:p-4">
+    <div data-lq="" className="grid w-full max-w-lg min-w-0 gap-4 rounded-[calc(var(--lg-radius)+6px)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] text-[var(--lg-foreground)] p-3 [box-shadow:var(--lq-control-shadow)] sm:p-4">
       <h3 className="m-0 text-base font-semibold">Release history</h3>
       <DataTable table={table} caption="Recent deployments" emptyMessage="No matching deployments.">
         <div className="grid gap-1.5">

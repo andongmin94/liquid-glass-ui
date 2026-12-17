@@ -9,7 +9,7 @@ export default function DrawerDemo() {
   const [updates, setUpdates] = useState(true);
   const [draft, setDraft] = useState(updates);
 
-  return <div className="grid justify-items-start gap-2">
+  return <div data-lq="" className="grid justify-items-start gap-2">
     <Drawer.Drawer swipeDirection="down" onOpenChange={open => { if (open) setDraft(updates); }}>
       <Drawer.DrawerTrigger render={<Button.Button />}>Quick settings</Drawer.DrawerTrigger>
       <Drawer.DrawerContent>

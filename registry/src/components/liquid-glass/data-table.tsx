@@ -49,7 +49,11 @@ function DataTablePagination<TFeatures extends Pick<StockFeatures, "rowPaginatio
   const sizes = Array.from(new Set([size, ...pageSizes])).sort((a, b) => a - b);
   return <div data-lq="" data-slot="data-table-pagination" className="flex flex-wrap items-center justify-between gap-3 text-sm">
     <div className="flex items-center gap-2"><label htmlFor={id} className="whitespace-nowrap text-[var(--lg-muted)]">{labels.rowsPerPage}</label><div className="w-20 shrink-0"><NativeSelect id={id} value={size} className="h-9" onChange={event => paginatedTable.setPageSize(Number(event.target.value))}>{sizes.map(value => <NativeSelectOption key={value} value={value}>{value}</NativeSelectOption>)}</NativeSelect></div></div>
-    <div className="flex flex-wrap items-center gap-3"><span aria-live="polite" className="tabular-nums text-[var(--lg-muted)]">{labels.page(count ? paginatedTable.state.pagination.pageIndex + 1 : 0, count)}</span><Button size="sm" disabled={!paginatedTable.getCanPreviousPage()} onClick={() => paginatedTable.previousPage()}>{labels.previous}</Button><Button size="sm" disabled={!paginatedTable.getCanNextPage()} onClick={() => paginatedTable.nextPage()}>{labels.next}</Button></div>
+    <div className="flex flex-wrap items-center gap-3">
+      <span aria-live="polite" className="tabular-nums text-[var(--lg-muted)]">{labels.page(count ? paginatedTable.state.pagination.pageIndex + 1 : 0, count)}</span>
+      <Button size="sm" aria-disabled={!paginatedTable.getCanPreviousPage()} onClick={() => paginatedTable.previousPage()}>{labels.previous}</Button>
+      <Button size="sm" aria-disabled={!paginatedTable.getCanNextPage()} onClick={() => paginatedTable.nextPage()}>{labels.next}</Button>
+    </div>
   </div>;
 }
 

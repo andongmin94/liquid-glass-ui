@@ -21,6 +21,7 @@ const demoProfile: ProfileSettings = {
 export function SettingsTemplate({ initialValues = demoProfile, onSave = localSave }: SettingsTemplateProps) {
   const id = useId();
   const saving = useRef(false);
+  const nameField = useRef<HTMLInputElement>(null);
   const [saved, setSaved] = useState(initialValues);
   const [draft, setDraft] = useState(initialValues);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -56,17 +57,17 @@ export function SettingsTemplate({ initialValues = demoProfile, onSave = localSa
     <div className="lq-workspace-split">
       <form className="lq-workspace-form" onSubmit={save}>
         <div id={`${id}-profile`}><Panel title="Public profile" description="This information appears in your workspace directory.">
-          <label className="lq-workspace-field"><span>Display name</span><Input required maxLength={100} pattern=".*\S.*" autoComplete="name" value={draft.name} disabled={state === "saving"} onChange={event => update("name", event.target.value)} /></label>
-          <label className="lq-workspace-field"><span>Email address</span><Input required type="email" autoComplete="email" value={draft.email} disabled={state === "saving"} onChange={event => update("email", event.target.value)} /></label>
-          <label className="lq-workspace-field"><span>Bio</span><Textarea maxLength={240} rows={4} value={draft.bio} disabled={state === "saving"} onChange={event => update("bio", event.target.value)} /><small className="lq-workspace-muted">{draft.bio.length}/240 characters</small></label>
+          <label className="lq-workspace-field"><span>Display name</span><Input ref={nameField} required maxLength={100} pattern=".*\S.*" autoComplete="name" value={draft.name} readOnly={state === "saving"} onChange={event => update("name", event.target.value)} /></label>
+          <label className="lq-workspace-field"><span>Email address</span><Input required type="email" autoComplete="email" value={draft.email} readOnly={state === "saving"} onChange={event => update("email", event.target.value)} /></label>
+          <label className="lq-workspace-field"><span>Bio</span><Textarea maxLength={240} rows={4} value={draft.bio} readOnly={state === "saving"} onChange={event => update("bio", event.target.value)} /><small className="lq-workspace-muted">{draft.bio.length}/240 characters</small></label>
         </Panel></div>
         <div id={`${id}-notifications`}><Panel title="Notifications">
           <div className="lq-workspace-row"><div><strong id={`${id}-updates`}>Project updates</strong><small>Mentions, assignments and release changes.</small></div><Switch aria-labelledby={`${id}-updates`} checked={draft.projectUpdates} disabled={state === "saving"} onCheckedChange={checked => update("projectUpdates", checked)} /></div>
           <div className="lq-workspace-row"><div><strong id={`${id}-digest`}>Weekly digest</strong><small>A summary of activity in your workspace.</small></div><Switch aria-labelledby={`${id}-digest`} checked={draft.weeklyDigest} disabled={state === "saving"} onCheckedChange={checked => update("weeklyDigest", checked)} /></div>
         </Panel></div>
         <div className="lq-workspace-actions">
-          <Button type="submit" disabled={!dirty || state === "saving"} loading={state === "saving"} loadingLabel="Saving changes…" complete={state === "saved"} completeLabel="Changes saved">Save changes</Button>
-          <Button type="button" variant="outline" disabled={!dirty || state === "saving"} onClick={() => { setDraft(saved); setState("idle"); }}>Discard changes</Button>
+          <Button type="submit" aria-disabled={!dirty} loading={state === "saving"} loadingLabel="Saving changes…" complete={state === "saved"} completeLabel="Changes saved">Save changes</Button>
+          <Button type="button" variant="outline" disabled={!dirty || state === "saving"} onClick={() => { setDraft(saved); setState("idle"); nameField.current?.focus(); }}>Discard changes</Button>
         </div>
         <p className="lq-workspace-status" role="status" data-error={state === "error"}>{status}</p>
       </form>

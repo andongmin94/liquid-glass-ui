@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext } from "@liquid-glass/registry/components/carousel";
 import { Checkbox } from "@liquid-glass/registry/components/checkbox";
 import { Switch } from "@liquid-glass/registry/components/switch";
+import ContextMenuDemo from "../src/demos/components/context-menu";
+import DataTableDemo from "../src/demos/components/data-table";
 
 export default function Controls() {
   const [locked, setLocked] = useState(true);
@@ -49,5 +51,7 @@ export default function Controls() {
         <CarouselNext />
       </Carousel>
     </div>)}
+    <DataTableDemo />
+    <ContextMenuDemo />
   </main>;
 }

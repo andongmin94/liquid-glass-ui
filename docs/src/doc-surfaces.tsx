@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 
 type RegistryFile = { path: string; content: string };
@@ -28,19 +28,35 @@ export function RegistrySource({ slug }: { slug: string }) {
 }
 
 export function CopyBlock({ text, label = "Copy code" }: { text: string; label?: string }) {
-  const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<{ text: string; copied: boolean }>();
+  const request = useRef(0);
+  const copied = result?.text === text && result.copied;
+  const failed = result?.text === text && !result.copied;
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 1600);
+    if (!result?.copied) return;
+    const timer = setTimeout(() => setResult(undefined), 1600);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [result]);
+
+  async function copy() {
+    const id = ++request.current;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (id === request.current) setResult({ text, copied: true });
+    } catch {
+      if (id === request.current) setResult({ text, copied: false });
+    }
+  }
+
   return (
     <div className="copy-block">
       <pre><code>{text}</code></pre>
-      <button type="button" aria-label={copied ? "Copied" : label} title={copied ? "Copied" : label}
-        onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true))}>
+      <button type="button" aria-label={copied ? "Copied" : label} title={copied ? "Copied" : label} onClick={copy}>
         {copied ? <Check size={16} /> : <Copy size={16} />}
       </button>
+      <span role="status" className={failed ? "copy-error" : "sr-only"}>
+        {failed ? "Clipboard unavailable. Select and copy the text manually." : copied ? "Copied" : ""}
+      </span>
     </div>
   );
 }

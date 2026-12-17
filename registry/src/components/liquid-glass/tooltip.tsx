@@ -31,13 +31,14 @@ function TooltipTrigger<Payload>(props: TooltipPrimitive.Trigger.Props<Payload>)
 
 type TooltipPositionerProps = Pick<
   TooltipPrimitive.Positioner.Props,
-  "align" | "alignOffset" | "side" | "sideOffset"
+  "align" | "alignOffset" | "side" | "sideOffset" | "collisionPadding"
 >;
 
 function TooltipContent({
   className,
   align = "center",
   alignOffset = 0,
+  collisionPadding,
   side = "top",
   sideOffset = 8,
   ...props
@@ -49,6 +50,7 @@ function TooltipContent({
         dir={direction}
         align={align}
         alignOffset={alignOffset}
+        collisionPadding={collisionPadding}
         className="isolate z-50 outline-none"
         side={side}
         sideOffset={sideOffset}

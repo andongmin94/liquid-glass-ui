@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from "../alert-dialog";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { Input } from "../input";
@@ -32,6 +33,7 @@ async function saveLocalArticle(article: CmsDraft): Promise<CmsArticle> {
 
 export function CmsTemplate({ initialArticles = demoArticles, onSave = saveLocalArticle }: CmsTemplateProps) {
   const guard = useRef(false);
+  const titleField = useRef<HTMLInputElement>(null);
   const [articles, setArticles] = useState([...initialArticles]);
   const [draft, setDraft] = useState<CmsDraft>(initialArticles[0] ?? newArticle);
   const [query, setQuery] = useState("");
@@ -43,10 +45,21 @@ export function CmsTemplate({ initialArticles = demoArticles, onSave = saveLocal
   const dirty = draft.title !== original.title || draft.description !== original.description || draft.body !== original.body || draft.status !== original.status;
   const shown = articles.filter(article => (filter === "all" || filter === article.status) && `${article.title} ${article.description}`.toLowerCase().includes(query.trim().toLowerCase()));
 
+  function openArticle(article: CmsDraft) {
+    setDraft(article);
+    setMode("edit");
+    setState("idle");
+  }
+
   function select(article: CmsDraft) {
     if (guard.current || article.id === draft.id) return;
-    if (dirty) setPendingSelection(article);
-    else { setDraft(article); setMode("edit"); setState("idle"); }
+    if (dirty) {
+      setPendingSelection(article);
+      return;
+    }
+    openArticle(article);
+    // Preview mode mounts the title field only after switching back to edit.
+    requestAnimationFrame(() => titleField.current?.focus());
   }
 
   function update(patch: Partial<CmsDraft>) {
@@ -83,21 +96,27 @@ export function CmsTemplate({ initialArticles = demoArticles, onSave = saveLocal
         </li>)}</ul> : <Empty>No articles match this view.</Empty>}
       </Panel>
       <Panel title={draft.id ? "Article editor" : "New article"} action={<div className="lq-workspace-pillbar" role="group" aria-label="Editor view"><Button size="sm" variant={mode === "edit" ? "default" : "ghost"} aria-pressed={mode === "edit"} onClick={() => setMode("edit")}>Edit</Button><Button size="sm" variant={mode === "preview" ? "default" : "ghost"} aria-pressed={mode === "preview"} onClick={() => setMode("preview")}>Preview</Button></div>}>
-        {pendingSelection && <div className="lq-workspace-empty" role="group" aria-label="Unsaved article changes">
-          <p>Discard your edits before opening {pendingSelection.title || "a new article"}?</p>
-          <div className="lq-workspace-actions"><Button size="sm" variant="outline" onClick={() => setPendingSelection(null)}>Keep editing</Button><Button size="sm" variant="destructive" onClick={() => { setDraft(pendingSelection); setPendingSelection(null); setMode("edit"); setState("idle"); }}>Discard and continue</Button></div>
-        </div>}
+        <AlertDialog open={pendingSelection !== null} onOpenChange={open => { if (!open) setPendingSelection(null); }}>
+          <AlertDialogContent finalFocus={() => titleField.current ?? true}>
+            <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
+            <AlertDialogDescription>Opening {pendingSelection?.title || "a new article"} will discard your edits.</AlertDialogDescription>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep editing</AlertDialogCancel>
+              <AlertDialogAction onClick={() => { if (pendingSelection) openArticle(pendingSelection); }}>Discard and continue</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         {mode === "preview" ? <article className="lq-workspace-copy">
           <div><Badge variant="outline">{draft.status}</Badge></div>
           <h3 className="lq-workspace-subhead">{draft.title || "Untitled article"}</h3>
           {draft.description && <p className="lq-workspace-muted">{draft.description}</p>}
           {draft.body.trim() ? draft.body.split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>) : <p>Add some article content to preview it here.</p>}
         </article> : <form className="lq-workspace-form" onSubmit={save}>
-          <label className="lq-workspace-field"><span>Article title</span><Input required maxLength={160} pattern=".*\S.*" disabled={state === "saving"} value={draft.title} onChange={event => update({ title: event.target.value })} /></label>
-          <label className="lq-workspace-field"><span>Description</span><Textarea maxLength={300} rows={2} disabled={state === "saving"} value={draft.description} onChange={event => update({ description: event.target.value })} /></label>
-          <label className="lq-workspace-field"><span>Article body</span><Textarea rows={7} disabled={state === "saving"} value={draft.body} onChange={event => update({ body: event.target.value })} /></label>
+          <label className="lq-workspace-field"><span>Article title</span><Input ref={titleField} required maxLength={160} pattern=".*\S.*" readOnly={state === "saving"} value={draft.title} onChange={event => update({ title: event.target.value })} /></label>
+          <label className="lq-workspace-field"><span>Description</span><Textarea maxLength={300} rows={2} readOnly={state === "saving"} value={draft.description} onChange={event => update({ description: event.target.value })} /></label>
+          <label className="lq-workspace-field"><span>Article body</span><Textarea rows={7} readOnly={state === "saving"} value={draft.body} onChange={event => update({ body: event.target.value })} /></label>
           <label className="lq-workspace-field"><span>Status</span><NativeSelect value={draft.status} disabled={state === "saving"} onChange={event => update({ status: event.target.value as ArticleStatus })}>{statuses.map(item => <NativeSelectOption key={item}>{item}</NativeSelectOption>)}</NativeSelect></label>
-          <div className="lq-workspace-actions"><Button type="submit" loading={state === "saving"} loadingLabel="Saving article…" complete={state === "saved"} completeLabel="Article saved" disabled={!dirty || state === "saving" || !!pendingSelection}>Save article</Button><Button type="button" variant="outline" disabled={!dirty || state === "saving"} onClick={() => { setDraft(original); setPendingSelection(null); setState("idle"); }}>Cancel changes</Button></div>
+          <div className="lq-workspace-actions"><Button type="submit" loading={state === "saving"} loadingLabel="Saving article…" complete={state === "saved"} completeLabel="Article saved" aria-disabled={!dirty}>Save article</Button><Button type="button" variant="outline" disabled={!dirty || state === "saving"} onClick={() => { setDraft(original); setState("idle"); titleField.current?.focus(); }}>Cancel changes</Button></div>
         </form>}
         <p className="lq-workspace-status" role="status" data-error={state === "error"}>{status}</p>
       </Panel>

@@ -56,9 +56,9 @@ export function Metrics({ items }: { items: readonly { label: string; value: Rea
 
 export function Pages({ index, count, onChange }: { index: number; count: number; onChange: (index: number) => void }) {
   return <nav aria-label="Pagination" className="lq-workspace-pages">
-    <Button size="sm" variant="outline" aria-label="Previous page" disabled={index === 0} onClick={() => onChange(index - 1)}><ArrowLeft size={15} aria-hidden /></Button>
+    <Button size="sm" variant="outline" aria-label="Previous page" aria-disabled={index === 0} onClick={() => onChange(index - 1)}><ArrowLeft size={15} aria-hidden /></Button>
     <span aria-live="polite">Page {index + 1} of {count}</span>
-    <Button size="sm" variant="outline" aria-label="Next page" disabled={index >= count - 1} onClick={() => onChange(index + 1)}><ArrowRight size={15} aria-hidden /></Button>
+    <Button size="sm" variant="outline" aria-label="Next page" aria-disabled={index >= count - 1} onClick={() => onChange(index + 1)}><ArrowRight size={15} aria-hidden /></Button>
   </nav>;
 }
 

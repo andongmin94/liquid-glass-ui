@@ -283,8 +283,9 @@
 }
 
 .lq-chart-tooltip {
-  min-width: 8rem;
-  max-width: min(14rem, calc(100vw - 3.5rem));
+  flex: none;
+  min-width: min(8rem, var(--lq-tooltip-width, 100vw));
+  max-width: min(14rem, var(--lq-tooltip-width, calc(100vw - 3.5rem)));
   padding: 0.6rem 0.7rem;
   border: 1px solid var(--lq-plot-line);
   border-radius: calc(var(--lq-plot-radius) * 0.65);

@@ -11,6 +11,17 @@ export const groups = {
 };
 export const entries = categories.flatMap(category => catalog[category].map(entry => ({ category, entry })));
 export const detailUrl = (category: Category, entry: Entry) => "/" + category + "/" + entry.slug;
+
+export function searchRank(entry: Entry, query: string) {
+  const compact = (value: string) => value.toLowerCase().replace(/[\s_-]+/g, "");
+  const needle = compact(query);
+  const names = [compact(entry.title), compact(entry.slug)];
+  if (names.includes(needle)) return 0;
+  if (names.some(name => name.startsWith(needle))) return 1;
+  if (names.some(name => name.includes(needle))) return 2;
+  return entry.description.toLowerCase().includes(query.toLowerCase()) ? 3 : -1;
+}
+
 const homeDescription = "Liquid Glass UI is a Glisse-powered shadcn registry for React. Explore components, charts and complete page templates.";
 const themeDescription = "Tune the material and copy its scoped CSS for your app.";
 

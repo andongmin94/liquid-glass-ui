@@ -79,12 +79,12 @@ function PlanDialog({ plan, yearly, submitPlan }: { plan: LandingPlan; yearly: b
   }}>
     <DialogTrigger render={<Button variant={plan.id === "studio" ? "default" : "outline"} />}>Choose {plan.name}</DialogTrigger>
     <DialogContent showCloseButton={phase !== "busy"}>
-      <DialogHeader><DialogTitle>{plan.name} plan</DialogTitle>
+      <DialogHeader className="pe-12"><DialogTitle>{plan.name} plan</DialogTitle>
         <DialogDescription>Leave your email to request this plan with {yearly ? "yearly" : "monthly"} billing.</DialogDescription></DialogHeader>
       <form className="lq-template-dialog-form" onSubmit={submit}>
-        <label className="lq-template-dialog-field"><span>Work email</span><Input type="email" autoComplete="email" required value={email} disabled={phase === "busy" || phase === "done"} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" /></label>
-        <p className="lq-template-dialog-error" role="status" style={phase === "done" ? { color: "var(--lg-foreground)" } : undefined}>{phase === "error" ? "The request failed. Please try again." : phase === "done" ? "Your plan request is ready." : ""}</p>
-        <div className="lq-template-dialog-footer"><DialogClose render={<Button variant="outline" disabled={phase === "busy"} />}>{phase === "done" ? "Close" : "Cancel"}</DialogClose><Button type="submit" loading={phase === "busy"} loadingLabel="Submitting…" complete={phase === "done"} completeLabel="Request sent" disabled={phase === "busy" || phase === "done"}>Request plan</Button></div>
+        <label className="lq-template-dialog-field"><span>Work email</span><Input type="email" autoComplete="email" required value={email} readOnly={phase === "busy" || phase === "done"} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" /></label>
+        <p className="lq-template-dialog-error" role="status" style={phase === "done" ? { color: "var(--lg-foreground)" } : undefined}>{phase === "error" ? "Request failed. Try again." : phase === "done" ? "Your plan request is ready." : ""}</p>
+        <div className="lq-template-dialog-footer"><DialogClose render={<Button variant="outline" disabled={phase === "busy"} />}>{phase === "done" ? "Close" : "Cancel"}</DialogClose><Button type="submit" loading={phase === "busy"} loadingLabel="Submitting…" complete={phase === "done"} completeLabel="Request sent" aria-disabled={phase === "done"}>Request plan</Button></div>
       </form>
     </DialogContent>
   </Dialog>;

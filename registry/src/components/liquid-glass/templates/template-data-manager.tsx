@@ -61,7 +61,7 @@ function RecordEditor({ record, save, fallbackFocus }: {
       await save({ ...(id === undefined ? {} : { id }), name: draft.name.trim(), owner: draft.owner.trim(), status });
       setOpen(false);
     } catch {
-      setError("The record could not be saved. Your edits are still here.");
+      setError("Save failed. Try again.");
     } finally {
       submitting.current = false;
       setPending(false);
@@ -87,14 +87,14 @@ function RecordEditor({ record, save, fallbackFocus }: {
       {record ? "Edit" : "New record"}
     </DialogTrigger>
     <DialogContent showCloseButton={!pending} finalFocus={finalFocus}>
-      <DialogHeader><DialogTitle>{record ? "Edit record" : "Create record"}</DialogTitle>
+      <DialogHeader className="pe-12"><DialogTitle>{record ? "Edit record" : "Create record"}</DialogTitle>
         <DialogDescription>{record ? "Update this record in your workspace." : "Add an item to your workspace records."}</DialogDescription></DialogHeader>
       <form className="lq-template-dialog-form" onSubmit={submit}>
-        <label className="lq-template-dialog-field"><span>Record name</span><Input required maxLength={120} pattern=".*\S.*" value={draft.name} disabled={pending} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
-        <label className="lq-template-dialog-field"><span>Owner</span><Input required maxLength={100} pattern=".*\S.*" value={draft.owner} disabled={pending} onChange={event => setDraft({ ...draft, owner: event.target.value })} /></label>
+        <label className="lq-template-dialog-field"><span>Record name</span><Input required maxLength={120} pattern=".*\S.*" value={draft.name} readOnly={pending} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
+        <label className="lq-template-dialog-field"><span>Owner</span><Input required maxLength={100} pattern=".*\S.*" value={draft.owner} readOnly={pending} onChange={event => setDraft({ ...draft, owner: event.target.value })} /></label>
         <label className="lq-template-dialog-field"><span>Status</span><NativeSelect value={draft.status} disabled={pending} onChange={event => setDraft({ ...draft, status: event.target.value as RecordStatus })}>{statuses.map(status => <NativeSelectOption key={status}>{status}</NativeSelectOption>)}</NativeSelect></label>
         <p className="lq-template-dialog-error" role="status">{error}</p>
-        <div className="lq-template-dialog-footer"><DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>Cancel</DialogClose><Button type="submit" loading={pending} loadingLabel="Saving record…" disabled={pending}>Save record</Button></div>
+        <div className="lq-template-dialog-footer"><DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>Cancel</DialogClose><Button type="submit" loading={pending} loadingLabel="Saving record…">Save record</Button></div>
       </form>
     </DialogContent>
   </Dialog>;
@@ -116,6 +116,7 @@ export function DataManagerTemplate({ initialRecords = demoRecords, onSave = sav
   const visible = records.filter(record => (status === "all" || status === record.status) && `${record.name} ${record.owner} ${record.id}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => order === "updated" ? Date.parse(b.updated) - Date.parse(a.updated) : a[order].localeCompare(b[order]));
   const pageCount = Math.max(1, Math.ceil(visible.length / 5));
   const pageIndex = Math.min(page, pageCount - 1);
+  if (page !== pageIndex) setPage(pageIndex);
   const pageRecords = visible.slice(pageIndex * 5, pageIndex * 5 + 5);
   const pageChecked = pageRecords.filter(record => selected.has(record.id)).length;
 
@@ -150,7 +151,7 @@ export function DataManagerTemplate({ initialRecords = demoRecords, onSave = sav
       setNotice(`Removed ${snapshot.size} ${snapshot.size === 1 ? "record" : "records"}.`);
       setDeleteOpen(false);
     } catch {
-      setDeleteError("The records could not be removed. Try again or cancel.");
+      setDeleteError("Delete failed. Try again.");
     } finally {
       deletion.current = false;
       setDeleteBusy(false);
@@ -171,10 +172,10 @@ export function DataManagerTemplate({ initialRecords = demoRecords, onSave = sav
         <Dialog open={deleteOpen} onOpenChange={next => { if (!deletion.current && (!next || selected.size)) { setDeleteOpen(next); setDeleteError(""); } }}>
           <DialogTrigger render={<Button size="sm" variant="outline" aria-disabled={!selected.size} />}>Delete selected</DialogTrigger>
           <DialogContent showCloseButton={!deleteBusy}>
-            <DialogHeader><DialogTitle>Delete {selected.size} {selected.size === 1 ? "record" : "records"}?</DialogTitle>
+            <DialogHeader className="pe-12"><DialogTitle>Delete {selected.size} {selected.size === 1 ? "record" : "records"}?</DialogTitle>
               <DialogDescription>This removes the selected {selected.size === 1 ? "record" : "records"} from your workspace.</DialogDescription></DialogHeader>
             <p className="lq-template-dialog-error" role="status">{deleteError}</p>
-            <div className="lq-template-dialog-footer"><DialogClose render={<Button variant="outline" disabled={deleteBusy} />}>Cancel</DialogClose><Button variant="destructive" loading={deleteBusy} loadingLabel="Deleting…" disabled={deleteBusy} onClick={remove}>Delete records</Button></div>
+            <div className="lq-template-dialog-footer"><DialogClose render={<Button variant="outline" disabled={deleteBusy} />}>Cancel</DialogClose><Button variant="destructive" loading={deleteBusy} loadingLabel="Deleting…" onClick={remove}>Delete records</Button></div>
           </DialogContent>
         </Dialog>
       </div>

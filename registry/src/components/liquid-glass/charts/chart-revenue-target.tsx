@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CartesianPlot, ChartFrame, ChartSelect, formatNumber, sum, useChartData, type ChartRecipeProps } from "./chart-frame";
+import { CartesianPlot, ChartFrame, ChartSelect, currencyUnits, formatNumber, sum, useChartData, type ChartRecipeProps } from "./chart-frame";
 
 export type RevenuePoint = { label: string; revenue: number | null; target: number | null };
 export type RevenueTargetProps = ChartRecipeProps<RevenuePoint> & { currency?: string; initialShowTarget?: boolean };
@@ -30,18 +30,21 @@ export function ChartRevenueTarget({
   const money = formatNumber(locale, { style: "currency", currency });
   const compact = formatNumber(locale, { style: "currency", currency, notation: "compact" });
   const signed = formatNumber(locale, { style: "currency", currency, signDisplay: "exceptZero" });
-  const { maximumFractionDigits } = new Intl.NumberFormat(locale, { style: "currency", currency }).resolvedOptions();
-  const scale = 10 ** (maximumFractionDigits ?? 0);
-  const decimal = formatNumber("en-US", { useGrouping: false, maximumFractionDigits });
-  // Compare and sum the amounts as displayed in this currency's minor units.
-  const toMinorUnits = (amount: number) => Math.round(Number(decimal(amount)) * scale);
+  const { scale, toMinorUnits } = currencyUnits(currency);
   const signedMinorUnits = (amount: number | null) => signed(amount == null ? null : amount / scale);
   const count = formatNumber(locale);
   const hasRevenue = rows.some(({ revenue }) => revenue != null);
   const hasTarget = rows.some(({ target }) => target != null);
-  const plot = rows.map((row) => ({
-    ...row, varianceUnits: row.revenue != null && row.target != null ? toMinorUnits(row.revenue) - toMinorUnits(row.target) : null,
-  }));
+  const plot = rows.map(({ label, revenue, target }) => {
+    const revenueUnits = revenue == null ? null : toMinorUnits(revenue);
+    const targetUnits = target == null ? null : toMinorUnits(target);
+    return {
+      label, revenueUnits, targetUnits,
+      revenue: revenueUnits == null ? null : revenueUnits / scale,
+      target: targetUnits == null ? null : targetUnits / scale,
+      varianceUnits: revenueUnits == null || targetUnits == null ? null : revenueUnits - targetUnits,
+    };
+  });
   const comparable = plot.filter((row) => row.varianceUnits != null);
   const varianceUnits = sum(comparable, (row) => row.varianceUnits);
   const periodsMet = comparable.filter((row) => row.varianceUnits !== null && row.varianceUnits >= 0).length;
@@ -55,8 +58,8 @@ export function ChartRevenueTarget({
         { value: "show", label: "Show" }, { value: "hide", label: "Hide" },
       ]} onChange={setVisibility} /></>}
       metrics={[
-        ["Revenue", money(hasRevenue ? sum(rows, (row) => row.revenue) : null)],
-        ["Target", money(hasTarget ? sum(rows, (row) => row.target) : null)],
+        ["Revenue", money(hasRevenue ? sum(plot, (row) => row.revenueUnits) / scale : null)],
+        ["Target", money(hasTarget ? sum(plot, (row) => row.targetUnits) / scale : null)],
         ["Variance", signedMinorUnits(comparable.length ? varianceUnits : null), varianceUnits < 0 ? "caution" : varianceUnits > 0 ? "positive" : undefined],
       ]}
       insight={comparable.length > 0 && <><strong>{count(periodsMet)} of {count(comparable.length)} comparable periods</strong> met or exceeded target. Variance uses periods with both values.</>}

@@ -5,6 +5,7 @@ import { Download } from "lucide-react";
 import { Button } from "../button";
 import { ChartChannel, type ChannelPoint } from "../charts/chart-channel";
 import { ChartConversion } from "../charts/chart-conversion";
+import { currencyUnits, sum } from "../charts/chart-frame";
 import { ChartRevenueTarget } from "../charts/chart-revenue-target";
 import { NativeSelect, NativeSelectOption } from "../select";
 import { Empty, Metrics, Panel, Workspace } from "./workspace";
@@ -58,9 +59,8 @@ function summarize(records: readonly AnalyticsRecord[], end: string | undefined,
     acquisition.set(row.channel, mix);
   }
 
-  const summary = { revenue: 0, visits: 0, converted: 0 };
+  const summary = { visits: 0, converted: 0 };
   for (const observation of daily.values()) {
-    summary.revenue += observation.revenue;
     summary.visits += observation.visits;
     summary.converted += observation.converted;
   }
@@ -82,18 +82,16 @@ export function AnalyticsTemplate({ records = demoRecords, locale = "en-US", cur
   const dateFormat = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
   const number = new Intl.NumberFormat(locale);
   const money = new Intl.NumberFormat(locale, { style: "currency", currency });
+  const { scale, decimal, toMinorUnits } = currencyUnits(currency);
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
   const revenueData = dates.map(date => ({ label: dateFormat.format(new Date(date)), revenue: daily.get(date)?.revenue ?? null, target: daily.get(date)?.target ?? null }));
+  const revenue = sum(revenueData, row => row.revenue == null ? null : toMinorUnits(row.revenue)) / scale;
   const conversionData = dates.map(date => ({ label: dateFormat.format(new Date(date)), visits: daily.get(date)?.visits ?? null, converted: daily.get(date)?.converted ?? null }));
 
   function exportReport() {
-    const csvMoney = new Intl.NumberFormat("en-US", {
-      useGrouping: false,
-      maximumFractionDigits: money.resolvedOptions().maximumFractionDigits,
-    });
     const rows = dates.map(date => {
       const row = daily.get(date);
-      return row ? [date, csvMoney.format(row.revenue), csvMoney.format(row.target), row.visits, row.converted].join(",") : `${date},,,,`;
+      return row ? [date, decimal(row.revenue), decimal(row.target), row.visits, row.converted].join(",") : `${date},,,,`;
     });
     onExport([`date,revenue_${currency},target_${currency},visits,converted`, ...rows].join("\r\n"), `analytics-${lastDate}.csv`);
   }
@@ -108,7 +106,7 @@ export function AnalyticsTemplate({ records = demoRecords, locale = "en-US", cur
       <p className="lq-workspace-status" role="status">{dates.length ? `${dates[0]} to ${lastDate} · ${daily.size} of ${days} days recorded` : "No reporting dates available."}</p>
     </Panel>
     <Metrics items={[
-      { label: "Revenue", value: daily.size ? money.format(summary.revenue) : "—" },
+      { label: "Revenue", value: daily.size ? money.format(revenue) : "—" },
       { label: "Visits", value: daily.size ? number.format(summary.visits) : "—" },
       { label: "Converted visits", value: daily.size ? number.format(summary.converted) : "—" },
       { label: "Conversion rate", value: summary.visits > 0 ? percent.format(summary.converted / summary.visits) : "—" },

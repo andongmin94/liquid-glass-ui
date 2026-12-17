@@ -13,7 +13,7 @@ export default function SonnerDemo() {
       action: { label: "Undo", onClick: () => setRecords(previous => previous - 3) },
     });
   }
-  return <div className="grid justify-items-center gap-3">
+  return <div data-lq="" className="grid justify-items-center gap-3">
     <Sonner.Toaster />
     <p role="status" className="rounded-full bg-[var(--lg-surface)] px-3 py-1 text-sm tabular-nums text-[var(--lg-foreground)]">{records ? records + " records imported." : "No records imported."}</p>
     <Button.Button onClick={importRecords}>Import three records</Button.Button>

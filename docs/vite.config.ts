@@ -3,9 +3,10 @@ import press from "fumapress/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
-import { getGeneratedRegistryFiles, getRegistryDocument } from "@liquid-glass/registry/builder";
+import { getComponentDependencies, getGeneratedRegistryFiles, getRegistryDocument } from "@liquid-glass/registry/builder";
 
 export default defineConfig({
+  define: { __COMPONENT_DEPENDENCIES__: JSON.stringify(getComponentDependencies()) },
   environments: {
     // Discover dependencies of lazy demos up front so switching demos never reloads Vite.
     client: { optimizeDeps: { entries: ["src/**/*.tsx"] } },

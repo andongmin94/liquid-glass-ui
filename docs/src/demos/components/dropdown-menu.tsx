@@ -48,7 +48,7 @@ export default function DropdownMenuDemo() {
   }
 
   return (
-    <div className="grid w-full max-w-md min-w-0 gap-4 rounded-[calc(var(--lg-radius)+6px)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-4 [box-shadow:var(--lq-control-shadow)]">
+    <div data-lq="" className="grid w-full max-w-md min-w-0 gap-4 rounded-[calc(var(--lg-radius)+6px)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] text-[var(--lg-foreground)] p-4 [box-shadow:var(--lq-control-shadow)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="m-0 text-base font-semibold">Projects</h3>
         <DropdownMenu.DropdownMenu
@@ -58,7 +58,7 @@ export default function DropdownMenuDemo() {
           <DropdownMenu.DropdownMenuTrigger render={<Button ref={trigger} size="sm" />}>
             <Ellipsis aria-hidden /> Workspace actions
           </DropdownMenu.DropdownMenuTrigger>
-          <DropdownMenu.DropdownMenuContent align="end" className="w-56" finalFocus={() => !openEditorOnClose.current}>
+          <DropdownMenu.DropdownMenuContent align="end" collisionPadding={16} className="w-56" finalFocus={() => !openEditorOnClose.current}>
             <DropdownMenu.DropdownMenuGroup>
               <DropdownMenu.DropdownMenuLabel>{active.name}</DropdownMenu.DropdownMenuLabel>
               <DropdownMenu.DropdownMenuItem onClick={() => { setDraft(active.name); openEditorOnClose.current = true; }}>
@@ -74,7 +74,7 @@ export default function DropdownMenuDemo() {
             }}>Pin project</DropdownMenu.DropdownMenuCheckboxItem>
             <DropdownMenu.DropdownMenuSub>
               <DropdownMenu.DropdownMenuSubTrigger><LayoutGrid className="size-4 shrink-0" aria-hidden /> View</DropdownMenu.DropdownMenuSubTrigger>
-              <DropdownMenu.DropdownMenuSubContent>
+              <DropdownMenu.DropdownMenuSubContent collisionPadding={16}>
                 <DropdownMenu.DropdownMenuRadioGroup value={view} onValueChange={setView}>
                   <DropdownMenu.DropdownMenuRadioItem value="list">List view</DropdownMenu.DropdownMenuRadioItem>
                   <DropdownMenu.DropdownMenuRadioItem value="grid">Grid view</DropdownMenu.DropdownMenuRadioItem>

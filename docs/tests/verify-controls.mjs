@@ -80,4 +80,22 @@ export async function verifyControls(page) {
     await next(kind).press(key);
     await expectSlide(kind, "Second study", direction);
   }
+
+  const focusOn = element => element.and(page.locator(":focus")).waitFor();
+  for (const [name, number] of [["Next", 2], ["Previous", 1]]) {
+    const button = page.getByRole("button", { name, exact: true });
+    await button.press("Enter");
+    await page.getByText(`Page ${number} of 2`, { exact: true }).waitFor();
+    assert.ok(await button.isDisabled());
+    await focusOn(button);
+  }
+
+  const trigger = page.getByLabel("Actions for Release notes");
+  await trigger.press("Shift+F10");
+  await page.getByRole("menuitem", { name: "Rename" }).press("Enter");
+  const editor = page.getByRole("textbox", { name: "Document name" });
+  await focusOn(editor);
+  await editor.fill("Updated notes");
+  await editor.press("Enter");
+  await focusOn(page.getByLabel("Actions for Updated notes"));
 }

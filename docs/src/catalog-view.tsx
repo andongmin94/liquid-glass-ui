@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
-import { catalog, catalogSections, categories, detailUrl, groups, type Category } from "./catalog-data";
+import { catalog, catalogSections, categories, detailUrl, groups, searchRank, type Category } from "./catalog-data";
 
 const featured = {
   components: ["command", "select", "calendar", "button", "slider", "data-table"],
@@ -13,9 +13,9 @@ export function CatalogView({ initialCategory = "components", home = false }: { 
   const [family, setFamily] = useState("");
   const [query, setQuery] = useState("");
   const sections = catalogSections(category);
-  const match = query.trim().toLowerCase();
+  const match = query.trim();
   const subset = sections.find(section => section.title === family)?.items ?? catalog[category];
-  const filtered = subset.filter(item => (item.title + " " + item.description).toLowerCase().includes(match));
+  const filtered = subset.filter(item => searchRank(item, match) >= 0);
   const items = home && !match
     ? featured[category].flatMap(slug => catalog[category].filter(item => item.slug === slug))
     : filtered;

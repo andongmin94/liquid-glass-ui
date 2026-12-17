@@ -7,7 +7,7 @@ import { Button } from "@liquid-glass/registry/components/button";
 export default function BadgeDemo() {
   const [review, setReview] = useState(false);
   const checklist = useId();
-  return <div className="grid max-w-lg justify-items-start gap-3 rounded-[var(--lq-panel-radius)] bg-[var(--lg-surface)] p-4 text-[var(--lg-foreground)]">
+  return <div data-lq="" className="grid max-w-lg justify-items-start gap-3 rounded-[var(--lq-panel-radius)] bg-[var(--lg-surface)] p-4 text-[var(--lg-foreground)]">
     <div className="flex flex-wrap items-center gap-2"><strong>Release notes</strong>
       <Badge variant={review ? "primary" : "outline"} role="status">{review ? "In review" : "Draft"}</Badge>
       <Badge variant="neutral" render={<a href={`#${checklist}`} className="underline underline-offset-2" />}>Review checklist</Badge>

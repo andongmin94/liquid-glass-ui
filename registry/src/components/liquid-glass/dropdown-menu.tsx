@@ -12,7 +12,7 @@ import "./glass-overlay.css";
 
 type DropdownMenuPositionerProps = Pick<
   DropdownMenuPrimitive.Positioner.Props,
-  "align" | "alignOffset" | "side" | "sideOffset"
+  "align" | "alignOffset" | "side" | "sideOffset" | "collisionPadding"
 >;
 
 type DropdownMenuContentProps = DropdownMenuPrimitive.Popup.Props &
@@ -34,6 +34,7 @@ function DropdownMenuContent({
   className,
   align = "start",
   alignOffset = 0,
+  collisionPadding = 8,
   side = "bottom",
   sideOffset = 8,
   ...props
@@ -45,7 +46,7 @@ function DropdownMenuContent({
         dir={direction}
         align={align}
         alignOffset={alignOffset}
-        collisionPadding={8}
+        collisionPadding={collisionPadding}
         className="isolate z-50 outline-none"
         side={side}
         sideOffset={sideOffset}
@@ -227,6 +228,7 @@ function DropdownMenuSubContent({
   className,
   align = "start",
   alignOffset = -4,
+  collisionPadding = 8,
   side = "inline-end",
   sideOffset = 8,
   ...props
@@ -238,7 +240,7 @@ function DropdownMenuSubContent({
         dir={direction}
         align={align}
         alignOffset={alignOffset}
-        collisionPadding={8}
+        collisionPadding={collisionPadding}
         className="isolate z-50 outline-none"
         side={side}
         sideOffset={sideOffset}

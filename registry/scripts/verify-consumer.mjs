@@ -56,12 +56,14 @@ async function verifyConsumer(framework, directory, origin) {
   write(css, hostCss);
   write("src/consumer.tsx", `import { Button } from "./components/liquid-glass/button";
 import { GlassTheme } from "./components/liquid-glass/glass-theme";
+import { PaginationLink } from "./components/liquid-glass/pagination";
 import { ChartRevenueTarget } from "./components/liquid-glass/charts/chart-revenue-target";
 import { SettingsTemplate } from "./components/liquid-glass/templates/template-settings";
 
 export default function Consumer() {
   return <GlassTheme className="my-glass-theme">
     <Button variant="primary">Save</Button>
+    <PaginationLink href="?page=2">2</PaginationLink>
     <ChartRevenueTarget data={[{ label: "Jan", revenue: 1200, target: 1000 }]} />
     <SettingsTemplate />
   </GlassTheme>;
@@ -96,7 +98,7 @@ createRoot(document.getElementById("root")!).render(<Consumer />);`);
   assert.ok(readFileSync(join(directory, "src/components/liquid-glass/button.tsx"), "utf8").trim());
   assert.equal(readFileSync(stylesheet, "utf8"), hostCss);
   appendFileSync(stylesheet, tokens);
-  await add("chart-revenue-target", "template-settings");
+  await add("pagination", "chart-revenue-target", "template-settings");
   assert.equal(readFileSync(stylesheet, "utf8"), hostCss + tokens);
   await run(npm, "run", "build");
   console.log(`${framework} installation, token preservation and build passed.`);

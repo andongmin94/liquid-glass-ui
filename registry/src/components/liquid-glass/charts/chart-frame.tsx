@@ -2,7 +2,7 @@
 
 import { useId, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import {
-  Area, Bar, CartesianGrid, Cell, ComposedChart, Line, ReferenceLine, XAxis, YAxis,
+  Area, Bar, CartesianGrid, Cell, ComposedChart, Line, ReferenceLine, Text, XAxis, YAxis,
 } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartTooltipDetail } from "./chart";
 
@@ -26,6 +26,15 @@ export const budgetStroke = "var(--lq-plot-muted)";
 export function formatNumber(locale: string, options?: Intl.NumberFormatOptions) {
   const number = new Intl.NumberFormat(locale, options);
   return (value: number | null | undefined) => value == null ? "—" : number.format(value);
+}
+
+// Sum the amounts each period displays and exports, including zero- and three-decimal currencies.
+export function currencyUnits(currency: string) {
+  const { maximumFractionDigits } = new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions();
+  const scale = 10 ** (maximumFractionDigits ?? 0);
+  const decimal = new Intl.NumberFormat("en-US", { useGrouping: false, maximumFractionDigits }).format;
+  const toMinorUnits = (amount: number) => Math.round(Number(decimal(amount)) * scale);
+  return { scale, decimal, toMinorUnits };
 }
 
 export function rate(part: number | null | undefined, whole: number | null | undefined) {
@@ -56,15 +65,23 @@ export function ChartSelect<T extends string>({ label, value, items, onChange }:
 }
 
 export function useChartData<T>(data: readonly T[] | undefined, groups: readonly ChartGroup<T>[], label: string) {
-  const [index, setIndex] = useState("0");
-  const selected = groups[Number(index)] ? index : "0";
-  const rows = data ?? groups[Number(selected)]?.data ?? [];
+  const [choice, setChoice] = useState<{ index: number; label: string }>();
+  // Keep the chosen period when refreshed data arrives in a different order.
+  let selected = choice?.index ?? 0;
+  if (choice && groups[selected]?.label !== choice.label) {
+    selected = groups.findIndex(group => group.label === choice.label);
+    if (selected < 0) {
+      setChoice(undefined);
+      selected = 0;
+    }
+  }
+  const rows = data ?? groups[selected]?.data ?? [];
   const selector = data === undefined && groups.length > 1 && (
     <ChartSelect
       label={label}
-      value={selected}
+      value={String(selected)}
       items={groups.map((group, index) => ({ value: String(index), label: group.label }))}
-      onChange={setIndex}
+      onChange={value => setChoice({ index: Number(value), label: groups[Number(value)].label })}
     />
   );
   return { rows, selector };
@@ -135,8 +152,11 @@ type Series = {
 type Reference = { value: number; label?: string; color?: string };
 type LegendItem = { name: string; color: string; indicator?: "dot" | "line" | "dashed" };
 
+const graphemes = new Intl.Segmenter();
 function shorten(value: string, limit: number) {
-  return value.length > limit ? `${value.slice(0, limit - 1)}…` : value;
+  if (value.length <= limit) return value;
+  const parts = Array.from(graphemes.segment(value), part => part.segment);
+  return parts.length > limit ? `${parts.slice(0, limit - 1).join("")}…` : value;
 }
 
 const chartRowKeys = new WeakSet<KeyboardEvent>();
@@ -209,8 +229,12 @@ export function CartesianPlot({
         >
           <CartesianGrid horizontal={!horizontal} vertical={Boolean(horizontal)} stroke={gridStroke} strokeDasharray="3 4" />
           <XAxis {...axes} {...(horizontal ? numericTicks : categoryTicks)} />
-          <YAxis {...axes} {...(horizontal ? categoryTicks : numericTicks)} width={axisWidth} />
-          <ChartTooltip content={<ChartTooltipContent details={tooltipDetails} formatter={(value) => value == null ? "—" : format(value)} />} />
+          <YAxis {...axes} {...(horizontal ? categoryTicks : numericTicks)} width={axisWidth}
+            tick={horizontal ? ({ x, y, payload, className }) => (
+              <Text {...axisText} x={x} y={y} className={className} textAnchor="end" verticalAnchor="middle"
+                width={axisWidth - 12} maxLines={1} breakAll>{payload.value}</Text>
+            ) : axisText} />
+          <ChartTooltip filterNull={false} content={<ChartTooltipContent details={tooltipDetails} formatter={(value) => value == null ? "—" : format(value)} />} />
           {series.map((entry, index) => {
             const color = entry.color ?? palette[index % palette.length];
             if (entry.kind === "line") {
@@ -229,7 +253,8 @@ export function CartesianPlot({
                   stroke={color}
                   strokeWidth={2.5}
                   strokeDasharray={entry.dash}
-                  dot={rows.length === 1 ? { r: 4, fill: color, stroke: "var(--lq-plot-bg)", strokeWidth: 1.5, strokeDasharray: "none" } : false}
+                  dot={rows.length === 1 || rows.some(row => row[entry.key] == null)
+                    ? { r: 4, fill: color, stroke: "var(--lq-plot-bg)", strokeWidth: 1.5, strokeDasharray: "none" } : false}
                   connectNulls={false}
                   isAnimationActive={false}
                 />

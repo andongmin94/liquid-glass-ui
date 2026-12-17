@@ -28,7 +28,7 @@ export default function MenubarDemo() {
     setStatus(`Exported ${document.title}.`);
   }
 
-  return <div className="grid w-full max-w-sm gap-3">
+  return <div data-lq="" className="grid w-full max-w-sm gap-3">
     <Menubar.Menubar aria-label="Document commands">
       <Menubar.MenubarMenu>
         <Menubar.MenubarTrigger>File</Menubar.MenubarTrigger>

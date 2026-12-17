@@ -20,7 +20,7 @@ export default function SelectDemo() {
   const [region, setRegion] = useState("seoul");
 
   return (
-    <div className="grid w-full max-w-sm min-w-0 gap-4 rounded-[calc(var(--lg-radius)+6px)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] p-4 [box-shadow:var(--lq-control-shadow)]">
+    <div data-lq="" className="grid w-full max-w-sm min-w-0 gap-4 rounded-[calc(var(--lg-radius)+6px)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] text-[var(--lg-foreground)] p-4 [box-shadow:var(--lq-control-shadow)]">
       <div className="grid min-w-0 gap-2">
         <label htmlFor={id} className="text-sm font-semibold">Deployment region</label>
         <Select.Select value={region} onValueChange={value => { if (value) setRegion(value); }} items={regions} name="region">

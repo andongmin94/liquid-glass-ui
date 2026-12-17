@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@liquid-glass/registry/components/button";
 import { GlassSurface, GlassTheme, type GlassMode, type GlassTokens } from "@liquid-glass/registry/components/glass-theme";
+import { run } from "./catalog-data";
 import { CopyBlock, MaterialStage } from "./doc-surfaces";
 
 type WorkbenchValues = {
@@ -70,6 +71,30 @@ export default function Workbench({ mode }: { mode: GlassMode }) {
         <CopyBlock text={css} label="Copy theme CSS" />
       </div>
     </div>
-    <section className="detail-section"><h2>Apply the theme</h2><p>Paste the CSS into your styles and use the class on a <code>GlassTheme</code> container. To use your app’s typeface for controls and their menus, set <code>--lg-font-sans</code> on that class.</p><CopyBlock text={'import { GlassTheme } from "@/components/liquid-glass/glass-theme";\n\n<GlassTheme className="my-glass-theme">\n  <YourInterface />\n</GlassTheme>'} /></section>
+    <section className="detail-section">
+      <h2>Apply the theme</h2>
+      <p>In a project set up with shadcn, install Button. It includes GlassTheme.</p>
+      <CopyBlock label="Copy install command" text={run("button")} />
+      <p>Paste the CSS above into your app’s stylesheet. Apply <code>my-glass-theme</code> to the container that should use these tokens.</p>
+      <CopyBlock label="Copy theme example" text={`"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/liquid-glass/button";
+import { GlassTheme } from "@/components/liquid-glass/glass-theme";
+
+export default function Bookmark() {
+  const [saved, setSaved] = useState(false);
+  return (
+    <GlassTheme mode="${mode}" className="my-glass-theme">
+      <Button variant="primary" aria-pressed={saved}
+        complete={saved} completeLabel="Bookmarked"
+        onClick={() => setSaved(value => !value)}>
+        Bookmark
+      </Button>
+    </GlassTheme>
+  );
+}`} />
+      <p>Set <code>--lg-font-sans</code> on the same class to use your app’s typeface for controls and their menus.</p>
+    </section>
   </main>;
 }

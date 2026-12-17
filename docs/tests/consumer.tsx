@@ -26,8 +26,18 @@ function ThemeConsumer() {
 
 function Charts() {
   return <GlassTheme>
-    <ChartReleaseActivity data={[{ release: "1.0", installs: 4, updates: 1 }]} />
+    <ChartReleaseActivity groups={[
+      { label: "Single", data: [{ release: "1.0", installs: 4, updates: 1 }] },
+      { label: "Sparse", data: [
+        { release: "First", installs: 4, updates: 6 },
+        { release: "Quiet", installs: 0, updates: 0 },
+        { release: "Last", installs: 9, updates: 1 },
+      ] },
+    ]} />
     <ChartChannel />
+    <div style={{ paddingInline: 24 }}>
+      <ChartChannel title="Mobile traffic" data={[{ channel: "모바일앱신규사용자추천채널가입이벤트", visits: 40, converted: 5 }]} />
+    </div>
   </GlassTheme>;
 }
 

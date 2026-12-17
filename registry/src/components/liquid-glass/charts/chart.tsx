@@ -5,6 +5,7 @@ import {
   Legend,
   ResponsiveContainer,
   Tooltip,
+  usePlotArea,
   type LegendPayload,
   type TooltipContentProps,
 } from "recharts";
@@ -66,7 +67,7 @@ export function ChartTooltipContent({
   indicator = "dot", nameKey, labelKey, className, details,
 }: ContentProps) {
   const config = React.useContext(ChartContext);
-  const visible = payload?.filter((entry) => entry.type !== "none" && entry.value != null);
+  const visible = payload?.filter((entry) => entry.type !== "none");
   if (!active || !visible?.length) return null;
 
   const labelValue = labelKey
@@ -74,7 +75,7 @@ export function ChartTooltipContent({
     : config[String(label)]?.label ?? label ?? visible[0].name;
   const detailRows = details?.flatMap(({ key, label, format }) => {
     const value = visible[0].payload?.[key];
-    return typeof value === "number" ? [{ key, label, value: format(value) }] : [];
+    return value === null || typeof value === "number" ? [{ key, label, value: value === null ? "—" : format(value) }] : [];
   });
 
   return (
@@ -87,7 +88,7 @@ export function ChartTooltipContent({
           const key = String(nameKey ? entry.payload?.[nameKey] : entry.dataKey ?? entry.name);
           const name = config[key]?.label ?? entry.name ?? key;
           const Icon = config[key]?.icon;
-          const formatted = formatter
+          const formatted = entry.value == null ? "—" : formatter
             ? formatter(entry.value as number, String(entry.name ?? key), entry, index, visible)
             : undefined;
           const color = config[key] ? `var(--color-${key}, var(--lq-plot-first))` : entry.color;
@@ -109,9 +110,17 @@ export function ChartTooltipContent({
 }
 
 export function ChartTooltip(props: React.ComponentProps<typeof Tooltip>) {
+  const plot = usePlotArea();
   return (
     <Tooltip
       isAnimationActive={false}
+      wrapperStyle={plot && {
+        // Recharts can clamp a resized tooltip only if its measured box fits the plot.
+        maxWidth: plot.width,
+        display: "flex",
+        justifyContent: "flex-end",
+        "--lq-tooltip-width": `${plot.x + plot.width}px`,
+      } as React.CSSProperties}
       cursor={{ stroke: "var(--lq-plot-muted)", fill: "var(--lq-plot-line)", fillOpacity: 0.46 }}
       {...props}
       content={props.content ?? <ChartTooltipContent />}

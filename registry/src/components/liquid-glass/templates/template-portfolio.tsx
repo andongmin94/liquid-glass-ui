@@ -52,13 +52,17 @@ function Inquiry({ submitInquiry }: { submitInquiry: NonNullable<PortfolioTempla
   }}>
     <DialogTrigger render={<Button />}>Start a project</DialogTrigger>
     <DialogContent showCloseButton={state !== "saving"}>
-      <DialogHeader><DialogTitle>Tell us about your project</DialogTitle><DialogDescription>Share the context and where you’d like some help.</DialogDescription></DialogHeader>
+      <DialogHeader className="pe-12"><DialogTitle>Tell us about your project</DialogTitle><DialogDescription>Share the context and where you’d like some help.</DialogDescription></DialogHeader>
       <form className="lq-template-dialog-form" onSubmit={send}>
-        <label className="lq-template-dialog-field"><span>Name</span><Input autoComplete="name" pattern=".*\S.*" required disabled={state === "saving" || state === "sent"} value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
-        <label className="lq-template-dialog-field"><span>Email</span><Input autoComplete="email" type="email" required disabled={state === "saving" || state === "sent"} value={draft.email} onChange={event => setDraft({ ...draft, email: event.target.value })} /></label>
-        <label className="lq-template-dialog-field"><span>Project brief</span><Textarea required rows={4} disabled={state === "saving" || state === "sent"} value={draft.brief} onChange={event => setDraft({ ...draft, brief: event.target.value })} /></label>
-        <p role="status" className="lq-template-dialog-error" style={state === "sent" ? { color: "var(--lg-foreground)" } : undefined}>{state === "sent" ? "Inquiry received." : state === "error" ? "The inquiry could not be sent. Please try again." : ""}</p>
-        <div className="lq-template-dialog-footer"><DialogClose render={<Button variant="outline" disabled={state === "saving"} />}>{state === "sent" ? "Close" : "Cancel"}</DialogClose><Button type="submit" loading={state === "saving"} loadingLabel="Sending…" complete={state === "sent"} completeLabel="Inquiry sent" disabled={state === "saving" || state === "sent"}>Send inquiry</Button></div>
+        <label className="lq-template-dialog-field"><span>Name</span><Input autoComplete="name" pattern=".*\S.*" required readOnly={state === "saving" || state === "sent"} value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
+        <label className="lq-template-dialog-field"><span>Email</span><Input autoComplete="email" type="email" required readOnly={state === "saving" || state === "sent"} value={draft.email} onChange={event => setDraft({ ...draft, email: event.target.value })} /></label>
+        <label className="lq-template-dialog-field"><span>Project brief</span><Textarea required rows={4} readOnly={state === "saving" || state === "sent"} value={draft.brief} onChange={event => {
+          const brief = event.currentTarget.value;
+          event.currentTarget.setCustomValidity(brief && !brief.trim() ? "Describe your project before sending." : "");
+          setDraft({ ...draft, brief });
+        }} /></label>
+        <p role="status" className="lq-template-dialog-error" style={state === "sent" ? { color: "var(--lg-foreground)" } : undefined}>{state === "sent" ? "Inquiry received." : state === "error" ? "Send failed. Try again." : ""}</p>
+        <div className="lq-template-dialog-footer"><DialogClose render={<Button variant="outline" disabled={state === "saving"} />}>{state === "sent" ? "Close" : "Cancel"}</DialogClose><Button type="submit" loading={state === "saving"} loadingLabel="Sending…" complete={state === "sent"} completeLabel="Inquiry sent" aria-disabled={state === "sent"}>Send inquiry</Button></div>
       </form>
     </DialogContent>
   </Dialog>;

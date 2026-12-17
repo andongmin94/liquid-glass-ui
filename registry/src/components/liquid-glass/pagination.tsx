@@ -42,6 +42,7 @@ function PaginationLink({
   className,
   isActive = false,
   "aria-disabled": ariaDisabled,
+  href,
   onClick,
   tabIndex,
   ...props
@@ -51,6 +52,9 @@ function PaginationLink({
     <a
       aria-current={isActive ? "page" : undefined}
       aria-disabled={ariaDisabled}
+      role={disabled ? "link" : undefined}
+      href={disabled ? undefined : href}
+      onClick={disabled ? undefined : onClick}
       tabIndex={tabIndex ?? (disabled ? -1 : undefined)}
       data-lq="" data-slot="pagination-link"
       data-active={isActive || undefined}
@@ -61,10 +65,6 @@ function PaginationLink({
           : "border-transparent bg-transparent text-[var(--lg-foreground)] not-aria-disabled:hover:bg-[var(--lq-soft)]",
         className,
       )}
-      onClick={event => {
-        if (disabled) event.preventDefault();
-        else onClick?.(event);
-      }}
       {...props}
     />
   );

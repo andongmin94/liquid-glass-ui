@@ -13,7 +13,7 @@ export default function ButtonDemo() {
     const timer = window.setTimeout(() => setStatus("saved"), 850);
     return () => window.clearTimeout(timer);
   }, [status]);
-  return <div className="grid gap-3">
+  return <div data-lq="" className="grid gap-3">
     <div className="flex flex-wrap items-center gap-3">
       <Button.Button variant="primary" loading={status === "saving"} loadingLabel="Saving changes…" complete={status === "saved"} completeLabel="Changes saved" onClick={() => setStatus("saving")}>Save changes</Button.Button>
       <Button.Button variant="outline" disabled={status === "saving"} onClick={() => setStatus("idle")}>Reset</Button.Button>

@@ -13,7 +13,7 @@ type Section = keyof typeof sections;
 export default function NavigationMenuDemo() {
   const viewId = useId();
   const [section, setSection] = useState<Section>("Overview");
-  return <div className="mx-auto grid w-full max-w-md gap-3">
+  return <div data-lq="" className="mx-auto grid w-full max-w-md gap-3">
     <NavigationMenu.NavigationMenu aria-label="Studio navigation">
       <NavigationMenu.NavigationMenuList>
         <NavigationMenu.NavigationMenuItem>

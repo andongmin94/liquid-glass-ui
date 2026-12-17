@@ -15,7 +15,7 @@ export default function BreadcrumbDemo() {
   const view = views[location];
   const next = views[location + 1];
 
-  return <div className="mx-auto grid w-full max-w-md gap-3">
+  return <div data-lq="" className="mx-auto grid w-full max-w-md gap-3">
     <Breadcrumb aria-label="Workspace breadcrumb"><BreadcrumbList>
       {views.slice(0, location + 1).map(({ label }, index) => <Fragment key={label}>
         {index > 0 && <BreadcrumbSeparator />}
