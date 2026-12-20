@@ -32,7 +32,7 @@
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.6",
     "fumapress": "2.1.0",
     "glisse": "1.0.2",
-    "lucide-react": "^1.93.0",
+    "lucide-react": "^1.94.0",
     "pretendard": "1.3.9",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -49,6 +49,6 @@
     "tailwindcss": "4.3.5",
     "typescript": "^7.0.2",
     "vite": "8.4.4",
-    "wrangler": "4.173.1"
+    "wrangler": "4.175.0"
   }
 }
