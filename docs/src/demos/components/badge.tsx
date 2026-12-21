@@ -19,7 +19,13 @@ export default function BadgeDemo() {
         </Badge>
         <Badge
           variant="neutral"
-          render={<a href={`#${checklist}`} className="underline underline-offset-2" />}
+          render={
+            <a
+              aria-label="Review checklist"
+              href={`#${checklist}`}
+              className="underline underline-offset-2"
+            />
+          }
         >
           Review checklist
         </Badge>

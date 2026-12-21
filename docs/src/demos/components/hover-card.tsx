@@ -15,6 +15,7 @@ export default function HoverCardDemo() {
           <HoverCard.HoverCardTrigger
             render={
               <a
+                aria-label="Jules Patel"
                 href={`#${profile}`}
                 className="font-semibold text-[var(--lg-accent)] underline underline-offset-4"
                 onClick={() => setRevealed(true)}

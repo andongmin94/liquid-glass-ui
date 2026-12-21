@@ -1,0 +1,7 @@
+{
+  "name": "@liquid-glass-ui",
+  "homepage": "https://liquid-glass-ui.andongmin.com",
+  "url": "https://liquid-glass-ui.andongmin.com/r/{name}.json",
+  "description": "Scoped liquid glass components, accessible controls, typed charts and interactive templates for React, built with Glisse and Base UI.",
+  "logo": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'><rect x='2' y='2' width='60' height='60' rx='18' fill='#154C49'/><path d='M32 10C24 21 16 29 16 38a16 16 0 0 0 32 0c0-9-8-17-16-28Z' fill='#A8F5D7'/><path d='M23 38a9 9 0 0 0 9 9' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>"
+}

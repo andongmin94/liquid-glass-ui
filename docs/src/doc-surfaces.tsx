@@ -66,7 +66,7 @@ export function CopyBlock({ text, label = "Copy code" }: { text: string; label?:
 
   return (
     <div className="copy-block">
-      <pre>
+      <pre tabIndex={0}>
         <code>{text}</code>
       </pre>
       <button

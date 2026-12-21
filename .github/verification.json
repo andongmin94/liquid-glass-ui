@@ -1,0 +1,16 @@
+{
+  "home": "/",
+  "component": "/components/{slug}",
+  "chart": "/charts/{slug}",
+  "template": "/templates/{name}",
+  "aliases": {},
+  "demo": ".item-stage .demo-scope",
+  "ready": ".item-stage .demo-scope > :not(.demo-message)",
+  "generated": [
+    "registry/registry.json",
+    "registry/public/r"
+  ],
+  "dialog": "Edit workspace",
+  "chartPreview": ".item-stage .demo-scope",
+  "templateReady": "iframe[src]"
+}

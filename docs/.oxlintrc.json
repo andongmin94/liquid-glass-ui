@@ -1,0 +1,53 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "unicorn", "typescript", "oxc", "jsx-a11y"],
+  "ignorePatterns": ["node_modules/**"],
+  "rules": {
+    "jsx-a11y/label-has-associated-control": [
+      "warn",
+      {
+        "controlComponents": [
+          "Switch.Switch",
+          "RadioGroup.RadioGroupItem",
+          "Checkbox.Checkbox",
+          "Switch",
+          "Checkbox",
+          "RadioGroupItem"
+        ],
+        "depth": 6
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/catalog-view.tsx",
+        "src/doc-surfaces.tsx",
+        "src/home.tsx",
+        "src/site.tsx",
+        "src/demos/components/alert.tsx",
+        "src/demos/components/avatar.tsx",
+        "src/demos/components/badge.tsx",
+        "src/demos/components/button.tsx",
+        "src/demos/components/command.tsx",
+        "src/demos/components/context-menu.tsx",
+        "src/demos/components/drawer.tsx",
+        "src/demos/components/dropdown-menu.tsx",
+        "src/demos/components/menubar.tsx",
+        "src/demos/components/navigation-menu.tsx",
+        "src/demos/components/pagination.tsx",
+        "src/demos/components/skeleton.tsx",
+        "src/demos/components/sonner.tsx"
+      ],
+      "rules": {
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    },
+    {
+      "files": ["src/doc-surfaces.tsx"],
+      "rules": {
+        "jsx-a11y/no-noninteractive-tabindex": "off"
+      }
+    }
+  ]
+}

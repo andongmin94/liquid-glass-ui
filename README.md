@@ -137,7 +137,7 @@ npm audit --audit-level=high
 
 The consumer check installs a button, pagination, a chart and a settings page into fresh Vite and Next.js apps. It verifies that installation preserves custom tokens before building both apps.
 
-Select `comprehensive` in **Actions → Verify → Run workflow** for nine Ubuntu jobs. Alongside the main check, five documentation jobs cover desktop light, mobile dark, Chromium reflow at 320px, Firefox desktop and WebKit mobile. Three jobs install every registry item independently in Vite and Next.js. See [verify.sh](.github/verify.sh) for the commands. To run one installation shard locally after building the registry, use `npm run consumer:verify --prefix registry -- --shard=1/3`.
+Select `comprehensive` in **Actions → Verify → Run workflow** for nine Ubuntu jobs. Alongside the main check, five documentation jobs cover desktop light, mobile dark, Chromium reflow at 320px, Firefox desktop and WebKit mobile. Three jobs install every registry item independently in Vite and Next.js. See [verify.sh](.github/verify.sh) for the commands. To run one installation shard locally after building the registry, use `npm run independent:verify --prefix registry -- --shard=1/3`.
 
 The [Published registry workflow](.github/workflows/verify-published-registry.yml) waits up to ten minutes for the deployed commit and home page modules. It compares three registry responses with the local build and checks Popover in mobile Chromium. Run `npm run test:smoke --prefix docs` after building locally, or set `DOCS_TEST_URL` to the URL of a running preview.
 
@@ -153,4 +153,4 @@ Cloudflare Workers serves `docs/dist/public/` on `liquid-glass-ui.andongmin.com`
 
 Each push to `main` triggers Cloudflare Workers Builds. It runs `npm run build` from the repository root with Node.js 24, then publishes the site and registry with `npm run deploy:cloudflare`. The Cloudflare check on the GitHub commit links to the build log.
 
-The project uses the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for Glisse and adapted shadcn and reference code.
+The project uses the [MIT license](LICENSE). See [third-party notices](registry/THIRD_PARTY_NOTICES.md) for Glisse and adapted shadcn and reference code.

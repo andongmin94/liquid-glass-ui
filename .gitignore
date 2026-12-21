@@ -8,4 +8,6 @@ public/r/
 registry/public/r/
 registry.json
 *.log
+docs/test-results/
+docs/playwright-report/
 .DS_Store

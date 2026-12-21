@@ -18,7 +18,9 @@ export default function PopoverDemo() {
         <label className="flex items-center justify-between gap-3 text-sm">
           Daily digest <Switch.Switch checked={digest} onCheckedChange={setDigest} />
         </label>
-        <Popover.PopoverClose render={<Button.Button variant="outline" render={<button />} />}>
+        <Popover.PopoverClose
+          render={<Button.Button variant="outline" render={<button aria-label="Done" />} />}
+        >
           Done
         </Popover.PopoverClose>
       </Popover.PopoverContent>

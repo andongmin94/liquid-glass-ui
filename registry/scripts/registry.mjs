@@ -99,7 +99,7 @@ function collectItem(entry, origin, { byPath, blocks, versions }) {
       path,
       target: `@components/liquid-glass/${path}`,
       type: "registry:file",
-      content: readFileSync(join(root, "..", path), "utf8"),
+      content: readFileSync(join(root, path), "utf8"),
     });
   }
   // Recharts declares react-is as a peer and its version should match React.

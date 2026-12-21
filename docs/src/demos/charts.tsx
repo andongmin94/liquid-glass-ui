@@ -3,8 +3,8 @@ import type { ComponentType } from "react";
 type ChartDemo = { Demo: ComponentType; code: string; options: string };
 type ChartDemoOptions = Omit<ChartDemo, "Demo"> & { load: () => Promise<ComponentType> };
 
-function lazyDemo({ load, ...metadata }: ChartDemoOptions): () => Promise<ChartDemo> {
-  return async () => ({ ...metadata, Demo: await load() });
+function lazyDemo({ load, ...metadata }: ChartDemoOptions) {
+  return Object.assign(async () => ({ ...metadata, Demo: await load() }), metadata);
 }
 
 function example(slug: string, component: string, point: string, rows: string, extra = "") {
@@ -21,7 +21,7 @@ export function Example() {
 }`;
 }
 
-export const chartDemoLoaders: Record<string, () => Promise<ChartDemo>> = {
+export const chartDemoLoaders: Record<string, ReturnType<typeof lazyDemo>> = {
   chart: lazyDemo({
     load: () => import("./chart-preview").then(({ ChartPrimitiveDemo }) => ChartPrimitiveDemo),
     options:
