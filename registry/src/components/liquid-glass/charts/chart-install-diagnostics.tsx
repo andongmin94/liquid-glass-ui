@@ -62,18 +62,19 @@ export function ChartInstallDiagnostics({
     (current, stage) => (!current || stage.durationMs > current.durationMs ? stage : current),
     undefined,
   );
+  const plot = [];
   let elapsed = 0;
-  const plot = rows.map(({ stage, durationMs }) => {
+  for (const { stage, durationMs } of rows) {
     const offset = elapsed;
     elapsed += durationMs;
-    return {
+    plot.push({
       label: stage,
       offset: offset / scale,
       duration: durationMs / scale,
       elapsed: elapsed / scale,
       share: rate(durationMs, total),
-    };
-  });
+    });
+  }
 
   return (
     <ChartFrame

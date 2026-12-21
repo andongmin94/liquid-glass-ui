@@ -53,7 +53,11 @@ export function GlassTheme({
   ...props
 }: GlassThemeProps) {
   const source = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const attach = useCallback((element: HTMLDivElement | null) => {
+    source.current = element;
+    setTarget(element?.ownerDocument.body ?? null);
+  }, []);
   const [portal, setPortal] = useState<HTMLDivElement | null>(null);
   const inheritedPortal = useGlassPortal();
   const inheritedDirection = useDirection();
@@ -61,7 +65,6 @@ export function GlassTheme({
   const direction = dir === "rtl" || dir === "ltr" ? dir : sourceDirection;
 
   useImperativeHandle(ref, () => source.current!, []);
-  useEffect(() => setMounted(true), []);
 
   const syncScope = useCallback(() => {
     const scope = source.current;
@@ -88,7 +91,7 @@ export function GlassTheme({
     }
     if (portal.style.getPropertyValue("--lq-source-font") !== fontFamily) {
       portal.style.setProperty("--lq-source-font", fontFamily);
-      portal.style.fontFamily = "var(--lq-source-font)";
+      portal.style.setProperty("font-family", "var(--lq-source-font)");
     }
   }, [portal]);
 
@@ -127,7 +130,7 @@ export function GlassTheme({
       <PortalContext.Provider value={portal ?? inheritedPortal}>
         <div
           {...props}
-          ref={source}
+          ref={attach}
           className={className}
           dir={dir}
           data-lq-theme={mode}
@@ -135,8 +138,7 @@ export function GlassTheme({
         >
           {children}
         </div>
-        {mounted &&
-          source.current &&
+        {target &&
           createPortal(
             <div
               className={className}
@@ -145,7 +147,7 @@ export function GlassTheme({
               dir={direction}
               ref={setPortal}
             />,
-            source.current.ownerDocument.body,
+            target,
           )}
       </PortalContext.Provider>
     </DirectionProvider>

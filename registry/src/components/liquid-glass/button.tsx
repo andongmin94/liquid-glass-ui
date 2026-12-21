@@ -124,7 +124,6 @@ function Button({
       }
       onClick?.(event);
     },
-    ref,
   };
   // The rendered element's capture handler runs before Button's own handler.
   const renderedButton =
@@ -135,6 +134,7 @@ function Button({
       : render;
   return render ? (
     <ButtonPrimitive
+      ref={ref}
       {...buttonProps}
       {...tactilePress(props)}
       render={renderedButton}
@@ -144,7 +144,7 @@ function Button({
       {content}
     </ButtonPrimitive>
   ) : (
-    <GlassButton variant={variant === "primary" ? "filled" : "glass"} {...buttonProps}>
+    <GlassButton ref={ref} variant={variant === "primary" ? "filled" : "glass"} {...buttonProps}>
       {content}
     </GlassButton>
   );

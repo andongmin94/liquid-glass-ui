@@ -40,10 +40,10 @@ function Switch({
 }: SwitchProps) {
   const gesture = React.useRef<SwitchDrag | null>(null);
   const dragRelease = React.useRef<{ x: number; y: number } | null>(null);
-  const pointer = tactilePress<HTMLInputElement>({
-    ...props,
+  const press = tactilePress<HTMLInputElement>(props);
+  const pointer: React.InputHTMLAttributes<HTMLInputElement> = {
     onPointerDown(event) {
-      props.onPointerDown?.(event);
+      press.onPointerDown?.(event);
       const input = event.currentTarget;
       if (
         readOnly ||
@@ -68,7 +68,7 @@ function Switch({
       };
     },
     onPointerMove(event) {
-      props.onPointerMove?.(event);
+      press.onPointerMove?.(event);
       const drag = gesture.current;
       if (event.defaultPrevented || !drag || drag.pointer !== event.pointerId) return;
       if (readOnly) return clearDrag(event);
@@ -87,7 +87,7 @@ function Switch({
       track.style.setProperty("--lq-switch-amount", `${amount * 100}%`);
     },
     onPointerUp(event) {
-      props.onPointerUp?.(event);
+      press.onPointerUp?.(event);
       const drag = gesture.current;
       if (!drag || drag.pointer !== event.pointerId) return;
       const input = event.currentTarget;
@@ -100,17 +100,17 @@ function Switch({
     },
     onPointerCancel(event) {
       clearDrag(event);
-      props.onPointerCancel?.(event);
+      press.onPointerCancel?.(event);
     },
     onPointerLeave(event) {
       if (!gesture.current?.dragging) clearDrag(event);
-      props.onPointerLeave?.(event);
+      press.onPointerLeave?.(event);
     },
     onLostPointerCapture(event) {
       clearDrag(event);
-      props.onLostPointerCapture?.(event);
+      press.onLostPointerCapture?.(event);
     },
-  });
+  };
 
   function clearDrag(event: React.PointerEvent<HTMLInputElement>) {
     if (gesture.current?.pointer !== event.pointerId) return;
