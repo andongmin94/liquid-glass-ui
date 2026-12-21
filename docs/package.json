@@ -32,7 +32,7 @@
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.6",
     "fumapress": "2.1.0",
     "glisse": "1.0.2",
-    "lucide-react": "^1.93.0",
+    "lucide-react": "^1.94.0",
     "pretendard": "1.3.9",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -40,7 +40,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -51,9 +51,9 @@
     "oxlint": "1.98.0",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.16",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "8.4.4",
-    "wrangler": "4.173.1"
+    "wrangler": "4.176.0"
   },
   "engines": {
     "node": ">=24"

@@ -32,9 +32,9 @@
     "embla-carousel-react": "8.6.0",
     "glisse": "1.0.2",
     "input-otp": "1.5.0",
-    "lucide-react": "^1.93.0",
+    "lucide-react": "^1.94.0",
     "react-is": "19.3.1",
-    "react-resizable-panels": "4.27.4",
+    "react-resizable-panels": "4.27.5",
     "recharts": "3.11.3",
     "sonner": "2.0.8",
     "tailwind-merge": "3.7.3"
@@ -50,7 +50,7 @@
     "react-dom": "19.3.1",
     "shadcn": "4.24.1",
     "tsx": "4.23.16",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "react": "^19.0.0",
