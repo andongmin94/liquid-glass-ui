@@ -12,5 +12,8 @@
   ],
   "dialog": "Edit workspace",
   "chartPreview": ".item-stage .demo-scope",
-  "templateReady": "iframe[src]"
+  "templateReady": "iframe[src]",
+  "mobileReady": {
+    "sidebar": "[data-slot=\"sidebar-trigger\"][aria-expanded=\"false\"]"
+  }
 }
