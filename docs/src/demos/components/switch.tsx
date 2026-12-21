@@ -11,9 +11,15 @@ export default function SwitchDemo() {
       <label className="flex items-center justify-between gap-5">
         <span className="grid gap-1">
           <span className="font-semibold">Background sync</span>
-          <span className="text-sm text-[var(--lg-muted)]">{enabled ? "Updates arrive automatically." : "Updates are paused."}</span>
+          <span className="text-sm text-[var(--lg-muted)]">
+            {enabled ? "Updates arrive automatically." : "Updates are paused."}
+          </span>
         </span>
-        <Switch.Switch aria-label="Background sync" checked={enabled} onCheckedChange={setEnabled} />
+        <Switch.Switch
+          aria-label="Background sync"
+          checked={enabled}
+          onCheckedChange={setEnabled}
+        />
       </label>
     </GlassSurface>
   );

@@ -16,8 +16,7 @@ type RadioGroupContextValue = {
 
 const RadioGroupContext = React.createContext<RadioGroupContextValue | null>(null);
 
-interface RadioGroupProps
-  extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> {
+interface RadioGroupProps extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> {
   defaultValue?: string;
   disabled?: boolean;
   name?: string;
@@ -44,18 +43,21 @@ function RadioGroup({
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
   const currentValue = value ?? uncontrolledValue;
   const groupRef = React.useRef<HTMLDivElement>(null);
-  const setRef = React.useCallback((node: HTMLDivElement | null) => {
-    groupRef.current = node;
-    const cleanup = typeof ref === "function" ? ref(node) : undefined;
-    if (ref && typeof ref !== "function") ref.current = node;
+  const setRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      groupRef.current = node;
+      const cleanup = typeof ref === "function" ? ref(node) : undefined;
+      if (ref && typeof ref !== "function") ref.current = node;
 
-    return () => {
-      groupRef.current = null;
-      if (typeof cleanup === "function") cleanup();
-      else if (typeof ref === "function") ref(null);
-      else if (ref) ref.current = null;
-    };
-  }, [ref]);
+      return () => {
+        groupRef.current = null;
+        if (typeof cleanup === "function") cleanup();
+        else if (typeof ref === "function") ref(null);
+        else if (ref) ref.current = null;
+      };
+    },
+    [ref],
+  );
 
   React.useEffect(() => {
     if (value !== undefined) return;
@@ -102,7 +104,8 @@ function RadioGroup({
         aria-orientation={orientation}
         aria-required={required || undefined}
         aria-disabled={disabled || undefined}
-        data-lq="" data-slot="radio-group"
+        data-lq=""
+        data-slot="radio-group"
         data-orientation={orientation}
         className={cn(
           "flex gap-3",
@@ -117,11 +120,10 @@ function RadioGroup({
   );
 }
 
-interface RadioGroupItemProps
-  extends Omit<
-    React.ComponentProps<"input">,
-    "checked" | "defaultChecked" | "name" | "onChange" | "size" | "type"
-  > {
+interface RadioGroupItemProps extends Omit<
+  React.ComponentProps<"input">,
+  "checked" | "defaultChecked" | "name" | "onChange" | "size" | "type"
+> {
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
   value: string;
 }
@@ -145,12 +147,14 @@ function RadioGroupItem({
 
   return (
     <span
-      data-lq="" data-slot="radio-group-item-root"
+      data-lq=""
+      data-slot="radio-group-item-root"
       className={cn("relative inline-flex size-5 shrink-0 align-middle", className)}
     >
       <input
         type="radio"
-        data-lq="" data-slot="radio-group-item"
+        data-lq=""
+        data-slot="radio-group-item"
         className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer appearance-none rounded-full opacity-0 disabled:cursor-not-allowed"
         name={context.name}
         value={value}

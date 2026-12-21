@@ -34,7 +34,11 @@ const catalogPages: WakuPlugin = {
     createPages({ createPage }) {
       for (const path of [...documentPaths, "/404"]) {
         const { title, description } = pageFor(path);
-        createPage({ path, component: CatalogPage, data: { title, description, noindex: path === "/404" } });
+        createPage({
+          path,
+          component: CatalogPage,
+          data: { title, description, noindex: path === "/404" },
+        });
       }
     },
   },
@@ -58,7 +62,9 @@ export default createPress({ files: [] }, { mode: "force-static" })
             <script dangerouslySetInnerHTML={{ __html: themeScript }} />
             <link rel="icon" type="image/png" href="/glass-mark.png" />
           </head>
-          <body><div id="root">{children}</div></body>
+          <body>
+            <div id="root">{children}</div>
+          </body>
         </html>
       ),
     },

@@ -37,34 +37,53 @@ function ContextMenu({ dir, onOpenChange, onOpenChangeComplete, ...props }: Cont
   const trigger = useRef<HTMLElement | null>(null);
   const [restoreEscapeFocus, setRestoreEscapeFocus] = useState(false);
 
-  const menu = <EscapeFocusContext.Provider value={restoreEscapeFocus ? trigger : undefined}>
-    <ContextMenuPrimitive.Root {...props} onOpenChange={(open, details) => {
-      onOpenChange?.(open, details);
-      if (details.isCanceled) return;
+  const menu = (
+    <EscapeFocusContext.Provider value={restoreEscapeFocus ? trigger : undefined}>
+      <ContextMenuPrimitive.Root
+        {...props}
+        onOpenChange={(open, details) => {
+          onOpenChange?.(open, details);
+          if (details.isCanceled) return;
 
-      if (open) {
-        const target = details.event.target;
-        trigger.current = target instanceof Element
-          ? target.closest<HTMLElement>('[data-slot="context-menu-trigger"]') : null;
-        setRestoreEscapeFocus(false);
-      } else if (details.reason === "escape-key") {
-        const target = trigger.current;
-        // Touch opens on a virtual anchor and can leave the document body focused.
-        const doc = target?.ownerDocument;
-        if (target?.isConnected && (target.tabIndex >= 0 || target.hasAttribute("tabindex")) && doc?.activeElement === doc?.body) {
-          setRestoreEscapeFocus(true);
-        }
-      }
-    }} onOpenChangeComplete={(open) => {
-      onOpenChangeComplete?.(open);
-      if (!open) setRestoreEscapeFocus(false);
-    }} />
-  </EscapeFocusContext.Provider>;
+          if (open) {
+            const target = details.event.target;
+            trigger.current =
+              target instanceof Element
+                ? target.closest<HTMLElement>('[data-slot="context-menu-trigger"]')
+                : null;
+            setRestoreEscapeFocus(false);
+          } else if (details.reason === "escape-key") {
+            const target = trigger.current;
+            // Touch opens on a virtual anchor and can leave the document body focused.
+            const doc = target?.ownerDocument;
+            if (
+              target?.isConnected &&
+              (target.tabIndex >= 0 || target.hasAttribute("tabindex")) &&
+              doc?.activeElement === doc?.body
+            ) {
+              setRestoreEscapeFocus(true);
+            }
+          }
+        }}
+        onOpenChangeComplete={(open) => {
+          onOpenChangeComplete?.(open);
+          if (!open) setRestoreEscapeFocus(false);
+        }}
+      />
+    </EscapeFocusContext.Provider>
+  );
   return dir ? <DirectionProvider direction={dir}>{menu}</DirectionProvider> : menu;
 }
 
 function ContextMenuPortal(props: ContextMenuPrimitive.Portal.Props) {
-  return <ContextMenuPrimitive.Portal container={useGlassPortal()} data-lq="" data-slot="context-menu-portal" {...props} />;
+  return (
+    <ContextMenuPrimitive.Portal
+      container={useGlassPortal()}
+      data-lq=""
+      data-slot="context-menu-portal"
+      {...props}
+    />
+  );
 }
 
 function ContextMenuTrigger({
@@ -74,8 +93,10 @@ function ContextMenuTrigger({
 }: ContextMenuPrimitive.Trigger.Props) {
   return (
     <ContextMenuPrimitive.Trigger
-      data-lq="" data-slot="context-menu-trigger"
-      {...props} {...tactilePress(props)}
+      data-lq=""
+      data-slot="context-menu-trigger"
+      {...props}
+      {...tactilePress(props)}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (
@@ -103,7 +124,10 @@ function ContextMenuTrigger({
         if (!target.dispatchEvent(menuEvent)) event.preventDefault();
       }}
       className={(state) =>
-        cn("select-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--lg-focus)]", typeof className === "function" ? className(state) : className)
+        cn(
+          "select-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--lg-focus)]",
+          typeof className === "function" ? className(state) : className,
+        )
       }
     />
   );
@@ -147,7 +171,9 @@ function ContextMenuContent({
       >
         <ContextMenuPrimitive.Popup
           dir={direction}
-          data-lq="" data-lq-overlay="" data-slot="context-menu-content"
+          data-lq=""
+          data-lq-overlay=""
+          data-slot="context-menu-content"
           render={<Glass />}
           finalFocus={finalFocus ?? escapeFocus}
           {...props}
@@ -176,7 +202,8 @@ function ContextMenuLabel({
 }: ContextMenuPrimitive.GroupLabel.Props & { inset?: boolean }) {
   return (
     <ContextMenuPrimitive.GroupLabel
-      data-lq="" data-slot="context-menu-label"
+      data-lq=""
+      data-slot="context-menu-label"
       data-inset={inset}
       {...props}
       className={(state) =>
@@ -200,10 +227,13 @@ function ContextMenuItem({
 }) {
   return (
     <ContextMenuPrimitive.Item
-      data-lq="" data-lq-option="" data-slot="context-menu-item"
+      data-lq=""
+      data-lq-option=""
+      data-slot="context-menu-item"
       data-inset={inset}
       data-variant={variant}
-      {...props} {...tactilePress(props)}
+      {...props}
+      {...tactilePress(props)}
       className={(state) =>
         cn(
           "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] px-2.5 py-2 text-sm outline-none select-none data-[inset=true]:ps-8 data-[variant=destructive]:text-[var(--lg-danger)] data-disabled:pointer-events-none data-disabled:opacity-50",
@@ -215,9 +245,11 @@ function ContextMenuItem({
 }
 
 function ContextMenuSub(props: ContextMenuPrimitive.SubmenuRoot.Props) {
-  return <EscapeFocusContext.Provider value={undefined}>
-    <ContextMenuPrimitive.SubmenuRoot data-lq="" data-slot="context-menu-sub" {...props} />
-  </EscapeFocusContext.Provider>;
+  return (
+    <EscapeFocusContext.Provider value={undefined}>
+      <ContextMenuPrimitive.SubmenuRoot data-lq="" data-slot="context-menu-sub" {...props} />
+    </EscapeFocusContext.Provider>
+  );
 }
 
 function ContextMenuSubTrigger({
@@ -228,9 +260,12 @@ function ContextMenuSubTrigger({
 }: ContextMenuPrimitive.SubmenuTrigger.Props & { inset?: boolean }) {
   return (
     <ContextMenuPrimitive.SubmenuTrigger
-      data-lq="" data-lq-option="" data-slot="context-menu-sub-trigger"
+      data-lq=""
+      data-lq-option=""
+      data-slot="context-menu-sub-trigger"
       data-inset={inset}
-      {...props} {...tactilePress(props)}
+      {...props}
+      {...tactilePress(props)}
       className={(state) =>
         cn(
           "flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] px-2.5 py-2 text-sm outline-none select-none data-[inset=true]:ps-8",
@@ -239,7 +274,18 @@ function ContextMenuSubTrigger({
       }
     >
       {children}
-      <svg aria-hidden="true" className="ms-auto size-4 shrink-0 text-[var(--lg-muted)] rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
+      <svg
+        aria-hidden="true"
+        className="ms-auto size-4 shrink-0 text-[var(--lg-muted)] rtl:rotate-180"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m9 5 7 7-7 7" />
+      </svg>
     </ContextMenuPrimitive.SubmenuTrigger>
   );
 }
@@ -247,12 +293,11 @@ function ContextMenuSubTrigger({
 function ContextMenuSubContent({ className, ...props }: ContextMenuContentProps) {
   return (
     <ContextMenuContent
-      data-lq="" data-slot="context-menu-sub-content"
+      data-lq=""
+      data-slot="context-menu-sub-content"
       sideOffset={8}
       {...props}
-      className={(state) =>
-        cn(typeof className === "function" ? className(state) : className)
-      }
+      className={(state) => cn(typeof className === "function" ? className(state) : className)}
     />
   );
 }
@@ -265,9 +310,12 @@ function ContextMenuCheckboxItem({
 }: ContextMenuPrimitive.CheckboxItem.Props) {
   return (
     <ContextMenuPrimitive.CheckboxItem
-      data-lq="" data-lq-option="" data-slot="context-menu-checkbox-item"
+      data-lq=""
+      data-lq-option=""
+      data-slot="context-menu-checkbox-item"
       closeOnClick={closeOnClick}
-      {...props} {...tactilePress(props)}
+      {...props}
+      {...tactilePress(props)}
       className={(state) =>
         cn(
           "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] py-2 pe-2.5 ps-8 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50",
@@ -277,7 +325,19 @@ function ContextMenuCheckboxItem({
     >
       <span className="pointer-events-none absolute start-2.5 grid size-4 place-items-center text-[var(--lg-accent)]">
         <ContextMenuPrimitive.CheckboxItemIndicator>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m5 12 4 4L19 6" />
+          </svg>
         </ContextMenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -286,7 +346,9 @@ function ContextMenuCheckboxItem({
 }
 
 function ContextMenuRadioGroup(props: ContextMenuPrimitive.RadioGroup.Props) {
-  return <ContextMenuPrimitive.RadioGroup data-lq="" data-slot="context-menu-radio-group" {...props} />;
+  return (
+    <ContextMenuPrimitive.RadioGroup data-lq="" data-slot="context-menu-radio-group" {...props} />
+  );
 }
 
 function ContextMenuRadioItem({
@@ -297,9 +359,12 @@ function ContextMenuRadioItem({
 }: ContextMenuPrimitive.RadioItem.Props) {
   return (
     <ContextMenuPrimitive.RadioItem
-      data-lq="" data-lq-option="" data-slot="context-menu-radio-item"
+      data-lq=""
+      data-lq-option=""
+      data-slot="context-menu-radio-item"
       closeOnClick={closeOnClick}
-      {...props} {...tactilePress(props)}
+      {...props}
+      {...tactilePress(props)}
       className={(state) =>
         cn(
           "relative flex min-h-10 min-w-0 [overflow-wrap:anywhere] cursor-default items-center gap-2 rounded-[var(--lq-small-radius)] py-2 pe-2.5 ps-8 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50",
@@ -309,7 +374,9 @@ function ContextMenuRadioItem({
     >
       <span className="pointer-events-none absolute start-2.5 grid size-4 place-items-center text-[var(--lg-accent)]">
         <ContextMenuPrimitive.RadioItemIndicator>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4" /></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="4" />
+          </svg>
         </ContextMenuPrimitive.RadioItemIndicator>
       </span>
       {children}
@@ -320,7 +387,8 @@ function ContextMenuRadioItem({
 function ContextMenuSeparator({ className, ...props }: ContextMenuPrimitive.Separator.Props) {
   return (
     <ContextMenuPrimitive.Separator
-      data-lq="" data-slot="context-menu-separator"
+      data-lq=""
+      data-slot="context-menu-separator"
       {...props}
       className={(state) =>
         cn(
@@ -335,7 +403,8 @@ function ContextMenuSeparator({ className, ...props }: ContextMenuPrimitive.Sepa
 function ContextMenuShortcut({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
-      data-lq="" data-slot="context-menu-shortcut"
+      data-lq=""
+      data-slot="context-menu-shortcut"
       className={cn("ms-auto text-xs tracking-widest text-[var(--lg-muted)]", className)}
       {...props}
     />

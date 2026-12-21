@@ -5,7 +5,7 @@ const activations = new WeakMap<Event, CheckedActivation>();
 
 export function prepareCheckedChange({ nativeEvent }: MouseEvent<HTMLInputElement>) {
   const path = nativeEvent.composedPath();
-  const rootIndex = path.findIndex(target => target === nativeEvent.currentTarget);
+  const rootIndex = path.findIndex((target) => target === nativeEvent.currentTarget);
   const ancestors = rootIndex === -1 ? [] : path.slice(rootIndex);
   const outermost = ancestors.at(-1);
   const activation: CheckedActivation = {};
@@ -22,7 +22,8 @@ export function prepareCheckedChange({ nativeEvent }: MouseEvent<HTMLInputElemen
   }
 
   function afterBubble(event: Event) {
-    if (event === nativeEvent && (event.cancelBubble || event.currentTarget === outermost)) finish();
+    if (event === nativeEvent && (event.cancelBubble || event.currentTarget === outermost))
+      finish();
   }
 
   // Listeners registered during capture run after the delegated React

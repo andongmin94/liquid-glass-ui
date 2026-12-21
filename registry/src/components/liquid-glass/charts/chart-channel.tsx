@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { CartesianPlot, ChartFrame, ChartSelect, formatNumber, rate, sum, useChartData, type ChartRecipeProps } from "./chart-frame";
+import {
+  CartesianPlot,
+  ChartFrame,
+  ChartSelect,
+  formatNumber,
+  rate,
+  sum,
+  useChartData,
+  type ChartRecipeProps,
+} from "./chart-frame";
 
 export type ChannelPoint = { channel: string; visits: number; converted: number };
 export type ChannelProps = ChartRecipeProps<ChannelPoint>;
@@ -18,12 +27,22 @@ const options = [
   { value: "conversion", label: "Conversion rate" },
 ] as const;
 
-export function ChartChannel({ data, groups = [{ label: "This month", data: sample }], title = "Acquisition mix", locale = "en-US" }: ChannelProps) {
+export function ChartChannel({
+  data,
+  groups = [{ label: "This month", data: sample }],
+  title = "Acquisition mix",
+  locale = "en-US",
+}: ChannelProps) {
   const { rows, selector } = useChartData(data, groups, "Period");
   const [metric, setMetric] = useState<(typeof options)[number]["value"]>("visits");
   const count = formatNumber(locale);
   const percent = formatNumber(locale, { style: "percent", maximumFractionDigits: 2 });
-  const plot = rows.map(({ channel, visits, converted }) => ({ label: channel, visits, converted, conversion: rate(converted, visits) }));
+  const plot = rows.map(({ channel, visits, converted }) => ({
+    label: channel,
+    visits,
+    converted,
+    conversion: rate(converted, visits),
+  }));
   const visits = sum(rows, (row) => row.visits);
   const converted = sum(rows, (row) => row.converted);
   const ranked = [...plot].sort((first, second) => (second[metric] ?? -1) - (first[metric] ?? -1));
@@ -40,21 +59,49 @@ export function ChartChannel({ data, groups = [{ label: "This month", data: samp
     <ChartFrame
       title={title}
       description="Rank acquisition channels by traffic, converted visits, or conversion rate."
-      controls={<>{selector}<ChartSelect label="Channel metric" value={metric} items={options} onChange={setMetric} /></>}
-      metrics={[metrics[metric], ...options.filter((option) => option.value !== metric).map((option) => metrics[option.value])]}
-      insight={leader && <><strong>{leader.label}</strong> leads on {selected.label.toLowerCase()} with {display(leader[metric])}.</>}
+      controls={
+        <>
+          {selector}
+          <ChartSelect label="Channel metric" value={metric} items={options} onChange={setMetric} />
+        </>
+      }
+      metrics={[
+        metrics[metric],
+        ...options
+          .filter((option) => option.value !== metric)
+          .map((option) => metrics[option.value]),
+      ]}
+      insight={
+        leader && (
+          <>
+            <strong>{leader.label}</strong> leads on {selected.label.toLowerCase()} with{" "}
+            {display(leader[metric])}.
+          </>
+        )
+      }
       columns={["Channel", "Visits", "Converted", "Conversion rate"]}
-      rows={ranked.map((row) => [row.label, count(row.visits), count(row.converted), percent(row.conversion)])}
+      rows={ranked.map((row) => [
+        row.label,
+        count(row.visits),
+        count(row.converted),
+        percent(row.conversion),
+      ])}
       hasPlot={plot.some((row) => row[metric] != null)}
     >
       <CartesianPlot
-        rows={ranked} horizontal axisWidth={92}
+        rows={ranked}
+        horizontal
+        axisWidth={92}
         series={[{ key: metric, name: selected.label }]}
         format={display}
         compact={metric === "conversion" ? percent : formatNumber(locale, { notation: "compact" })}
-        tooltipDetails={options.filter((option) => option.value !== metric).map(({ value, label }) => (
-          { key: value, label, format: value === "conversion" ? percent : count }
-        ))}
+        tooltipDetails={options
+          .filter((option) => option.value !== metric)
+          .map(({ value, label }) => ({
+            key: value,
+            label,
+            format: value === "conversion" ? percent : count,
+          }))}
       />
     </ChartFrame>
   );

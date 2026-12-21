@@ -11,8 +11,7 @@ function Progress({
   max = 100,
   ...props
 }: Omit<ProgressPrimitive.Root.Props, "children">) {
-  const normalizedMin =
-    typeof min === "number" && Number.isFinite(min) ? min : 0;
+  const normalizedMin = typeof min === "number" && Number.isFinite(min) ? min : 0;
   const normalizedMax =
     typeof max === "number" && Number.isFinite(max) && max > normalizedMin
       ? max
@@ -24,7 +23,8 @@ function Progress({
 
   return (
     <ProgressPrimitive.Root
-      data-lq="" data-slot="progress"
+      data-lq=""
+      data-slot="progress"
       value={normalizedValue}
       min={normalizedMin}
       max={normalizedMax}
@@ -35,11 +35,13 @@ function Progress({
       {...props}
     >
       <ProgressPrimitive.Track
-        data-lq="" data-slot="progress-track"
+        data-lq=""
+        data-slot="progress-track"
         className="relative h-full w-full rounded-[inherit]"
       >
         <ProgressPrimitive.Indicator
-          data-lq="" data-slot="progress-indicator"
+          data-lq=""
+          data-slot="progress-indicator"
           className="h-full rounded-[inherit] bg-[var(--lg-accent)] [box-shadow:none] transition-[width] duration-[var(--lq-duration)] motion-reduce:transition-none ease-out group-data-[indeterminate]/progress:w-1/3 group-data-[indeterminate]/progress:animate-pulse motion-reduce:animate-none"
         />
       </ProgressPrimitive.Track>

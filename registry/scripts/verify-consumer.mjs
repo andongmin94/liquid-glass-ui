@@ -17,14 +17,18 @@ const shadcn = fileURLToPath(import.meta.resolve("shadcn"));
 const execute = promisify(execFile);
 const versions = { ...docs.dependencies, ...docs.devDependencies };
 const hostCss = '@import "tailwindcss";\n.host-button { background: #821040; color: white; }\n';
-const tokens = '.my-glass-theme { --lg-accent: #7540af; --lg-radius: 19px; }\n';
+const tokens = ".my-glass-theme { --lg-accent: #7540af; --lg-radius: 19px; }\n";
 
-const { values: { shard } } = parseArgs({ options: { shard: { type: "string" } } });
+const {
+  values: { shard },
+} = parseArgs({ options: { shard: { type: "string" } } });
 function independentItems(shard) {
   assert.match(shard, /^[1-9]\d*\/[1-9]\d*$/, "Use --shard=index/count (1-based)");
   const [index, count] = shard.split("/").map(Number);
   assert.ok(Number.isSafeInteger(count) && index <= count, "Invalid installation shard");
-  const { items } = JSON.parse(readFileSync(new URL("../public/r/registry.json", import.meta.url), "utf8"));
+  const { items } = JSON.parse(
+    readFileSync(new URL("../public/r/registry.json", import.meta.url), "utf8"),
+  );
   const selected = items.filter((_, i) => i % count === index - 1);
   assert.ok(selected.length, "Independent installation shard must not be empty");
   return selected;
@@ -38,8 +42,16 @@ async function verifyConsumer(framework, directory, origin, item) {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, typeof content === "string" ? content : JSON.stringify(content, null, 2));
   }
-  const packages = ["react", "react-dom", "@types/react", "@types/react-dom", "@types/node", "tailwindcss", "typescript"];
-  const dependencies = Object.fromEntries(packages.map(name => [name, versions[name]]));
+  const packages = [
+    "react",
+    "react-dom",
+    "@types/react",
+    "@types/react-dom",
+    "@types/node",
+    "tailwindcss",
+    "typescript",
+  ];
+  const dependencies = Object.fromEntries(packages.map((name) => [name, versions[name]]));
   write("package.json", {
     name: `liquid-glass-${framework}-consumer`,
     private: true,
@@ -49,28 +61,51 @@ async function verifyConsumer(framework, directory, origin, item) {
       ...dependencies,
       ...(next
         ? { next: "16.5.2", "@tailwindcss/postcss": versions.tailwindcss }
-        : { vite: versions.vite, "@tailwindcss/vite": versions["@tailwindcss/vite"], "@vitejs/plugin-react": versions["@vitejs/plugin-react"] }),
+        : {
+            vite: versions.vite,
+            "@tailwindcss/vite": versions["@tailwindcss/vite"],
+            "@vitejs/plugin-react": versions["@vitejs/plugin-react"],
+          }),
     },
   });
   write("components.json", {
-    style: "base-nova", tsx: true, rsc: next, iconLibrary: "lucide",
+    style: "base-nova",
+    tsx: true,
+    rsc: next,
+    iconLibrary: "lucide",
     tailwind: { config: "", css, baseColor: "neutral", cssVariables: true },
-    aliases: { components: "@/components", ui: "@/components/ui", utils: "@/lib/utils", lib: "@/lib", hooks: "@/hooks" },
+    aliases: {
+      components: "@/components",
+      ui: "@/components/ui",
+      utils: "@/lib/utils",
+      lib: "@/lib",
+      hooks: "@/hooks",
+    },
   });
   write("tsconfig.json", {
     compilerOptions: {
-      target: "ES2022", module: "ESNext", moduleResolution: "Bundler", jsx: "react-jsx",
-      strict: true, skipLibCheck: true, noEmit: true, paths: { "@/*": ["./src/*"] },
+      target: "ES2022",
+      module: "ESNext",
+      moduleResolution: "Bundler",
+      jsx: "react-jsx",
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+      paths: { "@/*": ["./src/*"] },
     },
     include: ["src", "next-env.d.ts", ".next/types/**/*.ts"],
   });
   write(css, hostCss);
   const entry = item?.files[0].path;
-  write("src/consumer.tsx", item ? `"use client";
+  write(
+    "src/consumer.tsx",
+    item
+      ? `"use client";
 import * as installed from "${entry.replace(/^src\//, "./").replace(/\.tsx?$/, "")}";
 export default function Consumer() {
   return <main>{Object.keys(installed).join(", ")}</main>;
-}` : `import { Button } from "./components/liquid-glass/button";
+}`
+      : `import { Button } from "./components/liquid-glass/button";
 import { GlassTheme } from "./components/liquid-glass/glass-theme";
 import { PaginationLink } from "./components/liquid-glass/pagination";
 import { ChartRevenueTarget } from "./components/liquid-glass/charts/chart-revenue-target";
@@ -83,36 +118,51 @@ export default function Consumer() {
     <ChartRevenueTarget data={[{ label: "Jan", revenue: 1200, target: 1000 }]} />
     <SettingsTemplate />
   </GlassTheme>;
-}`);
+}`,
+  );
   if (next) {
     write("postcss.config.mjs", 'export default { plugins: { "@tailwindcss/postcss": {} } };');
     write("src/app/page.tsx", 'export { default } from "../consumer";');
-    write("src/app/layout.tsx", `import "./globals.css";
+    write(
+      "src/app/layout.tsx",
+      `import "./globals.css";
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <html lang="en"><body>{children}</body></html>;
-}`);
+}`,
+    );
   } else {
-    write("vite.config.ts", `import react from "@vitejs/plugin-react";
+    write(
+      "vite.config.ts",
+      `import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
-export default { plugins: [react(), tailwind()] };`);
+export default { plugins: [react(), tailwind()] };`,
+    );
     write("index.html", '<div id="root"></div><script type="module" src="/src/main.tsx"></script>');
     write("src/vite-env.d.ts", '/// <reference types="vite/client" />');
-    write("src/main.tsx", `import { createRoot } from "react-dom/client";
+    write(
+      "src/main.tsx",
+      `import { createRoot } from "react-dom/client";
 import Consumer from "./consumer";
 import "./index.css";
-createRoot(document.getElementById("root")!).render(<Consumer />);`);
+createRoot(document.getElementById("root")!).render(<Consumer />);`,
+    );
   }
 
-  const run = (...args) => execute(process.execPath, args, {
-    cwd: directory, env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
-  });
-  const add = (...names) => run(shadcn, "add", "--yes", "--overwrite", ...names.map(name => `${origin}/r/${name}.json`));
+  const run = (...args) =>
+    execute(process.execPath, args, {
+      cwd: directory,
+      env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+    });
+  const add = (...names) =>
+    run(shadcn, "add", "--yes", "--overwrite", ...names.map((name) => `${origin}/r/${name}.json`));
   const stylesheet = join(directory, css);
   const label = `${framework}/${item?.name ?? "representative"}`;
   console.log(`Verifying fresh ${label} installation…`);
   await run(npm, "install", "--no-audit", "--no-fund");
   await add(item?.name ?? "button");
-  assert.ok(readFileSync(join(directory, entry ?? "src/components/liquid-glass/button.tsx"), "utf8").trim());
+  assert.ok(
+    readFileSync(join(directory, entry ?? "src/components/liquid-glass/button.tsx"), "utf8").trim(),
+  );
   assert.equal(readFileSync(stylesheet, "utf8"), hostCss);
   if (!item) {
     appendFileSync(stylesheet, tokens);

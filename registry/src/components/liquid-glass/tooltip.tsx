@@ -8,16 +8,9 @@ import { mergeClassName } from "./component-utils";
 import "./glass-overlay.css";
 import { tactilePress } from "./tactile-press";
 
-function TooltipProvider({
-  delay = 250,
-  ...props
-}: TooltipPrimitive.Provider.Props) {
+function TooltipProvider({ delay = 250, ...props }: TooltipPrimitive.Provider.Props) {
   return (
-    <TooltipPrimitive.Provider
-      data-lq="" data-slot="tooltip-provider"
-      delay={delay}
-      {...props}
-    />
+    <TooltipPrimitive.Provider data-lq="" data-slot="tooltip-provider" delay={delay} {...props} />
   );
 }
 
@@ -26,7 +19,14 @@ function Tooltip<Payload>(props: TooltipPrimitive.Root.Props<Payload>) {
 }
 
 function TooltipTrigger<Payload>(props: TooltipPrimitive.Trigger.Props<Payload>) {
-  return <TooltipPrimitive.Trigger data-lq="" data-slot="tooltip-trigger" {...props} {...tactilePress(props)} />;
+  return (
+    <TooltipPrimitive.Trigger
+      data-lq=""
+      data-slot="tooltip-trigger"
+      {...props}
+      {...tactilePress(props)}
+    />
+  );
 }
 
 type TooltipPositionerProps = Pick<
@@ -58,7 +58,9 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           dir={direction}
           role="tooltip"
-          data-lq="" data-lq-overlay="" data-slot="tooltip-content"
+          data-lq=""
+          data-lq-overlay=""
+          data-slot="tooltip-content"
           className={mergeClassName<TooltipPrimitive.Popup.State>(
             "w-max max-w-[min(16rem,var(--available-width))] [overflow-wrap:anywhere] rounded-[var(--lq-small-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] px-3 py-2 text-xs font-medium text-[var(--lg-foreground)] [box-shadow:var(--lg-shadow)]",
             className,

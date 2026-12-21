@@ -8,8 +8,17 @@ import { tactilePress } from "./tactile-press";
 import "./control-state.css";
 
 const variants = [
-  "default", "primary", "secondary", "soft", "neutral", "outline", "ghost",
-  "destructive", "link", "noShadow", "reverse",
+  "default",
+  "primary",
+  "secondary",
+  "soft",
+  "neutral",
+  "outline",
+  "ghost",
+  "destructive",
+  "link",
+  "noShadow",
+  "reverse",
 ] as const;
 const sizes = ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"] as const;
 
@@ -57,15 +66,34 @@ function Button({
   const isDisabled = disabled || loading || ariaDisabled === true || ariaDisabled === "true";
   const content = (
     <span className="lq-button-grid">
-      <span className="lq-button-state" data-current={stage === "idle" ? "" : undefined} aria-hidden={stage !== "idle"}>
+      <span
+        className="lq-button-state"
+        data-current={stage === "idle" ? "" : undefined}
+        aria-hidden={stage !== "idle"}
+      >
         {children}
       </span>
-      <span className="lq-button-state" data-current={stage === "loading" ? "" : undefined} aria-hidden={stage !== "loading"}>
-        <span className="lq-button-spinner" aria-hidden>{loading && <Spinner aria-hidden size="sm" />}</span>
-        {loadingLabel ?? (typeof children === "string" || typeof children === "number" ? children : <span className="sr-only">Loading</span>)}
+      <span
+        className="lq-button-state"
+        data-current={stage === "loading" ? "" : undefined}
+        aria-hidden={stage !== "loading"}
+      >
+        <span className="lq-button-spinner" aria-hidden>
+          {loading && <Spinner aria-hidden size="sm" />}
+        </span>
+        {loadingLabel ??
+          (typeof children === "string" || typeof children === "number" ? (
+            children
+          ) : (
+            <span className="sr-only">Loading</span>
+          ))}
       </span>
       {completeLabel !== undefined && (
-        <span className="lq-button-state" data-current={stage === "complete" ? "" : undefined} aria-hidden={stage !== "complete"}>
+        <span
+          className="lq-button-state"
+          data-current={stage === "complete" ? "" : undefined}
+          aria-hidden={stage !== "complete"}
+        >
           {completeLabel}
         </span>
       )}
@@ -99,11 +127,20 @@ function Button({
     ref,
   };
   // The rendered element's capture handler runs before Button's own handler.
-  const renderedButton = isDisabled && React.isValidElement<Pick<ButtonProps, "onClickCapture">>(render) && render.props.onClickCapture
-    ? React.cloneElement(render, { onClickCapture: buttonProps.onClickCapture })
-    : render;
+  const renderedButton =
+    isDisabled &&
+    React.isValidElement<Pick<ButtonProps, "onClickCapture">>(render) &&
+    render.props.onClickCapture
+      ? React.cloneElement(render, { onClickCapture: buttonProps.onClickCapture })
+      : render;
   return render ? (
-    <ButtonPrimitive {...buttonProps} {...tactilePress(props)} render={renderedButton} nativeButton={nativeButton} className={mergeClassName("lq-button", buttonProps.className)}>
+    <ButtonPrimitive
+      {...buttonProps}
+      {...tactilePress(props)}
+      render={renderedButton}
+      nativeButton={nativeButton}
+      className={mergeClassName("lq-button", buttonProps.className)}
+    >
       {content}
     </ButtonPrimitive>
   ) : (

@@ -25,7 +25,8 @@ function Marquee({
   const [paused, setPaused] = React.useState(defaultPaused);
   const itemNodes = items.map((item, index) => (
     <span
-      data-lq="" data-slot="marquee-item"
+      data-lq=""
+      data-slot="marquee-item"
       className="shrink-0 whitespace-nowrap rounded-[var(--lq-small-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] px-4 py-2 text-sm font-medium"
       key={index}
     >
@@ -35,7 +36,8 @@ function Marquee({
 
   return (
     <div
-      data-lq="" data-slot="marquee"
+      data-lq=""
+      data-slot="marquee"
       role="group"
       aria-label={label}
       className={cn(
@@ -56,27 +58,58 @@ function Marquee({
           [data-lq]:is([data-slot="marquee-copy"], [data-slot="marquee-toggle"]) { display: none !important; }
         }
       `}</style>
-      <div data-lq="" data-slot="marquee-viewport" className="min-w-0 flex-1 overflow-hidden [container-type:inline-size]">
+      <div
+        data-lq=""
+        data-slot="marquee-viewport"
+        className="min-w-0 flex-1 overflow-hidden [container-type:inline-size]"
+      >
         <div
-          data-lq="" data-slot="marquee-track"
+          data-lq=""
+          data-slot="marquee-track"
           className="flex w-max items-center will-change-transform [--marquee-scroll-end:-50%] rtl:[--marquee-scroll-end:50%]"
           style={{
             animation: `lq-marquee-scroll ${duration}s linear infinite`,
             animationPlayState: paused ? "paused" : "running",
           }}
         >
-          <div data-lq="" data-slot="marquee-items" className="flex min-w-[100cqw] shrink-0 items-center justify-around gap-3 pe-3">{itemNodes}</div>
-          <div data-lq="" data-slot="marquee-copy" aria-hidden="true" inert className="flex min-w-[100cqw] shrink-0 items-center justify-around gap-3 pe-3">{itemNodes}</div>
+          <div
+            data-lq=""
+            data-slot="marquee-items"
+            className="flex min-w-[100cqw] shrink-0 items-center justify-around gap-3 pe-3"
+          >
+            {itemNodes}
+          </div>
+          <div
+            data-lq=""
+            data-slot="marquee-copy"
+            aria-hidden="true"
+            inert
+            className="flex min-w-[100cqw] shrink-0 items-center justify-around gap-3 pe-3"
+          >
+            {itemNodes}
+          </div>
         </div>
       </div>
       <button
         type="button"
-        data-lq="" data-slot="marquee-toggle"
+        data-lq=""
+        data-slot="marquee-toggle"
         aria-label={paused ? resumeLabel : pauseLabel}
-        onClick={() => setPaused(value => !value)}
+        onClick={() => setPaused((value) => !value)}
         className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--lg-radius)] border border-transparent bg-[var(--lg-surface)] text-[var(--lg-foreground)] [box-shadow:var(--lq-control-shadow)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] active:[box-shadow:var(--lq-inset-shadow)]"
       >
-        <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paused ? "m8 5 11 7-11 7Z" : "M8 5v14M16 5v14"} /></svg>
+        <svg
+          aria-hidden="true"
+          className="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d={paused ? "m8 5 11 7-11 7Z" : "M8 5v14M16 5v14"} />
+        </svg>
       </button>
     </div>
   );

@@ -34,27 +34,31 @@ import { Search } from "lucide-react";
 import { cn } from "./component-utils";
 import { tactilePress } from "./tactile-press";
 import { GlassSurface } from "./glass-theme";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "./dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./dialog";
 import "./command.css";
 
-function Command({ asChild, children, className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
+function Command({
+  asChild,
+  children,
+  className,
+  ...props
+}: React.ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive
       asChild={asChild}
-      data-lq="" data-slot="command"
-      className={cn(
-        "lq-command flex h-full w-full min-w-0 flex-col overflow-hidden",
-        className,
-      )}
+      data-lq=""
+      data-slot="command"
+      className={cn("lq-command flex h-full w-full min-w-0 flex-col overflow-hidden", className)}
       {...props}
     >
-      {asChild ? children : <><GlassSurface className="lq-command-glisse" aria-hidden />{children}</>}
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <GlassSurface className="lq-command-glisse" aria-hidden />
+          {children}
+        </>
+      )}
     </CommandPrimitive>
   );
 }
@@ -86,7 +90,9 @@ function CommandDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <Command label={title} className={showCloseButton ? "lq-command-with-close" : undefined}>{children}</Command>
+        <Command label={title} className={showCloseButton ? "lq-command-with-close" : undefined}>
+          {children}
+        </Command>
       </DialogContent>
     </Dialog>
   );
@@ -100,12 +106,14 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div
-      data-lq="" data-slot="command-input-wrapper"
+      data-lq=""
+      data-slot="command-input-wrapper"
       className="lq-command-field mx-3 mt-3 flex min-h-11 shrink-0 items-center gap-2.5 px-3"
     >
       <Search aria-hidden="true" className="size-4 shrink-0 text-[var(--lg-muted)]" />
       <CommandPrimitive.Input
-        data-lq="" data-slot="command-input"
+        data-lq=""
+        data-slot="command-input"
         aria-label={ariaLabel ?? placeholder ?? "Command search"}
         placeholder={placeholder}
         className={cn(
@@ -121,7 +129,8 @@ function CommandInput({
 function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
   return (
     <CommandPrimitive.List
-      data-lq="" data-slot="command-list"
+      data-lq=""
+      data-slot="command-list"
       className={cn(
         "lq-command-list min-h-0 max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto overscroll-contain p-2 outline-none",
         className,
@@ -131,20 +140,28 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
   );
 }
 
-function CommandEmpty({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Empty>) {
+function CommandEmpty({
+  className,
+  ...props
+}: React.ComponentProps<typeof CommandPrimitive.Empty>) {
   return (
     <CommandPrimitive.Empty
-      data-lq="" data-slot="command-empty"
+      data-lq=""
+      data-slot="command-empty"
       className={cn("px-3 py-8 text-center text-sm text-[var(--lg-muted)]", className)}
       {...props}
     />
   );
 }
 
-function CommandGroup({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Group>) {
+function CommandGroup({
+  className,
+  ...props
+}: React.ComponentProps<typeof CommandPrimitive.Group>) {
   return (
     <CommandPrimitive.Group
-      data-lq="" data-slot="command-group"
+      data-lq=""
+      data-slot="command-group"
       className={cn(
         "overflow-hidden py-1 text-[var(--lg-foreground)] [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold",
         className,
@@ -160,8 +177,12 @@ function CommandSeparator({
 }: React.ComponentProps<typeof CommandPrimitive.Separator>) {
   return (
     <CommandPrimitive.Separator
-      data-lq="" data-slot="command-separator"
-      className={cn("mx-2.5 my-0.5 h-px bg-[color-mix(in_srgb,var(--lg-border)_64%,transparent)]", className)}
+      data-lq=""
+      data-slot="command-separator"
+      className={cn(
+        "mx-2.5 my-0.5 h-px bg-[color-mix(in_srgb,var(--lg-border)_64%,transparent)]",
+        className,
+      )}
       {...props}
     />
   );
@@ -170,12 +191,14 @@ function CommandSeparator({
 function CommandItem({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>) {
   return (
     <CommandPrimitive.Item
-      data-lq="" data-slot="command-item"
+      data-lq=""
+      data-slot="command-item"
       className={cn(
         "lq-command-item relative flex min-h-10 min-w-0 cursor-default items-center gap-2.5 px-2.5 py-1.5 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
         className,
       )}
-      {...props} {...tactilePress(props, { spot: true })}
+      {...props}
+      {...tactilePress(props, { spot: true })}
     />
   );
 }
@@ -183,7 +206,8 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
 function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
-      data-lq="" data-slot="command-shortcut"
+      data-lq=""
+      data-slot="command-shortcut"
       className={cn("ms-auto shrink-0 text-xs text-[var(--lq-command-muted)]", className)}
       {...props}
     />

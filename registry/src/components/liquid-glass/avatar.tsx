@@ -20,7 +20,8 @@ interface AvatarProps extends AvatarPrimitive.Root.Props {
 function Avatar({ className, size = "default", ...props }: AvatarProps) {
   return (
     <AvatarPrimitive.Root
-      data-lq="" data-slot="avatar"
+      data-lq=""
+      data-slot="avatar"
       data-size={size}
       className={mergeClassName<AvatarPrimitive.Root.State>(
         cn(
@@ -37,7 +38,8 @@ function Avatar({ className, size = "default", ...props }: AvatarProps) {
 function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
   return (
     <AvatarPrimitive.Image
-      data-lq="" data-slot="avatar-image"
+      data-lq=""
+      data-slot="avatar-image"
       className={mergeClassName<AvatarPrimitive.Image.State>(
         "aspect-square size-full rounded-full object-cover",
         className,
@@ -47,13 +49,11 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
   );
 }
 
-function AvatarFallback({
-  className,
-  ...props
-}: AvatarPrimitive.Fallback.Props) {
+function AvatarFallback({ className, ...props }: AvatarPrimitive.Fallback.Props) {
   return (
     <AvatarPrimitive.Fallback
-      data-lq="" data-slot="avatar-fallback"
+      data-lq=""
+      data-slot="avatar-fallback"
       className={mergeClassName<AvatarPrimitive.Fallback.State>(
         "flex size-full items-center justify-center rounded-full bg-[var(--lg-surface)] font-semibold leading-none text-[var(--lg-muted)] [box-shadow:none]",
         className,
@@ -66,7 +66,8 @@ function AvatarFallback({
 function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
-      data-lq="" data-slot="avatar-badge"
+      data-lq=""
+      data-slot="avatar-badge"
       className={cn(
         "absolute right-0 bottom-0 z-10 size-2.5 rounded-full border-2 border-[var(--lg-surface)] bg-[var(--lg-accent)] group-data-[size=lg]/avatar:size-3 group-data-[size=sm]/avatar:size-2",
         className,
@@ -79,7 +80,8 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
 function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-lq="" data-slot="avatar-group"
+      data-lq=""
+      data-slot="avatar-group"
       className={cn(
         "group/avatar-group isolate flex items-center -space-x-2 *:data-[slot=avatar]:[box-shadow:0_0_0_2px_var(--lg-surface),var(--lq-control-shadow)]",
         className,
@@ -92,7 +94,8 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
 function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-lq="" data-slot="avatar-group-count"
+      data-lq=""
+      data-slot="avatar-group-count"
       className={cn(
         "relative flex size-10 shrink-0 items-center justify-center rounded-full border border-transparent bg-[var(--lg-surface)] text-sm font-semibold leading-none tabular-nums text-[var(--lg-muted)] [box-shadow:0_0_0_2px_var(--lg-surface),var(--lq-control-shadow)] group-has-data-[size=lg]/avatar-group:size-12 group-has-data-[size=lg]/avatar-group:text-base group-has-data-[size=sm]/avatar-group:size-8 group-has-data-[size=sm]/avatar-group:text-xs",
         className,

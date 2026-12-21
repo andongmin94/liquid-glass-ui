@@ -23,7 +23,8 @@ function ImageCard({
 }: ImageCardProps) {
   return (
     <figure
-      data-lq="" data-slot="image-card"
+      data-lq=""
+      data-slot="image-card"
       className={cn(
         "relative isolate w-full max-w-sm overflow-hidden rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] text-[var(--lg-foreground)] [box-shadow:var(--lq-panel-shadow)]",
         className,
@@ -31,7 +32,8 @@ function ImageCard({
       {...props}
     >
       <img
-        data-lq="" data-slot="image-card-image"
+        data-lq=""
+        data-slot="image-card-image"
         data-glisse-backdrop={captionPlacement === "overlay" ? "" : undefined}
         src={src}
         alt={alt}
@@ -40,10 +42,20 @@ function ImageCard({
       {children}
       {caption !== undefined ? (
         <figcaption
-          data-lq="" data-slot="image-card-caption" data-placement={captionPlacement}
-          className={captionPlacement === "overlay" ? "absolute inset-x-3 bottom-3 text-sm leading-relaxed" : "border-t border-[var(--lg-border)] bg-[var(--lg-surface)] px-4 py-3 text-sm leading-relaxed"}
+          data-lq=""
+          data-slot="image-card-caption"
+          data-placement={captionPlacement}
+          className={
+            captionPlacement === "overlay"
+              ? "absolute inset-x-3 bottom-3 text-sm leading-relaxed"
+              : "border-t border-[var(--lg-border)] bg-[var(--lg-surface)] px-4 py-3 text-sm leading-relaxed"
+          }
         >
-          {captionPlacement === "overlay" ? <GlassSurface className="lq-inset-glass px-3 py-2.5">{caption}</GlassSurface> : caption}
+          {captionPlacement === "overlay" ? (
+            <GlassSurface className="lq-inset-glass px-3 py-2.5">{caption}</GlassSurface>
+          ) : (
+            caption
+          )}
         </figcaption>
       ) : null}
     </figure>

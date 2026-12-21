@@ -9,11 +9,10 @@ import "./control-state.css";
 
 type CheckedState = boolean | "indeterminate";
 
-interface CheckboxProps
-  extends Omit<
-    React.ComponentProps<"input">,
-    "checked" | "defaultChecked" | "onChange" | "size" | "type"
-  > {
+interface CheckboxProps extends Omit<
+  React.ComponentProps<"input">,
+  "checked" | "defaultChecked" | "onChange" | "size" | "type"
+> {
   checked?: CheckedState;
   defaultChecked?: boolean;
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
@@ -60,13 +59,15 @@ function Checkbox({
 
   return (
     <span
-      data-lq="" data-slot="checkbox-root"
+      data-lq=""
+      data-slot="checkbox-root"
       className={cn("relative inline-flex size-5 shrink-0 align-middle", className)}
     >
       <input
         ref={setRef}
         type="checkbox"
-        data-lq="" data-slot="checkbox"
+        data-lq=""
+        data-slot="checkbox"
         className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer appearance-none rounded-[var(--lq-small-radius)] opacity-0 disabled:cursor-not-allowed"
         checked={checked === "indeterminate" ? false : checked}
         defaultChecked={checked === undefined ? defaultChecked : undefined}
@@ -97,8 +98,29 @@ function Checkbox({
         aria-hidden="true"
         className="lq-check-surface relative flex size-5 items-center justify-center rounded-[var(--lq-small-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] text-[var(--lg-accent)] [box-shadow:var(--lq-inset-shadow)] peer-checked:border-[color:var(--lg-accent)] peer-checked:bg-[var(--lq-selected)] peer-disabled:opacity-50 peer-disabled:shadow-none peer-disabled:border-[color:var(--lg-muted)]/40 peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[color:var(--lg-focus)] peer-indeterminate:border-[color:var(--lg-accent)] peer-indeterminate:bg-[var(--lq-selected)] peer-checked:[&_[data-check]]:opacity-100 peer-indeterminate:[&_[data-indeterminate]]:opacity-100"
       >
-        <svg data-check="" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="absolute size-3.5 opacity-0 transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none"><path d="m5 12 4 4L19 6" /></svg>
-        <svg data-indeterminate="" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="absolute size-3.5 opacity-0 transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none"><path d="M5 12h14" /></svg>
+        <svg
+          data-check=""
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="absolute size-3.5 opacity-0 transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none"
+        >
+          <path d="m5 12 4 4L19 6" />
+        </svg>
+        <svg
+          data-indeterminate=""
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          className="absolute size-3.5 opacity-0 transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none"
+        >
+          <path d="M5 12h14" />
+        </svg>
       </span>
     </span>
   );

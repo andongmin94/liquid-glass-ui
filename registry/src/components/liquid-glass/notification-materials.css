@@ -1,12 +1,25 @@
-[data-lq][data-slot="sonner"] [data-sonner-toaster] { font-family: inherit; }
+[data-lq][data-slot="sonner"] [data-sonner-toaster] {
+  font-family: inherit;
+}
 
 [data-lq][data-slot="toast"],
 [data-lq][data-slot="sonner"] [data-sonner-toast] {
-  background-color: color-mix(in srgb, var(--lg-surface) clamp(64%, calc(var(--lg-opacity) + 8%), 100%), transparent);
-  background-image: linear-gradient(158deg, color-mix(in srgb, var(--lq-rim-light) 24%, transparent), transparent 36%);
-  -webkit-backdrop-filter: blur(calc(var(--lg-blur) * .7)) saturate(125%);
-  backdrop-filter: blur(calc(var(--lg-blur) * .7)) saturate(125%);
-  box-shadow: inset 0 1px 0 var(--lq-rim-light), inset 0 -1px 1px var(--lq-rim-low), var(--lg-shadow);
+  background-color: color-mix(
+    in srgb,
+    var(--lg-surface) clamp(64%, calc(var(--lg-opacity) + 8%), 100%),
+    transparent
+  );
+  background-image: linear-gradient(
+    158deg,
+    color-mix(in srgb, var(--lq-rim-light) 24%, transparent),
+    transparent 36%
+  );
+  -webkit-backdrop-filter: blur(calc(var(--lg-blur) * 0.7)) saturate(125%);
+  backdrop-filter: blur(calc(var(--lg-blur) * 0.7)) saturate(125%);
+  box-shadow:
+    inset 0 1px 0 var(--lq-rim-light),
+    inset 0 -1px 1px var(--lq-rim-low),
+    var(--lg-shadow);
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {

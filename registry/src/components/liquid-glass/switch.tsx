@@ -7,8 +7,7 @@ import { commitCheckedChange, prepareCheckedChange } from "./checked-change";
 import { tactilePress } from "./tactile-press";
 import "./switch.css";
 
-interface SwitchProps
-  extends Omit<React.ComponentProps<"input">, "onChange" | "size" | "type"> {
+interface SwitchProps extends Omit<React.ComponentProps<"input">, "onChange" | "size" | "type"> {
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
   onCheckedChange?: (checked: boolean) => void;
 }
@@ -25,7 +24,8 @@ type SwitchDrag = {
 };
 
 function progress(drag: SwitchDrag, x: number) {
-  const position = Number(drag.checked) + (x - drag.x) * drag.direction / (drag.travel * drag.scale);
+  const position =
+    Number(drag.checked) + ((x - drag.x) * drag.direction) / (drag.travel * drag.scale);
   return Math.min(1, Math.max(0, position));
 }
 
@@ -45,7 +45,14 @@ function Switch({
     onPointerDown(event) {
       props.onPointerDown?.(event);
       const input = event.currentTarget;
-      if (readOnly || event.defaultPrevented || !event.isPrimary || event.button !== 0 || input.matches(":disabled")) return;
+      if (
+        readOnly ||
+        event.defaultPrevented ||
+        !event.isPrimary ||
+        event.button !== 0 ||
+        input.matches(":disabled")
+      )
+        return;
       const track = input.parentElement!;
       const width = track.getBoundingClientRect().width;
       dragRelease.current = null;
@@ -115,14 +122,12 @@ function Switch({
   }
 
   return (
-    <span
-      data-lq="" data-slot="switch-root"
-      className={cn("lq-switch", className)}
-    >
+    <span data-lq="" data-slot="switch-root" className={cn("lq-switch", className)}>
       <input
         type="checkbox"
         role="switch"
-        data-lq="" data-slot="switch"
+        data-lq=""
+        data-slot="switch"
         className="lq-switch-input"
         disabled={disabled}
         readOnly={readOnly}
@@ -136,7 +141,10 @@ function Switch({
           onClickCapture?.(event);
           const release = event.detail === 0 ? null : dragRelease.current;
           if (event.detail !== 0) dragRelease.current = null;
-          const trailingClick = release && Math.abs(event.clientX - release.x) < 2 && Math.abs(event.clientY - release.y) < 2;
+          const trailingClick =
+            release &&
+            Math.abs(event.clientX - release.x) < 2 &&
+            Math.abs(event.clientY - release.y) < 2;
           if (readOnly || trailingClick) {
             event.preventDefault();
             event.stopPropagation();
@@ -145,11 +153,7 @@ function Switch({
           prepareCheckedChange(event);
         }}
       />
-      <span
-        aria-hidden="true"
-        data-lq="" data-slot="switch-track"
-        className="lq-switch-track"
-      >
+      <span aria-hidden="true" data-lq="" data-slot="switch-track" className="lq-switch-track">
         <span data-lq="" data-slot="switch-thumb" className="lq-switch-thumb">
           <span className="lq-switch-lens" />
           <span className="lq-switch-face" />

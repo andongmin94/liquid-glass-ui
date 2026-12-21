@@ -10,7 +10,10 @@ import "./modal-materials.css";
 
 const DrawerModalContext = React.createContext<DrawerPrimitive.Root.Props["modal"]>(true);
 
-function Drawer<Payload = unknown>({ modal = true, ...props }: DrawerPrimitive.Root.Props<Payload>) {
+function Drawer<Payload = unknown>({
+  modal = true,
+  ...props
+}: DrawerPrimitive.Root.Props<Payload>) {
   return (
     <DrawerModalContext.Provider value={modal}>
       <DrawerPrimitive.Root data-lq="" data-slot="drawer" modal={modal} {...props} />
@@ -23,7 +26,14 @@ function DrawerTrigger<Payload>(props: DrawerPrimitive.Trigger.Props<Payload>) {
 }
 
 function DrawerPortal(props: DrawerPrimitive.Portal.Props) {
-  return <DrawerPrimitive.Portal container={useGlassPortal()} data-lq="" data-slot="drawer-portal" {...props} />;
+  return (
+    <DrawerPrimitive.Portal
+      container={useGlassPortal()}
+      data-lq=""
+      data-slot="drawer-portal"
+      {...props}
+    />
+  );
 }
 
 function DrawerClose(props: DrawerPrimitive.Close.Props) {
@@ -33,7 +43,8 @@ function DrawerClose(props: DrawerPrimitive.Close.Props) {
 function DrawerOverlay({ className, ...props }: DrawerPrimitive.Backdrop.Props) {
   return (
     <DrawerPrimitive.Backdrop
-      data-lq="" data-slot="drawer-overlay"
+      data-lq=""
+      data-slot="drawer-overlay"
       {...props}
       className={(state) =>
         cn(
@@ -52,12 +63,14 @@ function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.
     <DrawerPortal>
       {modal === true && <DrawerOverlay />}
       <DrawerPrimitive.Viewport
-        data-lq="" data-slot="drawer-viewport"
+        data-lq=""
+        data-slot="drawer-viewport"
         className="pointer-events-none fixed inset-0 z-50"
       >
         <DrawerPrimitive.Popup
           dir={direction}
-          data-lq="" data-slot="drawer-content"
+          data-lq=""
+          data-slot="drawer-content"
           {...props}
           className={(state) =>
             cn(
@@ -71,12 +84,14 @@ function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.
           }
         >
           <div
-            data-lq="" data-slot="drawer-handle"
+            data-lq=""
+            data-slot="drawer-handle"
             aria-hidden="true"
             className="relative z-10 shrink-0 rounded-full bg-[var(--lg-muted)] opacity-55 transition-opacity duration-[var(--lq-duration)] motion-reduce:transition-none group-data-[swiping]/drawer-popup:opacity-100 group-data-[swipe-direction=down]/drawer-popup:mx-auto group-data-[swipe-direction=down]/drawer-popup:mt-3 group-data-[swipe-direction=down]/drawer-popup:h-1.5 group-data-[swipe-direction=down]/drawer-popup:w-20 group-data-[swipe-direction=up]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:mx-auto group-data-[swipe-direction=up]/drawer-popup:mb-3 group-data-[swipe-direction=up]/drawer-popup:h-1.5 group-data-[swipe-direction=up]/drawer-popup:w-20 group-data-[swipe-direction=right]/drawer-popup:my-auto group-data-[swipe-direction=right]/drawer-popup:ml-3 group-data-[swipe-direction=right]/drawer-popup:h-20 group-data-[swipe-direction=right]/drawer-popup:w-1.5 group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=left]/drawer-popup:my-auto group-data-[swipe-direction=left]/drawer-popup:mr-3 group-data-[swipe-direction=left]/drawer-popup:h-20 group-data-[swipe-direction=left]/drawer-popup:w-1.5"
           />
           <DrawerPrimitive.Content
-            data-lq="" data-slot="drawer-body"
+            data-lq=""
+            data-slot="drawer-body"
             className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain rounded-[inherit] select-text"
           >
             {children}
@@ -90,7 +105,8 @@ function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.
 function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-lq="" data-slot="drawer-header"
+      data-lq=""
+      data-slot="drawer-header"
       className={cn("grid shrink-0 gap-2 p-5 text-center sm:text-start", className)}
       {...props}
     />
@@ -100,8 +116,12 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
 function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-lq="" data-slot="drawer-footer"
-      className={cn("mt-auto flex shrink-0 flex-col gap-3 p-5 sm:flex-row sm:justify-end", className)}
+      data-lq=""
+      data-slot="drawer-footer"
+      className={cn(
+        "mt-auto flex shrink-0 flex-col gap-3 p-5 sm:flex-row sm:justify-end",
+        className,
+      )}
       {...props}
     />
   );
@@ -110,10 +130,14 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
 function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
   return (
     <DrawerPrimitive.Title
-      data-lq="" data-slot="drawer-title"
+      data-lq=""
+      data-slot="drawer-title"
       {...props}
       className={(state) =>
-        cn("text-lg font-semibold leading-none tracking-tight", typeof className === "function" ? className(state) : className)
+        cn(
+          "text-lg font-semibold leading-none tracking-tight",
+          typeof className === "function" ? className(state) : className,
+        )
       }
     />
   );
@@ -122,10 +146,14 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
 function DrawerDescription({ className, ...props }: DrawerPrimitive.Description.Props) {
   return (
     <DrawerPrimitive.Description
-      data-lq="" data-slot="drawer-description"
+      data-lq=""
+      data-slot="drawer-description"
       {...props}
       className={(state) =>
-        cn("text-sm leading-relaxed text-[var(--lg-muted)]", typeof className === "function" ? className(state) : className)
+        cn(
+          "text-sm leading-relaxed text-[var(--lg-muted)]",
+          typeof className === "function" ? className(state) : className,
+        )
       }
     />
   );

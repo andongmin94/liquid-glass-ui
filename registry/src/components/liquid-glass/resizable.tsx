@@ -38,7 +38,8 @@ function ResizablePanelGroup({
 }: React.ComponentProps<typeof ResizablePrimitive.Group>) {
   return (
     <ResizablePrimitive.Group
-      data-lq="" data-slot="resizable-panel-group"
+      data-lq=""
+      data-slot="resizable-panel-group"
       className={cn(
         "flex h-full w-full min-w-0 overflow-hidden rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] [box-shadow:none]",
         className,
@@ -62,21 +63,30 @@ function ResizableHandle({
 }) {
   return (
     <ResizablePrimitive.Separator
-      data-lq="" data-slot="resizable-handle"
+      data-lq=""
+      data-slot="resizable-handle"
       className={cn(
         "group/resizable relative flex w-1 items-center justify-center bg-[var(--lg-border)] outline-none after:absolute after:inset-y-0 after:left-1/2 after:w-4 after:-translate-x-1/2 transition-colors duration-[var(--lq-duration)] motion-reduce:transition-none active:bg-[var(--lg-accent)] data-[separator=active]:bg-[var(--lg-accent)] focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] aria-[orientation=horizontal]:h-1 aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:after:inset-x-0 aria-[orientation=horizontal]:after:left-0 aria-[orientation=horizontal]:after:top-1/2 aria-[orientation=horizontal]:after:h-4 aria-[orientation=horizontal]:after:w-full aria-[orientation=horizontal]:after:-translate-y-1/2 aria-[orientation=horizontal]:after:translate-x-0",
         className,
       )}
       {...props}
     >
-      {children ?? (withHandle ? (
-        <span
-          aria-hidden="true"
-          className="z-10 grid min-h-8 min-w-5 group-aria-[orientation=horizontal]/resizable:rotate-90 place-items-center rounded-[var(--lq-small-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] text-xs text-[var(--lg-muted)] [box-shadow:var(--lq-control-shadow)] transition-[background-color,box-shadow,color,scale] duration-[var(--lq-duration)] motion-reduce:transition-none group-active/resizable:bg-[var(--lq-selected)] group-data-[separator=active]/resizable:bg-[var(--lq-selected)] group-data-[separator=active]/resizable:text-[var(--lg-accent)] group-data-[separator=active]/resizable:shadow-[var(--lq-inset-shadow)] motion-safe:group-data-[separator=active]/resizable:scale-95"
-        >
-          <svg aria-hidden="true" className="h-4 w-3" viewBox="0 0 12 16" fill="currentColor"><circle cx="4" cy="4" r="1" /><circle cx="8" cy="4" r="1" /><circle cx="4" cy="8" r="1" /><circle cx="8" cy="8" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="8" cy="12" r="1" /></svg>
-        </span>
-      ) : null)}
+      {children ??
+        (withHandle ? (
+          <span
+            aria-hidden="true"
+            className="z-10 grid min-h-8 min-w-5 group-aria-[orientation=horizontal]/resizable:rotate-90 place-items-center rounded-[var(--lq-small-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] text-xs text-[var(--lg-muted)] [box-shadow:var(--lq-control-shadow)] transition-[background-color,box-shadow,color,scale] duration-[var(--lq-duration)] motion-reduce:transition-none group-active/resizable:bg-[var(--lq-selected)] group-data-[separator=active]/resizable:bg-[var(--lq-selected)] group-data-[separator=active]/resizable:text-[var(--lg-accent)] group-data-[separator=active]/resizable:shadow-[var(--lq-inset-shadow)] motion-safe:group-data-[separator=active]/resizable:scale-95"
+          >
+            <svg aria-hidden="true" className="h-4 w-3" viewBox="0 0 12 16" fill="currentColor">
+              <circle cx="4" cy="4" r="1" />
+              <circle cx="8" cy="4" r="1" />
+              <circle cx="4" cy="8" r="1" />
+              <circle cx="8" cy="8" r="1" />
+              <circle cx="4" cy="12" r="1" />
+              <circle cx="8" cy="12" r="1" />
+            </svg>
+          </span>
+        ) : null)}
     </ResizablePrimitive.Separator>
   );
 }

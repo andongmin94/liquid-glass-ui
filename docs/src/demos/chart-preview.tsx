@@ -1,7 +1,16 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { ChartContainer, ChartLegend, ChartTooltip, type ChartConfig } from "@liquid-glass/registry/components/charts/chart";
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartTooltip,
+  type ChartConfig,
+} from "@liquid-glass/registry/components/charts/chart";
 
-const visits = [{ period: "Mon", visits: 122 }, { period: "Tue", visits: 148 }, { period: "Wed", visits: 179 }];
+const visits = [
+  { period: "Mon", visits: 122 },
+  { period: "Tue", visits: 148 },
+  { period: "Wed", visits: 179 },
+];
 const config = { visits: { label: "Visits", color: "var(--lq-plot-first)" } } satisfies ChartConfig;
 
 export function ChartPrimitiveDemo() {
@@ -13,7 +22,13 @@ export function ChartPrimitiveDemo() {
         <YAxis width={40} tickLine={false} axisLine={false} />
         <ChartTooltip />
         <ChartLegend />
-        <Bar dataKey="visits" fill="var(--color-visits)" radius={[4, 4, 0, 0]} maxBarSize={52} isAnimationActive={false} />
+        <Bar
+          dataKey="visits"
+          fill="var(--color-visits)"
+          radius={[4, 4, 0, 0]}
+          maxBarSize={52}
+          isAnimationActive={false}
+        />
       </BarChart>
     </ChartContainer>
   );

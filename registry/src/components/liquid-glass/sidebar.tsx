@@ -34,18 +34,8 @@ import { useRender } from "@base-ui/react/use-render";
 import { useIsMobile } from "./use-mobile";
 import { cn } from "./component-utils";
 import { Button } from "./button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-} from "./sheet";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "./tooltip";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./sheet";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 
 const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "18rem";
@@ -118,10 +108,7 @@ function SidebarProvider({
     ) {
       return;
     }
-    if (
-      event.key.toLowerCase() === SIDEBAR_SHORTCUT &&
-      (event.metaKey || event.ctrlKey)
-    ) {
+    if (event.key.toLowerCase() === SIDEBAR_SHORTCUT && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
       toggleSidebar();
     }
@@ -145,7 +132,8 @@ function SidebarProvider({
     <SidebarContext.Provider value={contextValue}>
       <TooltipProvider delay={0}>
         <div
-          data-lq="" data-slot="sidebar-wrapper"
+          data-lq=""
+          data-slot="sidebar-wrapper"
           data-state={state}
           style={
             {
@@ -161,10 +149,15 @@ function SidebarProvider({
           )}
           {...mergeProps<"div">({ onKeyDown: handleKeyDown }, props)}
         >
-          <SidebarPresentationContext.Provider value={{
-            iconCollapsed: false,
-            mobileWidth: (style as React.CSSProperties & { "--sidebar-width-mobile"?: string | number })?.["--sidebar-width-mobile"] ?? SIDEBAR_WIDTH_MOBILE,
-          }}>
+          <SidebarPresentationContext.Provider
+            value={{
+              iconCollapsed: false,
+              mobileWidth:
+                (style as React.CSSProperties & { "--sidebar-width-mobile"?: string | number })?.[
+                  "--sidebar-width-mobile"
+                ] ?? SIDEBAR_WIDTH_MOBILE,
+            }}
+          >
             {children}
           </SidebarPresentationContext.Provider>
         </div>
@@ -210,18 +203,21 @@ function Sidebar({
     const wrapper = panel.closest('[data-slot="sidebar-wrapper"]');
     const trigger = Array.from(
       wrapper?.querySelectorAll<HTMLElement>('[data-slot="sidebar-trigger"]') ?? [],
-    ).find(element =>
-      element.closest('[data-slot="sidebar-wrapper"]') === wrapper &&
-      !panel.contains(element) &&
-      !element.matches(":disabled, [aria-disabled='true']") &&
-      !element.closest("[inert]") &&
-      element.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+    ).find(
+      (element) =>
+        element.closest('[data-slot="sidebar-wrapper"]') === wrapper &&
+        !panel.contains(element) &&
+        !element.matches(":disabled, [aria-disabled='true']") &&
+        !element.closest("[inert]") &&
+        element.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
     );
     trigger?.focus({ preventScroll: true });
   }, [offcanvasHidden]);
 
   const content = (
-    <SidebarPresentationContext.Provider value={{ iconCollapsed: !isMobile && collapsed && collapsible === "icon", mobileWidth }}>
+    <SidebarPresentationContext.Provider
+      value={{ iconCollapsed: !isMobile && collapsed && collapsible === "icon", mobileWidth }}
+    >
       {children}
     </SidebarPresentationContext.Provider>
   );
@@ -246,9 +242,7 @@ function Sidebar({
             <SheetTitle>{mobileTitle}</SheetTitle>
             <SheetDescription>{mobileDescription}</SheetDescription>
           </div>
-          <div className="flex h-full min-h-0 flex-col bg-[var(--lg-surface)]">
-            {content}
-          </div>
+          <div className="flex h-full min-h-0 flex-col bg-[var(--lg-surface)]">{content}</div>
         </SheetContent>
       </Sheet>
     );
@@ -271,7 +265,8 @@ function Sidebar({
 
   return (
     <aside
-      data-lq="" data-slot="sidebar"
+      data-lq=""
+      data-slot="sidebar"
       data-state={state}
       data-side={side}
       data-variant={variant}
@@ -288,7 +283,8 @@ function Sidebar({
     >
       <div
         ref={desktopContentRef}
-        data-lq="" data-slot="sidebar-inner"
+        data-lq=""
+        data-slot="sidebar-inner"
         className={cn(
           "flex h-full min-h-0 shrink-0 flex-col overflow-hidden text-[var(--lg-foreground)]",
           collapsed && collapsible === "icon"
@@ -313,7 +309,8 @@ function SidebarTrigger({
   const { isMobile, open, openMobile, toggleSidebar } = useSidebar();
   return (
     <Button
-      data-lq="" data-slot="sidebar-trigger"
+      data-lq=""
+      data-slot="sidebar-trigger"
       variant="ghost"
       size="icon"
       aria-label={label}
@@ -329,7 +326,19 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      {children ?? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>}
+      {children ?? (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      )}
     </Button>
   );
 }
@@ -349,7 +358,8 @@ function SidebarInset({ className, render, ...props }: useRender.ComponentProps<
 function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-lq="" data-slot="sidebar-header"
+      data-lq=""
+      data-slot="sidebar-header"
       className={cn(
         "flex min-h-14 shrink-0 items-center gap-2 overflow-hidden border-b border-[var(--lg-border)] px-3 py-2",
         className,
@@ -362,7 +372,8 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
 function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-lq="" data-slot="sidebar-footer"
+      data-lq=""
+      data-slot="sidebar-footer"
       className={cn(
         "mt-auto flex shrink-0 flex-col gap-2 border-t border-[var(--lg-border)] p-3",
         className,
@@ -375,7 +386,8 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
 function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-lq="" data-slot="sidebar-content"
+      data-lq=""
+      data-slot="sidebar-content"
       className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto p-2", className)}
       {...props}
     />
@@ -385,7 +397,8 @@ function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
 function SidebarGroup({ className, ...props }: React.ComponentProps<"section">) {
   return (
     <section
-      data-lq="" data-slot="sidebar-group"
+      data-lq=""
+      data-slot="sidebar-group"
       className={cn("grid min-w-0 gap-2 py-2", className)}
       {...props}
     />
@@ -396,7 +409,8 @@ function SidebarGroupLabel({ className, ...props }: React.ComponentProps<"h3">) 
   const { iconCollapsed: collapsed } = React.useContext(SidebarPresentationContext);
   return (
     <h3
-      data-lq="" data-slot="sidebar-group-label"
+      data-lq=""
+      data-slot="sidebar-group-label"
       className={cn(
         "px-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--lg-muted)]",
         collapsed && "sr-only",
@@ -410,7 +424,8 @@ function SidebarGroupLabel({ className, ...props }: React.ComponentProps<"h3">) 
 function SidebarGroupContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-lq="" data-slot="sidebar-group-content"
+      data-lq=""
+      data-slot="sidebar-group-content"
       className={cn("min-w-0", className)}
       {...props}
     />
@@ -420,7 +435,8 @@ function SidebarGroupContent({ className, ...props }: React.ComponentProps<"div"
 function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
-      data-lq="" data-slot="sidebar-menu"
+      data-lq=""
+      data-slot="sidebar-menu"
       className={cn("grid min-w-0 gap-1", className)}
       {...props}
     />
@@ -430,24 +446,20 @@ function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
 function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
-      data-lq="" data-slot="sidebar-menu-item"
+      data-lq=""
+      data-slot="sidebar-menu-item"
       className={cn("relative min-w-0", className)}
       {...props}
     />
   );
 }
 
-function menuClassName(
-  collapsed: boolean,
-  isActive: boolean,
-  className?: string,
-) {
+function menuClassName(collapsed: boolean, isActive: boolean, className?: string) {
   return cn(
     "flex h-9 w-full min-w-0 items-center gap-2 overflow-hidden rounded-[var(--lg-radius)] px-3 text-left text-sm font-medium text-[var(--lg-foreground)] outline-none transition-[background-color,box-shadow,color] duration-[var(--lq-duration)] motion-reduce:transition-none hover:bg-[var(--lq-soft)] active:bg-[var(--lq-selected)] active:shadow-[var(--lq-inset-shadow)] focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] disabled:pointer-events-none disabled:opacity-50",
     isActive &&
       "bg-[var(--lq-soft)] text-[var(--lg-accent)] [box-shadow:inset_2px_0_var(--lg-accent)] rtl:[box-shadow:inset_-2px_0_var(--lg-accent)]",
-    collapsed &&
-      "justify-center px-2 [&>span:last-child]:sr-only",
+    collapsed && "justify-center px-2 [&>span:last-child]:sr-only",
     className,
   );
 }
@@ -467,7 +479,8 @@ function SidebarMenuButton({
   const element = (
     <button
       type="button"
-      data-lq="" data-slot="sidebar-menu-button"
+      data-lq=""
+      data-slot="sidebar-menu-button"
       data-active={isActive}
       aria-current={isActive ? "page" : undefined}
       aria-label={ariaLabel ?? (collapsed ? tooltip : undefined)}
@@ -501,7 +514,8 @@ function SidebarMenuLink({
   const { iconCollapsed: collapsed } = React.useContext(SidebarPresentationContext);
   const element = (
     <a
-      data-lq="" data-slot="sidebar-menu-link"
+      data-lq=""
+      data-slot="sidebar-menu-link"
       data-active={isActive}
       aria-current={isActive ? "page" : props["aria-current"]}
       aria-label={ariaLabel ?? (collapsed ? tooltip : undefined)}

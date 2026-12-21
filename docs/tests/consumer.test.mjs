@@ -12,8 +12,11 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 let server, browser, origin;
 before(async () => {
   server = await createServer({
-    root, configFile: false, plugins: [react(), tailwindcss()],
-    server: { host: "127.0.0.1", port: 0 }, logLevel: "error",
+    root,
+    configFile: false,
+    plugins: [react(), tailwindcss()],
+    server: { host: "127.0.0.1", port: 0 },
+    logLevel: "error",
   });
   await server.listen();
   origin = `http://127.0.0.1:${server.httpServer.address().port}/`;
@@ -32,24 +35,43 @@ const cases = {
     const host = page.locator("[data-lq-portal].consumer-panel");
     const trigger = page.getByRole("button", { name: "Preferences" });
     await host.waitFor({ state: "attached" });
-    assert.equal(await host.evaluate(el => el.getBoundingClientRect().height), 0);
-    assert.ok(await page.locator("main .consumer-panel").evaluate(el => el.offsetHeight >= 180));
+    assert.equal(await host.evaluate((el) => el.getBoundingClientRect().height), 0);
+    assert.ok(await page.locator("main .consumer-panel").evaluate((el) => el.offsetHeight >= 180));
     await trigger.press("Enter");
     const dialog = page.getByRole("dialog", { name: "Notification settings" });
     await dialog.waitFor();
-    const accent = el => getComputedStyle(el).getPropertyValue("--lg-accent").trim();
+    const accent = (el) => getComputedStyle(el).getPropertyValue("--lg-accent").trim();
     assert.equal(await dialog.evaluate(accent), "#ff0050");
-    assert.equal(await dialog.getByRole("heading").evaluate(el => getComputedStyle(el).fontWeight), "800");
+    assert.equal(
+      await dialog.getByRole("heading").evaluate((el) => getComputedStyle(el).fontWeight),
+      "800",
+    );
     await page.setViewportSize({ width: 520, height: 800 });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-slot="popover-content"]')).getPropertyValue("--lg-accent").trim() === "#1457d3");
-    for (const [mode, color] of [["dark", "#1a2a23"], ["light", "#fbfcf8"]]) {
-      await page.evaluate(value => { document.documentElement.dataset.lqPreference = value; }, mode);
-      await page.waitForFunction(expected => getComputedStyle(document.querySelector('[data-slot="popover-content"]')).getPropertyValue("--lg-surface").trim() === expected, color);
+    await page.waitForFunction(
+      () =>
+        getComputedStyle(document.querySelector('[data-slot="popover-content"]'))
+          .getPropertyValue("--lg-accent")
+          .trim() === "#1457d3",
+    );
+    for (const [mode, color] of [
+      ["dark", "#1a2a23"],
+      ["light", "#fbfcf8"],
+    ]) {
+      await page.evaluate((value) => {
+        document.documentElement.dataset.lqPreference = value;
+      }, mode);
+      await page.waitForFunction(
+        (expected) =>
+          getComputedStyle(document.querySelector('[data-slot="popover-content"]'))
+            .getPropertyValue("--lg-surface")
+            .trim() === expected,
+        color,
+      );
     }
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
-    assert.equal(await trigger.evaluate(el => el.matches(":focus")), true);
-    assert.equal(await host.evaluate(el => el.getBoundingClientRect().height), 0);
+    assert.equal(await trigger.evaluate((el) => el.matches(":focus")), true);
+    assert.equal(await host.evaluate((el) => el.getBoundingClientRect().height), 0);
   },
   async charts(page) {
     const release = page.getByRole("region", { name: "Release activity" });
@@ -57,10 +79,18 @@ const cases = {
       await release.getByRole("combobox", { name: "View", exact: true }).selectOption(view);
       const dots = release.locator(".recharts-area-dot");
       await dots.nth(1).waitFor();
-      const coords = await dots.evaluateAll(elements => elements.map(el => [el.getAttribute("cx"), el.getAttribute("cy")]));
+      const coords = await dots.evaluateAll((elements) =>
+        elements.map((el) => [el.getAttribute("cx"), el.getAttribute("cy")]),
+      );
       assert.equal(coords.length, 2);
       assert.notDeepEqual(coords[0], coords[1]);
-      assert.ok(await dots.evaluateAll(elements => elements.every(el => el.r.baseVal.value >= 4 && getComputedStyle(el).strokeDasharray === "none")));
+      assert.ok(
+        await dots.evaluateAll((elements) =>
+          elements.every(
+            (el) => el.r.baseVal.value >= 4 && getComputedStyle(el).strokeDasharray === "none",
+          ),
+        ),
+      );
     }
     await release.getByRole("combobox", { name: "Period" }).selectOption({ label: "Sparse" });
     const points = release.locator(".recharts-area-dot");
@@ -74,7 +104,12 @@ const cases = {
     const channels = page.getByRole("region", { name: "Acquisition mix" });
     const plot = channels.locator("svg.recharts-surface[tabindex]");
     await plot.focus();
-    for (const [key, label] of [["ArrowDown", "Direct"], ["ArrowRight", "Referral"], ["ArrowUp", "Direct"], ["ArrowLeft", "Organic search"]]) {
+    for (const [key, label] of [
+      ["ArrowDown", "Direct"],
+      ["ArrowRight", "Referral"],
+      ["ArrowUp", "Direct"],
+      ["ArrowLeft", "Organic search"],
+    ]) {
       await plot.press(key);
       await channels.getByRole("status").getByText(label, { exact: true }).waitFor();
     }
@@ -82,25 +117,30 @@ const cases = {
     const mobile = page.getByRole("region", { name: "Mobile traffic" });
     const surface = mobile.locator("svg.recharts-surface[tabindex]");
     await surface.focus();
-    const tip = mobile.getByRole("status").filter({ hasText: "모바일앱신규사용자추천채널가입이벤트" });
+    const tip = mobile
+      .getByRole("status")
+      .filter({ hasText: "모바일앱신규사용자추천채널가입이벤트" });
     await tip.waitFor();
     const axis = surface.locator("text").filter({ hasText: "모바일" });
     await axis.waitFor();
     assert.ok((await axis.boundingBox()).x >= (await surface.boundingBox()).x - 1);
     // The SVG and tooltip are resized in separate ResizeObserver callbacks.
-    await page.waitForFunction(element => {
-      const box = element.getBoundingClientRect();
-      return box.width > 0 && box.left >= 0 && box.right <= innerWidth;
-    }, await tip.elementHandle());
+    await page.waitForFunction(
+      (element) => {
+        const box = element.getBoundingClientRect();
+        return box.width > 0 && box.left >= 0 && box.right <= innerWidth;
+      },
+      await tip.elementHandle(),
+    );
   },
 };
 
 for (const [name, verify] of Object.entries(cases)) {
-  test(name, async t => {
+  test(name, async (t) => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     t.after(() => page.close());
     const errors = [];
-    page.on("pageerror", error => errors.push(error.message));
+    page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(new URL("tests/consumer.html?case=" + name, origin).href);
     await verify(page);
     assert.deepEqual(errors, []);

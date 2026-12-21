@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 
 export async function verifyTemplates(page) {
   await page.setViewportSize({ width: 390, height: 800 });
-  const focusOn = element => element.and(page.locator(":focus")).waitFor();
+  const focusOn = (element) => element.and(page.locator(":focus")).waitFor();
   // Simulate server updates while preserving focus inside the template.
-  const resolveFixture = button => button.evaluate(element => element.click());
+  const resolveFixture = (button) => button.evaluate((element) => element.click());
 
   const blog = page.getByRole("region", { name: "Blog fixture" });
   const articles = blog.getByRole("button", { name: /^Read / });
@@ -41,8 +41,9 @@ export async function verifyTemplates(page) {
   const dashboard = page.getByRole("region", { name: "Dashboard fixture" });
   const filter = dashboard.getByRole("combobox", { name: "Status" });
   await filter.selectOption("open");
-  const tasks = ["First task", "Second task", "Last task"].map(title =>
-    dashboard.getByRole("checkbox", { name: `Mark ${title} complete` }));
+  const tasks = ["First task", "Second task", "Last task"].map((title) =>
+    dashboard.getByRole("checkbox", { name: `Mark ${title} complete` }),
+  );
   const resolveSave = dashboard.getByRole("button", { name: "Resolve task save" });
   const focusTargets = [tasks[1], filter, dashboard.getByRole("searchbox", { name: "Find tasks" })];
   for (const [index, task] of tasks.entries()) {
@@ -75,8 +76,10 @@ export async function verifyTemplates(page) {
   const csv = analytics.getByLabel("Exported CSV");
   await csv.filter({ hasText: "2026-10-02" }).waitFor();
   assert.deepEqual((await csv.textContent()).split("\r\n").slice(-4), [
-    "2026-09-30,1.01,1,10,1", "2026-10-01,1.01,1,10,1",
-    "2026-10-02,0.3,20.09,15,2", "2026-10-03,0.3,0.3,15,2",
+    "2026-09-30,1.01,1,10,1",
+    "2026-10-01,1.01,1,10,1",
+    "2026-10-02,0.3,20.09,15,2",
+    "2026-10-03,0.3,0.3,15,2",
   ]);
   const revenue = analytics.getByRole("region", { name: "Revenue vs. target" });
   await revenue.getByText("3 of 4 comparable periods", { exact: true }).waitFor();
@@ -93,18 +96,30 @@ export async function verifyTemplates(page) {
   const period = refresh.getByRole("combobox", { name: "Period" });
   await period.selectOption({ label: "October" });
   await refresh.getByText("View exact data", { exact: true }).click();
-  assert.equal(await refresh.getByRole("link", { name: /^Send a note/ }).getAttribute("href"), "mailto:lee@example.org");
+  assert.equal(
+    await refresh.getByRole("link", { name: /^Send a note/ }).getAttribute("href"),
+    "mailto:lee@example.org",
+  );
   await refresh.getByRole("button", { name: "Contact", exact: true }).click();
-  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
-    value: { writeText: async text => { window.copiedEmail = text; } },
-  }));
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copiedEmail = text;
+        },
+      },
+    }),
+  );
   await refresh.getByRole("button", { name: "Copy email" }).click();
   await refresh.getByText("Email copied to your clipboard.").waitFor();
   assert.equal(await page.evaluate(() => window.copiedEmail), "lee@example.org");
   await refresh.getByRole("button", { name: "Refresh data" }).click();
-  assert.equal(await refresh.getByRole("link", { name: /^Write to the team/ }).getAttribute("href"), "mailto:team@example.org");
+  assert.equal(
+    await refresh.getByRole("link", { name: /^Write to the team/ }).getAttribute("href"),
+    "mailto:team@example.org",
+  );
   await refresh.getByRole("button", { name: "Copy email" }).waitFor();
-  assert.equal(await period.evaluate(el => el.selectedOptions[0].label), "October");
+  assert.equal(await period.evaluate((el) => el.selectedOptions[0].label), "October");
   await refresh.getByRole("rowheader", { name: "October" }).waitFor();
 
   const cms = page.getByRole("region", { name: "CMS fixture" });

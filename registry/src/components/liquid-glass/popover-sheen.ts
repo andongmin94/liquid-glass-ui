@@ -5,8 +5,8 @@ let cached: { light: string; shade: string; image: string } | undefined;
 function sheenImage(document: Document, light: string, shade: string) {
   if (cached?.light === light && cached.shade === shade) return cached.image;
   const canvas = document.createElement("canvas");
-  const width = canvas.width = 72;
-  const height = canvas.height = 42;
+  const width = (canvas.width = 72);
+  const height = (canvas.height = 42);
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) return;
 
@@ -18,17 +18,17 @@ function sheenImage(document: Document, light: string, shade: string) {
   };
   const bright = rgba(light);
   const low = rgba(shade);
-  const angle = 165 * Math.PI / 180;
+  const angle = (165 * Math.PI) / 180;
   const dx = Math.sin(angle);
   const dy = -Math.cos(angle);
   const span = Math.abs(width * dx) + Math.abs(height * dy);
   const finish = context.createImageData(width, height);
   for (let y = 0; y < height; y++) {
-    const bottom = low[3] / 255 * Math.max(0, 1 - (height - y - .5) / (height * .22));
+    const bottom = (low[3] / 255) * Math.max(0, 1 - (height - y - 0.5) / (height * 0.22));
     for (let x = 0; x < width; x++) {
-      const along = .5 + ((x + .5 - width / 2) * dx + (y + .5 - height / 2) * dy) / span;
+      const along = 0.5 + ((x + 0.5 - width / 2) * dx + (y + 0.5 - height / 2) * dy) / span;
       // Keep the highlight near the curved shoulder so scenery shows through the face.
-      const top = .67 * bright[3] / 255 * Math.max(0, 1 - along / .38);
+      const top = ((0.67 * bright[3]) / 255) * Math.max(0, 1 - along / 0.38);
       const below = bottom * (1 - top);
       const alpha = top + below;
       const index = (y * width + x) * 4;
@@ -64,7 +64,11 @@ export function fitPopoverSheen(surface: HTMLDivElement | null) {
   };
   update();
   const observer = new MutationObserver(update);
-  if (theme) observer.observe(theme, { attributes: true, attributeFilter: ["class", "style", "data-lq-theme"] });
+  if (theme)
+    observer.observe(theme, {
+      attributes: true,
+      attributeFilter: ["class", "style", "data-lq-theme"],
+    });
   preference.addEventListener("change", update);
   return () => {
     observer.disconnect();

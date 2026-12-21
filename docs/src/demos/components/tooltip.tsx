@@ -9,8 +9,15 @@ export default function TooltipDemo() {
   return (
     <Tooltip.TooltipProvider delay={250}>
       <Tooltip.Tooltip>
-        <Tooltip.TooltipTrigger aria-describedby={description} render={<Button.Button variant="outline" />}>Usage details</Tooltip.TooltipTrigger>
-        <Tooltip.TooltipContent id={description} collisionPadding={16}>Includes workspaces created in the last 30 days.</Tooltip.TooltipContent>
+        <Tooltip.TooltipTrigger
+          aria-describedby={description}
+          render={<Button.Button variant="outline" />}
+        >
+          Usage details
+        </Tooltip.TooltipTrigger>
+        <Tooltip.TooltipContent id={description} collisionPadding={16}>
+          Includes workspaces created in the last 30 days.
+        </Tooltip.TooltipContent>
       </Tooltip.Tooltip>
     </Tooltip.TooltipProvider>
   );

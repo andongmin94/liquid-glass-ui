@@ -3,7 +3,11 @@ import press from "fumapress/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
-import { getComponentDependencies, getGeneratedRegistryFiles, getRegistryDocument } from "@liquid-glass/registry/builder";
+import {
+  getComponentDependencies,
+  getGeneratedRegistryFiles,
+  getRegistryDocument,
+} from "@liquid-glass/registry/builder";
 
 export default defineConfig({
   define: { __COMPONENT_DEPENDENCIES__: JSON.stringify(getComponentDependencies()) },
@@ -20,7 +24,11 @@ export default defineConfig({
       generateBundle() {
         if (this.environment.name !== "client") return;
         for (const file of getGeneratedRegistryFiles()) {
-          this.emitFile({ type: "asset", fileName: `r/${basename(file)}`, source: readFileSync(file) });
+          this.emitFile({
+            type: "asset",
+            fileName: `r/${basename(file)}`,
+            source: readFileSync(file),
+          });
         }
       },
       configureServer(server) {

@@ -42,7 +42,8 @@ function InputOTP({
 }) {
   return (
     <OTPInput
-      data-lq="" data-slot="input-otp"
+      data-lq=""
+      data-slot="input-otp"
       containerClassName={cn(
         "flex min-w-0 max-w-full items-center gap-2 has-disabled:opacity-50",
         containerClassName,
@@ -61,7 +62,8 @@ function InputOTP({
 function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-lq="" data-slot="input-otp-group"
+      data-lq=""
+      data-slot="input-otp-group"
       className={cn("flex min-w-0 items-center gap-2", className)}
       {...props}
     />
@@ -80,17 +82,23 @@ function InputOTPSlot({
 
   return (
     <div
-      data-lq="" data-slot="input-otp-slot"
+      data-lq=""
+      data-slot="input-otp-slot"
       aria-hidden="true"
       data-active={isActive}
       className={cn(
         "relative flex h-10 w-10 min-w-0 shrink items-center justify-center rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] text-sm font-semibold tabular-nums text-[var(--lg-foreground)] [box-shadow:inset_0_1px_2px_var(--lq-edge-shadow)] outline-none transition-[background-color,border-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none data-[active=true]:z-10 data-[active=true]:border-[color:var(--lg-focus)] data-[active=true]:outline-1 data-[active=true]:outline-solid data-[active=true]:outline-[color:var(--lg-focus)]",
-        isActive ? "bg-[var(--lq-selected)]" : char ? "bg-[var(--lg-surface)]" : "bg-[var(--lq-inset)]",
+        isActive
+          ? "bg-[var(--lq-selected)]"
+          : char
+            ? "bg-[var(--lg-surface)]"
+            : "bg-[var(--lq-inset)]",
         className,
       )}
       {...props}
     >
-      {char ?? (placeholderChar && <span className="text-[var(--lg-muted)]">{placeholderChar}</span>)}
+      {char ??
+        (placeholderChar && <span className="text-[var(--lg-muted)]">{placeholderChar}</span>)}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="h-4 w-px animate-pulse bg-current motion-reduce:animate-none" />
@@ -103,7 +111,8 @@ function InputOTPSlot({
 function InputOTPSeparator({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-lq="" data-slot="input-otp-separator"
+      data-lq=""
+      data-slot="input-otp-separator"
       aria-hidden="true"
       className={cn("flex items-center px-0.5 text-[var(--lg-muted)]", className)}
       role="separator"

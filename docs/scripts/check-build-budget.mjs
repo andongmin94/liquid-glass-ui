@@ -10,30 +10,47 @@ const origin = catalog.registryOrigin;
 
 function initialAssets(html, route) {
   // Inline data and commented examples must not become imaginary requests.
-  const markup = html.replace(/<!--[\s\S]*?-->/g, "")
+  const markup = html
+    .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/(<script\b[^>]*>)[\s\S]*?<\/script\s*>/gi, "$1</script>");
   const assets = { javascript: new Set(), stylesheet: new Set() };
   for (const tag of markup.match(/<(?:script|link)\b[^>]*>/gi) ?? []) {
-    const attributes = Object.fromEntries([...tag.matchAll(/\b([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)]
-      .map(([, name, double, single, bare]) => [name.toLowerCase(), double ?? single ?? bare]));
+    const attributes = Object.fromEntries(
+      [...tag.matchAll(/\b([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map(
+        ([, name, double, single, bare]) => [name.toLowerCase(), double ?? single ?? bare],
+      ),
+    );
     const rel = attributes.rel?.toLowerCase().split(/\s+/) ?? [];
     let kind;
     let source;
     if (/^<script\b/i.test(tag) && attributes.src) {
-      kind = "javascript"; source = attributes.src;
+      kind = "javascript";
+      source = attributes.src;
     } else if (rel.includes("modulepreload")) {
-      kind = "javascript"; source = attributes.href;
-    } else if (rel.includes("stylesheet") || (rel.includes("preload") && attributes.as?.toLowerCase() === "style")) {
-      kind = "stylesheet"; source = attributes.href;
+      kind = "javascript";
+      source = attributes.href;
+    } else if (
+      rel.includes("stylesheet") ||
+      (rel.includes("preload") && attributes.as?.toLowerCase() === "style")
+    ) {
+      kind = "stylesheet";
+      source = attributes.href;
     } else {
       continue;
     }
     assert.ok(source, `${route}: initial ${kind} has no URL`);
     const url = new URL(source.replaceAll("&amp;", "&"), origin + route);
-    assert.equal(url.origin, origin, `${route}: external initial asset cannot be measured locally: ${source}`);
+    assert.equal(
+      url.origin,
+      origin,
+      `${route}: external initial asset cannot be measured locally: ${source}`,
+    );
     const pathname = decodeURIComponent(url.pathname);
-    assert.match(pathname, kind === "javascript" ? /^\/assets\/.+\.m?js$/ : /^\/assets\/.+\.css$/,
-      `${route}: unexpected initial ${kind} URL: ${source}`);
+    assert.match(
+      pathname,
+      kind === "javascript" ? /^\/assets\/.+\.m?js$/ : /^\/assets\/.+\.css$/,
+      `${route}: unexpected initial ${kind} URL: ${source}`,
+    );
     assert.ok(!pathname.split("/").includes(".."), `${route}: asset escapes build output`);
     assets[kind].add(pathname);
   }

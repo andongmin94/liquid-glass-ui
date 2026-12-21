@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { CartesianPlot, ChartFrame, ChartSelect, formatNumber, rate, sum, useChartData, type ChartRecipeProps } from "./chart-frame";
+import {
+  CartesianPlot,
+  ChartFrame,
+  ChartSelect,
+  formatNumber,
+  rate,
+  sum,
+  useChartData,
+  type ChartRecipeProps,
+} from "./chart-frame";
 
 export type ConversionPoint = { label: string; visits: number | null; converted: number | null };
 export type ConversionProps = ChartRecipeProps<ConversionPoint>;
@@ -15,9 +24,17 @@ const sample: readonly ConversionPoint[] = [
   { label: "Sat", visits: 340, converted: 67 },
   { label: "Sun", visits: 322, converted: 51 },
 ];
-const scales = [{ value: "detail", label: "Detailed" }, { value: "full", label: "Full range" }] as const;
+const scales = [
+  { value: "detail", label: "Detailed" },
+  { value: "full", label: "Full range" },
+] as const;
 
-export function ChartConversion({ data, groups = [{ label: "Week", data: sample }], title = "Visit conversion", locale = "en-US" }: ConversionProps) {
+export function ChartConversion({
+  data,
+  groups = [{ label: "Week", data: sample }],
+  title = "Visit conversion",
+  locale = "en-US",
+}: ConversionProps) {
   const { rows, selector } = useChartData(data, groups, "Period");
   const [scale, setScale] = useState<(typeof scales)[number]["value"]>("detail");
   const percent = formatNumber(locale, { style: "percent", maximumFractionDigits: 2 });
@@ -36,24 +53,47 @@ export function ChartConversion({ data, groups = [{ label: "Week", data: sample 
     <ChartFrame
       title={title}
       description="Converted visits divided by measured visits for each period."
-      controls={<>{selector}<ChartSelect label="Vertical scale" value={scale} items={scales} onChange={setScale} /></>}
+      controls={
+        <>
+          {selector}
+          <ChartSelect label="Vertical scale" value={scale} items={scales} onChange={setScale} />
+        </>
+      }
       metrics={[
         ["Conversion rate", percent(average)],
         ["Converted visits", whole(comparable.length ? converted : null)],
         ["Measured visits", whole(comparable.length ? visits : null)],
       ]}
-      insight={<><strong>Scale {percent(0)}–{percent(ceiling)}.</strong> Missing observations and periods with zero visits appear as gaps.</>}
+      insight={
+        <>
+          <strong>
+            Scale {percent(0)}–{percent(ceiling)}.
+          </strong>{" "}
+          Missing observations and periods with zero visits appear as gaps.
+        </>
+      }
       columns={["Period", "Visits", "Converted", "Conversion rate"]}
-      rows={rows.map((row) => [row.label, whole(row.visits), whole(row.converted), percent(rate(row.converted, row.visits))])}
+      rows={rows.map((row) => [
+        row.label,
+        whole(row.visits),
+        whole(row.converted),
+        percent(rate(row.converted, row.visits)),
+      ])}
       hasPlot={plot.some((row) => row.conversion != null)}
     >
-      <CartesianPlot rows={plot}
+      <CartesianPlot
+        rows={plot}
         series={[{ key: "conversion", name: "Conversion rate", kind: "line" }]}
-        reference={average == null ? undefined : { value: average, label: `Overall · ${percent(average)}` }}
+        reference={
+          average == null ? undefined : { value: average, label: `Overall · ${percent(average)}` }
+        }
         domain={[0, ceiling]}
-        ticks={Array.from({ length: intervals + 1 }, (_, index) => ceiling * index / intervals)}
+        ticks={Array.from({ length: intervals + 1 }, (_, index) => (ceiling * index) / intervals)}
         format={percent}
-        tooltipDetails={[{ key: "converted", label: "Converted", format: whole }, { key: "visits", label: "Measured visits", format: whole }]}
+        tooltipDetails={[
+          { key: "converted", label: "Converted", format: whole },
+          { key: "visits", label: "Measured visits", format: whole },
+        ]}
       />
     </ChartFrame>
   );

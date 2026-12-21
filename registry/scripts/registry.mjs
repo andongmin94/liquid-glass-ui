@@ -23,17 +23,19 @@ function loadRegistry() {
     origin: catalog.registryOrigin,
     versions: JSON.parse(readFileSync(join(root, "package.json"), "utf8")).dependencies,
     entries,
-    byPath: new Map(entries.map(entry => [entry.path, entry])),
-    bySlug: new Map(entries.map(entry => [entry.slug, entry])),
-    blocks: new Set([...catalog.charts, ...catalog.templates].map(entry => entry.slug)),
+    byPath: new Map(entries.map((entry) => [entry.path, entry])),
+    bySlug: new Map(entries.map((entry) => [entry.slug, entry])),
+    blocks: new Set([...catalog.charts, ...catalog.templates].map((entry) => entry.slug)),
   };
 }
 
 function resolveLocal(from, specifier) {
   const base = posix.normalize(posix.join(posix.dirname(from), specifier));
-  if (base.startsWith("../")) throw new Error(`${from}: registry import escaped the source directory: ${specifier}`);
-  const file = [base, `${base}.tsx`, `${base}.ts`, `${base}/index.tsx`, `${base}/index.ts`]
-    .find(candidate => existsSync(join(root, sourceDirectory, candidate)));
+  if (base.startsWith("../"))
+    throw new Error(`${from}: registry import escaped the source directory: ${specifier}`);
+  const file = [base, `${base}.tsx`, `${base}.ts`, `${base}/index.tsx`, `${base}/index.ts`].find(
+    (candidate) => existsSync(join(root, sourceDirectory, candidate)),
+  );
   if (!file) throw new Error(`${from}: unresolved registry import ${specifier}`);
   return file;
 }
@@ -42,7 +44,12 @@ function collectItem(entry, origin, { byPath, blocks, versions }) {
   const files = new Map();
   const external = new Set();
   const registry = new Set(entry === theme ? [] : [theme.slug]);
-  const registryType = entry === theme ? "registry:component" : blocks.has(entry.slug) ? "registry:block" : "registry:ui";
+  const registryType =
+    entry === theme
+      ? "registry:component"
+      : blocks.has(entry.slug)
+        ? "registry:block"
+        : "registry:ui";
 
   function visit(path) {
     if (files.has(path)) return;
@@ -53,12 +60,18 @@ function collectItem(entry, origin, { byPath, blocks, versions }) {
     files.set(path, {
       path: source,
       target: `@components/liquid-glass/${path}`,
-      type: extension === ".tsx" ? "registry:component" : extension === ".ts" ? "registry:lib" : "registry:file",
+      type:
+        extension === ".tsx"
+          ? "registry:component"
+          : extension === ".ts"
+            ? "registry:lib"
+            : "registry:file",
       content,
     });
-    const imports = extension === ".css"
-      ? [...content.matchAll(/@import\s+["']([^"']+)["']/g)].map(match => match[1])
-      : ts.preProcessFile(content, true, true).importedFiles.map(file => file.fileName);
+    const imports =
+      extension === ".css"
+        ? [...content.matchAll(/@import\s+["']([^"']+)["']/g)].map((match) => match[1])
+        : ts.preProcessFile(content, true, true).importedFiles.map((file) => file.fileName);
 
     for (const specifier of imports) {
       if (specifier.startsWith(".")) {
@@ -68,9 +81,13 @@ function collectItem(entry, origin, { byPath, blocks, versions }) {
         else if (local !== "glass.css" || entry === theme) visit(local);
         continue;
       }
-      const packageName = specifier.split("/").slice(0, specifier.startsWith("@") ? 2 : 1).join("/");
+      const packageName = specifier
+        .split("/")
+        .slice(0, specifier.startsWith("@") ? 2 : 1)
+        .join("/");
       if (packageName === "react" || packageName === "react-dom") continue;
-      if (!versions[packageName]) throw new Error(`${path}: missing package dependency ${packageName}`);
+      if (!versions[packageName])
+        throw new Error(`${path}: missing package dependency ${packageName}`);
       external.add(`${packageName}@${versions[packageName]}`);
     }
   }
@@ -86,7 +103,8 @@ function collectItem(entry, origin, { byPath, blocks, versions }) {
     });
   }
   // Recharts declares react-is as a peer and its version should match React.
-  if ([...external].some(name => name.startsWith("recharts@"))) external.add(`react-is@${versions["react-is"]}`);
+  if ([...external].some((name) => name.startsWith("recharts@")))
+    external.add(`react-is@${versions["react-is"]}`);
   return {
     $schema: itemSchema,
     name: entry.slug,
@@ -94,7 +112,7 @@ function collectItem(entry, origin, { byPath, blocks, versions }) {
     title: entry.title,
     description: entry.description,
     dependencies: [...external].sort(),
-    registryDependencies: [...registry].sort().map(slug => `${origin}/r/${slug}.json`),
+    registryDependencies: [...registry].sort().map((slug) => `${origin}/r/${slug}.json`),
     files: [...files.values()],
   };
 }
@@ -114,7 +132,11 @@ function registryIndex(documents, origin) {
 export function getRegistryDocument(slug, origin) {
   // Vite can restart without reloading this workspace package's Node module.
   const registry = loadRegistry();
-  if (slug === "registry") return registryIndex(registry.entries.map(entry => collectItem(entry, origin, registry)), origin);
+  if (slug === "registry")
+    return registryIndex(
+      registry.entries.map((entry) => collectItem(entry, origin, registry)),
+      origin,
+    );
   const entry = registry.bySlug.get(slug);
   return entry && collectItem(entry, origin, registry);
 }
@@ -122,20 +144,30 @@ export function getRegistryDocument(slug, origin) {
 // The documentation only needs dependency names, never the full registry or its source files.
 export function getComponentDependencies() {
   const registry = loadRegistry();
-  const components = registry.entries.filter(entry => entry !== theme && !registry.blocks.has(entry.slug));
-  return Object.fromEntries(components.map(entry => {
-    const item = collectItem(entry, "", registry);
-    return [entry.slug, [
-      ...item.registryDependencies.map(url => posix.basename(url, ".json")),
-      ...item.dependencies.map(pkg => pkg.slice(0, pkg.lastIndexOf("@"))),
-    ]];
-  }));
+  const components = registry.entries.filter(
+    (entry) => entry !== theme && !registry.blocks.has(entry.slug),
+  );
+  return Object.fromEntries(
+    components.map((entry) => {
+      const item = collectItem(entry, "", registry);
+      return [
+        entry.slug,
+        [
+          ...item.registryDependencies.map((url) => posix.basename(url, ".json")),
+          ...item.dependencies.map((pkg) => pkg.slice(0, pkg.lastIndexOf("@"))),
+        ],
+      ];
+    }),
+  );
 }
 
 function assetPaths(index) {
-  return [indexPath, ...index.items
-    .filter(({ name }) => /^[a-z0-9-]+$/.test(name))
-    .map(({ name }) => join(outputDirectory, `${name}.json`))];
+  return [
+    indexPath,
+    ...index.items
+      .filter(({ name }) => /^[a-z0-9-]+$/.test(name))
+      .map(({ name }) => join(outputDirectory, `${name}.json`)),
+  ];
 }
 
 export function getGeneratedRegistryFiles() {
@@ -145,7 +177,7 @@ export function getGeneratedRegistryFiles() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const registry = loadRegistry();
   const origin = new URL(process.env.REGISTRY_URL || registry.origin).origin;
-  const documents = registry.entries.map(entry => collectItem(entry, origin, registry));
+  const documents = registry.entries.map((entry) => collectItem(entry, origin, registry));
   const index = registryIndex(documents, origin);
   registrySchema.parse(index);
   for (const document of documents) registryItemSchema.parse(document);

@@ -20,7 +20,8 @@ interface AlertProps extends React.ComponentProps<"div"> {
 function Alert({ className, variant = "default", ...props }: AlertProps) {
   return (
     <div
-      data-lq="" data-slot="alert"
+      data-lq=""
+      data-slot="alert"
       data-variant={variant}
       role="alert"
       className={cn(
@@ -36,8 +37,12 @@ function Alert({ className, variant = "default", ...props }: AlertProps) {
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-lq="" data-slot="alert-title"
-      className={cn("col-start-2 min-w-0 font-semibold leading-5 tracking-tight [overflow-wrap:anywhere]", className)}
+      data-lq=""
+      data-slot="alert-title"
+      className={cn(
+        "col-start-2 min-w-0 font-semibold leading-5 tracking-tight [overflow-wrap:anywhere]",
+        className,
+      )}
       {...props}
     />
   );
@@ -46,7 +51,8 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
 function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-lq="" data-slot="alert-description"
+      data-lq=""
+      data-slot="alert-description"
       className={cn(
         "col-start-2 grid min-w-0 justify-items-start gap-1 text-sm leading-relaxed text-current [overflow-wrap:anywhere] [&_p]:leading-relaxed",
         className,

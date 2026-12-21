@@ -13,8 +13,7 @@ const badgeVariants = {
     "border-[color:color-mix(in_srgb,var(--lg-accent)_55%,var(--lg-surface))] bg-[var(--lq-selected)] text-[var(--lg-accent)] shadow-none",
   soft: "border-transparent bg-[var(--lq-inset)] text-[var(--lg-muted)]",
   outline: "border-[color:var(--lg-border)] bg-transparent text-[var(--lg-foreground)]",
-  destructive:
-    "border-transparent bg-[color:var(--lg-danger)]/12 text-[var(--lg-danger)]",
+  destructive: "border-transparent bg-[color:var(--lg-danger)]/12 text-[var(--lg-danger)]",
 } as const;
 
 type BadgeVariant = keyof typeof badgeVariants;
