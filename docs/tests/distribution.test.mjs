@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { preview } from "vite";
-import { chromium } from "@playwright/test";
+import { chromium, firefox, webkit } from "@playwright/test";
 import catalog from "@liquid-glass/registry/catalog" with { type: "json" };
 
 const sections = ["components", "charts", "templates"];
@@ -33,6 +33,40 @@ before(async () => {
   }
 });
 after(async () => { await server?.close(); });
+
+if (process.env.DOCS_REVIEW_WIDTH) {
+  test("catalog layout and demo loading", async t => {
+    assert.ok(server, "Run catalog reviews against the local preview");
+    const engine = { chromium, firefox, webkit }[process.env.PLAYWRIGHT_BROWSER ?? "chromium"];
+    const browser = await engine.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+    t.after(() => browser.close());
+    const width = Number(process.env.DOCS_REVIEW_WIDTH);
+    const page = await browser.newPage({
+      viewport: { width, height: width < 600 ? 844 : 900 },
+      isMobile: width === 390, hasTouch: width < 600,
+      colorScheme: process.env.DOCS_REVIEW_MODE, reducedMotion: "reduce",
+    });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    for (const section of sections) {
+      for (const { slug } of catalog[section]) {
+        const path = `/${section}/${slug}`;
+        const response = await page.goto(new URL(path, origin).href);
+        assert.equal(response.status(), 200, path);
+        if (section === "templates") {
+          const frame = page.frameLocator("iframe");
+          await frame.locator("[data-lq-portal].fullscreen-preview").waitFor({ state: "attached" });
+          await frame.locator(".fullscreen-preview h1").first().waitFor();
+        } else {
+          await page.locator(".demo-scope > :not(.demo-message)").first().waitFor({ state: "attached" });
+        }
+        await page.evaluate(() => document.fonts.ready);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path);
+        assert.deepEqual(errors, [], path);
+      }
+    }
+  });
+}
 
 async function get(path) {
   const response = await fetch(new URL(path, origin));

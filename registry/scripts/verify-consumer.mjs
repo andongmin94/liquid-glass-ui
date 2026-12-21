@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
+import { parseArgs, promisify } from "node:util";
 import docs from "../../docs/package.json" with { type: "json" };
 import { getRegistryDocument } from "./registry.mjs";
 
@@ -19,7 +19,18 @@ const versions = { ...docs.dependencies, ...docs.devDependencies };
 const hostCss = '@import "tailwindcss";\n.host-button { background: #821040; color: white; }\n';
 const tokens = '.my-glass-theme { --lg-accent: #7540af; --lg-radius: 19px; }\n';
 
-async function verifyConsumer(framework, directory, origin) {
+const { values: { shard } } = parseArgs({ options: { shard: { type: "string" } } });
+function independentItems(shard) {
+  assert.match(shard, /^[1-9]\d*\/[1-9]\d*$/, "Use --shard=index/count (1-based)");
+  const [index, count] = shard.split("/").map(Number);
+  assert.ok(Number.isSafeInteger(count) && index <= count, "Invalid installation shard");
+  const { items } = JSON.parse(readFileSync(new URL("../public/r/registry.json", import.meta.url), "utf8"));
+  const selected = items.filter((_, i) => i % count === index - 1);
+  assert.ok(selected.length, "Independent installation shard must not be empty");
+  return selected;
+}
+
+async function verifyConsumer(framework, directory, origin, item) {
   const next = framework === "next";
   const css = next ? "src/app/globals.css" : "src/index.css";
   function write(file, content) {
@@ -54,7 +65,12 @@ async function verifyConsumer(framework, directory, origin) {
     include: ["src", "next-env.d.ts", ".next/types/**/*.ts"],
   });
   write(css, hostCss);
-  write("src/consumer.tsx", `import { Button } from "./components/liquid-glass/button";
+  const entry = item?.files[0].path;
+  write("src/consumer.tsx", item ? `"use client";
+import * as installed from "${entry.replace(/^src\//, "./").replace(/\.tsx?$/, "")}";
+export default function Consumer() {
+  return <main>{Object.keys(installed).join(", ")}</main>;
+}` : `import { Button } from "./components/liquid-glass/button";
 import { GlassTheme } from "./components/liquid-glass/glass-theme";
 import { PaginationLink } from "./components/liquid-glass/pagination";
 import { ChartRevenueTarget } from "./components/liquid-glass/charts/chart-revenue-target";
@@ -92,18 +108,22 @@ createRoot(document.getElementById("root")!).render(<Consumer />);`);
   });
   const add = (...names) => run(shadcn, "add", "--yes", "--overwrite", ...names.map(name => `${origin}/r/${name}.json`));
   const stylesheet = join(directory, css);
-  console.log(`Verifying fresh ${framework} installation…`);
+  const label = `${framework}/${item?.name ?? "representative"}`;
+  console.log(`Verifying fresh ${label} installation…`);
   await run(npm, "install", "--no-audit", "--no-fund");
-  await add("button");
-  assert.ok(readFileSync(join(directory, "src/components/liquid-glass/button.tsx"), "utf8").trim());
+  await add(item?.name ?? "button");
+  assert.ok(readFileSync(join(directory, entry ?? "src/components/liquid-glass/button.tsx"), "utf8").trim());
   assert.equal(readFileSync(stylesheet, "utf8"), hostCss);
-  appendFileSync(stylesheet, tokens);
-  await add("pagination", "chart-revenue-target", "template-settings");
-  assert.equal(readFileSync(stylesheet, "utf8"), hostCss + tokens);
+  if (!item) {
+    appendFileSync(stylesheet, tokens);
+    await add("pagination", "chart-revenue-target", "template-settings");
+    assert.equal(readFileSync(stylesheet, "utf8"), hostCss + tokens);
+  }
   await run(npm, "run", "build");
-  console.log(`${framework} installation, token preservation and build passed.`);
+  console.log(`${label} installation, CSS preservation and build passed.`);
 }
 
+const items = shard === undefined ? [undefined] : independentItems(shard);
 const server = createServer((request, response) => {
   const match = request.url.match(/^\/r\/([a-z0-9-]+)\.json$/);
   const item = match && getRegistryDocument(match[1], origin);
@@ -113,12 +133,17 @@ const server = createServer((request, response) => {
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
 const origin = `http://127.0.0.1:${server.address().port}`;
-const root = mkdtempSync(join(tmpdir(), "liquid-glass-consumers-"));
 try {
-  for (const framework of ["vite", "next"]) {
-    await verifyConsumer(framework, join(root, framework), origin);
+  for (const item of items) {
+    for (const framework of ["vite", "next"]) {
+      const directory = mkdtempSync(join(tmpdir(), "liquid-glass-consumer-"));
+      try {
+        await verifyConsumer(framework, directory, origin, item);
+      } finally {
+        await rm(directory, { recursive: true, force: true, maxRetries: 3 });
+      }
+    }
   }
 } finally {
   server.close();
-  await rm(root, { recursive: true, force: true, maxRetries: 3 });
 }
