@@ -137,7 +137,7 @@ npm audit --audit-level=high
 
 The consumer check installs a button, pagination, a chart and a settings page into fresh Vite and Next.js apps. It verifies that installation preserves custom tokens before building both apps.
 
-Select `comprehensive` in **Actions → Verify → Run workflow** to check the catalog on desktop, mobile and at 320px, run the Firefox and WebKit interactions, and install each registry item independently in Vite and Next.js. To run one of the three installation shards locally after building the registry, use `npm run consumer:verify --prefix registry -- --shard=1/3`.
+Select `comprehensive` in **Actions → Verify → Run workflow** for nine Ubuntu jobs. Alongside the main check, five documentation jobs cover desktop light, mobile dark, Chromium reflow at 320px, Firefox desktop and WebKit mobile. Three jobs install every registry item independently in Vite and Next.js. See [verify.sh](.github/verify.sh) for the commands. To run one installation shard locally after building the registry, use `npm run consumer:verify --prefix registry -- --shard=1/3`.
 
 The [Published registry workflow](.github/workflows/verify-published-registry.yml) waits up to ten minutes for the deployed commit and home page modules. It compares three registry responses with the local build and checks Popover in mobile Chromium. Run `npm run test:smoke --prefix docs` after building locally, or set `DOCS_TEST_URL` to the URL of a running preview.
 

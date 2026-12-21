@@ -42,9 +42,10 @@ if (process.env.DOCS_REVIEW_WIDTH) {
     t.after(() => browser.close());
     const width = Number(process.env.DOCS_REVIEW_WIDTH);
     const page = await browser.newPage({
-      viewport: { width, height: width < 600 ? 844 : 900 },
+      viewport: { width, height: Number(process.env.DOCS_REVIEW_HEIGHT) },
       isMobile: width === 390, hasTouch: width < 600,
-      colorScheme: process.env.DOCS_REVIEW_MODE, reducedMotion: "reduce",
+      colorScheme: process.env.DOCS_REVIEW_MODE,
+      reducedMotion: width === 320 ? "reduce" : "no-preference",
     });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
