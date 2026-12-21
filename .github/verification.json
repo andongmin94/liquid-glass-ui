@@ -15,5 +15,7 @@
   "templateReady": "iframe[src]",
   "mobileReady": {
     "sidebar": "[data-slot=\"sidebar-trigger\"][aria-expanded=\"false\"]"
-  }
+  },
+  "frameRoot": "#root .fullscreen-preview",
+  "frameReady": "[data-lq-portal].fullscreen-preview"
 }
