@@ -179,6 +179,7 @@ function CommandSeparator({
     <CommandPrimitive.Separator
       data-lq=""
       data-slot="command-separator"
+      aria-hidden="true"
       className={cn(
         "mx-2.5 my-0.5 h-px bg-[color-mix(in_srgb,var(--lg-border)_64%,transparent)]",
         className,

@@ -16,6 +16,7 @@ export default function HoverCardDemo() {
             render={
               <a
                 aria-label="Jules Patel"
+                tabIndex={0}
                 href={`#${profile}`}
                 className="font-semibold text-[var(--lg-accent)] underline underline-offset-4"
                 onClick={() => setRevealed(true)}

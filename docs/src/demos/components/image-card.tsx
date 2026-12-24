@@ -9,7 +9,7 @@ export default function ImageCardDemo() {
   return (
     <div className="grid w-full max-w-sm gap-3">
       <ImageCard
-        src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=82"
+        src="/material-lake.webp"
         alt="Mountain ridges reflected in a lake"
         captionPlacement={overlay ? "overlay" : "below"}
         caption={

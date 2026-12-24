@@ -88,6 +88,10 @@ function Brand() {
   );
 }
 
+function isComposing(event: KeyboardEvent) {
+  return event.isComposing || event.keyCode === 229;
+}
+
 function SearchDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | null> }) {
   const [query, setQuery] = useState("");
   const needle = query.trim();
@@ -106,7 +110,7 @@ function SearchDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | 
           event.currentTarget.querySelectorAll<HTMLAnchorElement>(".search-results a"),
         );
         if (
-          event.nativeEvent.isComposing ||
+          isComposing(event.nativeEvent) ||
           (event.key !== "ArrowDown" && event.key !== "ArrowUp") ||
           !links.length
         )
@@ -128,7 +132,7 @@ function SearchDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | 
         <input
           autoFocus
           onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.nativeEvent.isComposing && results[0])
+            if (event.key === "Enter" && !isComposing(event.nativeEvent) && results[0])
               window.location.assign(detailUrl(results[0].category, results[0].entry));
           }}
           aria-label="Search the catalog"
@@ -171,6 +175,7 @@ function Header({
   const mobileNav = useRef<HTMLElement>(null);
   useEffect(() => {
     function handleSearch(event: KeyboardEvent) {
+      if (event.defaultPrevented || isComposing(event)) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         if (dialog.current?.open) dialog.current.close();

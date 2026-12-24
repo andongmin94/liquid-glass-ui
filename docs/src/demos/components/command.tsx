@@ -152,6 +152,7 @@ export default function CommandDemo() {
     if (
       event.defaultPrevented ||
       event.nativeEvent.isComposing ||
+      event.nativeEvent.keyCode === 229 ||
       event.repeat ||
       event.altKey ||
       event.shiftKey ||

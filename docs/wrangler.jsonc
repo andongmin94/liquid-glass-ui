@@ -2,6 +2,8 @@
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "liquid-glass-ui",
   "compatibility_date": "2026-11-30",
+  // Let local hosting tests supply the Host header instead of pinning the custom domain.
+  "env": { "review": { "routes": [] } },
   "assets": {
     "directory": "./dist/public",
     "html_handling": "drop-trailing-slash",

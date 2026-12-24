@@ -1,4 +1,9 @@
 export const product = {
+  activity: (aliases) =>
+    'import {ChartReleaseActivity as Activity} from "' +
+    aliases.components +
+    '/liquid-glass/charts/chart-release-activity";',
+  records: () => "@/records",
   style: "base-nova",
   ui: (aliases) => aliases.components + "/liquid-glass",
   themeRoot: "[data-lq-theme]",

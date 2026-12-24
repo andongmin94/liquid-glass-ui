@@ -40,7 +40,7 @@ export function BlogPostTemplate({
       className="lq-editorial lq-reader"
       navigation={
         backHref ? (
-          <a className="lq-editorial-back" href={backHref}>
+          <a className="lq-editorial-back" href={backHref} tabIndex={0}>
             {backLabel}
           </a>
         ) : (
@@ -75,7 +75,9 @@ export function BlogPostTemplate({
             <ol>
               {post.sections.map((section, index) => (
                 <li key={index}>
-                  <a href={`#${id}-section-${index}`}>{section.heading}</a>
+                  <a href={`#${id}-section-${index}`} tabIndex={0}>
+                    {section.heading}
+                  </a>
                 </li>
               ))}
             </ol>

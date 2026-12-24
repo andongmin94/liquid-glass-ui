@@ -139,7 +139,9 @@ The consumer check installs a button, pagination, a chart and a settings page in
 
 Select `comprehensive` in **Actions → Verify → Run workflow** for nine Ubuntu jobs. Alongside the main check, five documentation jobs cover desktop light, mobile dark, Chromium reflow at 320px, Firefox desktop and WebKit mobile. Three jobs install every registry item independently in Vite and Next.js. See [verify.sh](.github/verify.sh) for the commands. To run one installation shard locally after building the registry, use `npm run independent:verify --prefix registry -- --shard=1/3`.
 
-The [Published registry workflow](.github/workflows/verify-published-registry.yml) waits up to ten minutes for the deployed commit and home page modules. It compares three registry responses with the local build and checks Popover in mobile Chromium. Run `npm run test:smoke --prefix docs` after building locally, or set `DOCS_TEST_URL` to the URL of a running preview.
+The shared checks run every site's hosting policy against local Wrangler. They test keyboard entry, IME events, blocked storage, accessibility and display preferences in the browser. Installed app tests cover editable and read-only OTP paste, LTR and RTL submenus, table selection through pagination, filtering and sorting, and exact values and narrow tooltips after chart data changes. Independent builds import the installed modules in both Next.js and Vite. Pages that require Next.js run there.
+
+The [Published registry workflow](.github/workflows/verify-published-registry.yml) waits up to ten minutes for the deployed commit and home page modules. It compares each registry file with the build, opens a dialog, chart and CMS, and checks Popover in mobile Chromium. Run `npm run test:smoke --prefix docs` after building locally, or set `DOCS_TEST_URL` to the URL of a running preview.
 
 ## Catalog and hosting
 

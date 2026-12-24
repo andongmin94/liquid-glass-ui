@@ -42,7 +42,11 @@ export default function BreadcrumbDemo() {
                 {index === location ? (
                   <BreadcrumbPage>{label}</BreadcrumbPage>
                 ) : (
-                  <BreadcrumbLink href={`#${contentId}`} onClick={() => setLocation(index)}>
+                  <BreadcrumbLink
+                    href={`#${contentId}`}
+                    tabIndex={0}
+                    onClick={() => setLocation(index)}
+                  >
                     {label}
                   </BreadcrumbLink>
                 )}

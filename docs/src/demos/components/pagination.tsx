@@ -39,13 +39,14 @@ export default function PaginationDemo() {
             <Pagination.PaginationPrevious
               href={page > 1 ? `#${viewId}` : undefined}
               aria-disabled={page === 1}
-              tabIndex={page === 1 ? -1 : undefined}
+              tabIndex={page === 1 ? -1 : 0}
               onClick={() => setPage((current) => Math.max(current - 1, 1))}
             />
           </Pagination.PaginationItem>
           {updates.map(({ title }, index) => (
             <Pagination.PaginationItem key={title}>
               <Pagination.PaginationLink
+                tabIndex={0}
                 href={`#${viewId}`}
                 isActive={page === index + 1}
                 onClick={() => setPage(index + 1)}
@@ -58,7 +59,7 @@ export default function PaginationDemo() {
             <Pagination.PaginationNext
               href={page < updates.length ? `#${viewId}` : undefined}
               aria-disabled={page === updates.length}
-              tabIndex={page === updates.length ? -1 : undefined}
+              tabIndex={page === updates.length ? -1 : 0}
               onClick={() => setPage((current) => Math.min(current + 1, updates.length))}
             />
           </Pagination.PaginationItem>
