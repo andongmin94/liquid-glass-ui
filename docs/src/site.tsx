@@ -81,10 +81,7 @@ function useDemo(category: Category, slug: string) {
 function Brand() {
   return (
     <a className="brand" href="/" aria-label="Liquid Glass UI home">
-      <span className="brand-mark">
-        <i />
-        <i />
-      </span>
+      <img src="/glass-mark.png" alt="" width={32} height={32} />
       <span>
         Liquid Glass<span className="brand-ui"> UI</span>
       </span>

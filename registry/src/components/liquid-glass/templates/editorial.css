@@ -1,5 +1,4 @@
 .lq-editorial {
-  --lq-editorial-serif: var(--lg-font-serif, Georgia, "Times New Roman", serif);
   --lq-editorial-paper: color-mix(in srgb, var(--lg-surface) 95%, #c5834c);
   background: linear-gradient(175deg, var(--lq-editorial-paper), var(--lg-bg) 28rem);
 }
@@ -9,8 +8,8 @@
 .lq-editorial h1,
 .lq-editorial h2,
 .lq-editorial h3 {
-  font-family: var(--lq-editorial-serif);
-  font-weight: 400;
+  font-family: var(--lg-font-serif, inherit);
+  font-weight: 700;
   letter-spacing: -0.045em;
 }
 .lq-journal .lq-workspace-body {
@@ -19,7 +18,7 @@
 .lq-journal .lq-workspace-heading h1,
 .lq-reader h1 {
   font-size: clamp(2.55rem, 7cqi, 6.25rem);
-  line-height: 0.98;
+  line-height: 1.08;
   letter-spacing: -0.055em;
   text-wrap: balance;
 }
@@ -128,7 +127,7 @@
   color: #542b26;
   border: 1px solid #fdf2dd;
   border-radius: 0.35rem;
-  font-family: var(--lq-editorial-serif);
+  font-family: var(--lg-font-serif, inherit);
   font-size: clamp(0.9rem, 1.7cqi, 1.1rem);
   transform: rotate(-4deg);
   box-shadow:
@@ -139,7 +138,9 @@
 .lq-journal-lead-sheet p {
   color: #81382e;
   margin-block-end: 0.4rem;
-  font: 700 0.74rem/1.45 var(--lg-font-sans, system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 0.74rem;
+  line-height: 1.45;
 }
 .lq-journal-lead-sheet ol {
   padding: 0;
@@ -279,7 +280,9 @@
   line-height: 1.1;
 }
 .lq-reader-copy section :where(p, ul) {
-  font: 400 clamp(1.075rem, 2.2cqi, 1.24rem)/1.72 var(--lq-editorial-serif);
+  font-family: var(--lg-font-serif, inherit);
+  font-size: clamp(1.075rem, 2.2cqi, 1.24rem);
+  line-height: 1.72;
 }
 .lq-reader-copy ul {
   list-style: disc;
@@ -345,7 +348,9 @@
     inset 0 0 0 0.25rem #ebf8d929,
     0 0.65rem 1.2rem -0.6rem #244b42a6;
   color: #fbffee;
-  font: 400 clamp(1.7rem, 4cqi, 3.15rem)/1 var(--lq-editorial-serif);
+  font-family: var(--lg-font-serif, inherit);
+  font-size: clamp(1.7rem, 4cqi, 3.15rem);
+  line-height: 1;
   letter-spacing: -0.075em;
 }
 .lq-link-monogram::before {

@@ -26,8 +26,6 @@
     "test:cloudflare": "playwright test --config=playwright.cloudflare.config.ts"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "^5.3.1",
-    "@fontsource/instrument-serif": "^5.3.1",
     "@liquid-glass/registry": "0.1.0",
     "@tanstack/react-table": "9.3.1",
     "fumadocs-core": "16.20.6",
@@ -35,7 +33,6 @@
     "fumapress": "2.1.0",
     "glisse": "1.0.2",
     "lucide-react": "^1.93.0",
-    "pretendard": "1.3.9",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "recharts": "3.11.3"

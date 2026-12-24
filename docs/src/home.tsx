@@ -27,9 +27,9 @@ function MaterialStudio() {
     "--lg-opacity": opacity + "%",
     "--lg-blur": blur + "px",
     "--lg-radius": "22px",
-    "--lg-surface": "#e0ece1",
-    "--lg-foreground": "#122c27",
-    "--lg-accent": "#2b6752",
+    "--lg-surface": "#e0efff",
+    "--lg-foreground": "#092047",
+    "--lg-accent": "#124ec1",
   };
   return (
     <GlassTheme mode="light" className="studio-theme" style={tokens}>
@@ -111,7 +111,7 @@ export default function Home() {
             React <span>/</span> shadcn registry
           </p>
           <h1>
-            Liquid <em>Glass</em> UI
+            Liquid <span>Glass</span> UI
           </h1>
           <p className="optical-intro">
             Glass controls, charts and complete screens for React. Preview the material, then

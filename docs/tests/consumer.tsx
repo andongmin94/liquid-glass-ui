@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { Button } from "@liquid-glass/registry/components/button";
 import { GlassTheme } from "@liquid-glass/registry/components/glass-theme";
 import {
   Popover,
@@ -17,11 +18,15 @@ function ThemeConsumer() {
     <>
       <style>{`
       .consumer-panel { display: grid; min-height: 180px; border: 8px solid navy; }
-      main .consumer-panel { --lg-accent: #ff0050; }
+      main .consumer-panel { --lg-accent: #ff0050; --lg-font-sans: serif; }
       @media (max-width: 640px) { main .consumer-panel { --lg-accent: #1457d3; } }
       .consumer-panel [data-slot="popover-title"] { font-weight: 800; }
     `}</style>
       <main>
+        <div style={{ fontFamily: "monospace" }}>
+          <button type="button">Host button</button>
+          <Button>Standalone button</Button>
+        </div>
         <GlassTheme className="consumer-panel">
           <Popover>
             <PopoverTrigger>Preferences</PopoverTrigger>

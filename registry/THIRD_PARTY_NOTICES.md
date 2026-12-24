@@ -28,3 +28,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Pretendard Variable
+
+Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard.
+The [Pretendard](https://github.com/orioncactus/pretendard) package includes the SIL Open Font License 1.1 in `pretendard/dist/LICENSE.txt`.

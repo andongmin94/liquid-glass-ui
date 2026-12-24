@@ -52,7 +52,7 @@ export default createPress({ files: [] }, { mode: "force-static" })
             {/* Glisse recognizes this id and won't insert a second style before hydration. */}
             <link id="glisse-styles" rel="stylesheet" href={glisseStyles} />
             {head}
-            <meta name="theme-color" content="#182b26" />
+            <meta name="theme-color" content="#0a265a" />
             <meta name="color-scheme" content="light dark" />
             <script dangerouslySetInnerHTML={{ __html: themeScript }} />
             <link rel="icon" type="image/png" href="/glass-mark.png" />

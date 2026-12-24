@@ -7,14 +7,14 @@
 .lq-portfolio-page .lq-workspace-heading h1,
 .lq-portfolio-section h2,
 .lq-portfolio-project h3 {
-  font-family: var(--lg-font-serif, Georgia, "Times New Roman", serif);
-  font-weight: 400;
+  font-family: var(--lg-font-serif, inherit);
+  font-weight: 700;
 }
 .lq-portfolio-page .lq-workspace-heading h1 {
   font-size: clamp(2.65rem, 7cqi, 6.1rem);
   max-inline-size: 13ch;
-  line-height: 0.97;
-  letter-spacing: -0.07em;
+  line-height: 1.08;
+  letter-spacing: -0.055em;
   text-wrap: balance;
 }
 .lq-portfolio-page .lq-workspace-heading p {

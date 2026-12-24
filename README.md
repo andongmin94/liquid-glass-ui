@@ -13,9 +13,9 @@ The library cards show captures of the actual demos. With the development server
 <details>
 <summary>Artwork and typography</summary>
 
-The documentation uses DM Sans for English interface text, Instrument Serif for English display headings, and Pretendard Variable for Korean. The site serves the fonts locally and the browser loads Pretendard subsets as needed. Code uses the system monospace stack. [Font licenses](docs/public/font-licenses)
+The documentation and registry use [Pretendard Variable](docs/public/font-licenses/pretendard.txt) for English and Korean. Code uses the system monospace stack. The shared glass stylesheet loads only the font subsets needed for the text on screen.
 
-Installed components inherit your app’s typeface. To use a specific family, set `--lg-font-sans` on your `GlassTheme` class. Editorial templates also accept `--lg-font-serif` for their display text. Web fonts are supplied by your app.
+The registry scopes its font to Liquid Glass controls and theme containers. Set `--lg-font-sans` on your `GlassTheme` class to use your own typeface. Editorial and portfolio templates also support `--lg-font-serif` as an optional override.
 
 The [optical glass study](docs/public/optical-glass.webp) on the home page was created with ImageGen.
 

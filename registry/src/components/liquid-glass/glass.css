@@ -1,27 +1,29 @@
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+
 :where([data-lq-theme], [data-lq]:not(:is([data-lq], [data-lq-theme]) *)) {
   color-scheme: light;
-  --lg-bg: #f1f5f1;
-  --lg-surface: #fbfcf8;
-  --lg-foreground: #172b25;
-  --lg-muted: #4b6258;
-  --lg-accent: #16664e;
+  --lg-bg: #eef4ff;
+  --lg-surface: #f9fbff;
+  --lg-foreground: #102343;
+  --lg-muted: #485d7b;
+  --lg-accent: #145bdb;
   --lg-accent-foreground: #fff;
-  --lg-border: #82958a;
-  --lg-focus: #136e51;
+  --lg-border: #7187a8;
+  --lg-focus: #0755d4;
   --lg-danger: #a91f3c;
   --lg-success: #14684c;
   --lg-radius: 14px;
   --lg-opacity: 66%;
   --lg-blur: 14px;
-  --lg-shadow: 0 12px 35px rgb(19 54 40 / 14%);
-  --lg-shadow-color: rgb(19 54 40 / 14%);
+  --lg-shadow: 0 12px 35px rgb(20 64 142 / 14%);
+  --lg-shadow-color: rgb(20 64 142 / 14%);
   --lq-rim-light: rgb(255 255 255 / 83%);
-  --lq-rim-low: rgb(31 56 46 / 20%);
+  --lq-rim-low: rgb(23 61 125 / 20%);
   --lq-material-depth:
     inset 0 1px 1px var(--lq-rim-light), inset 0 -1px 1px var(--lq-rim-low),
     0 2px 5px var(--lg-shadow-color), var(--lg-shadow);
   --lg-motion: 220ms;
-  --lg-overlay: rgb(17 33 26 / 54%);
+  --lg-overlay: rgb(9 24 54 / 54%);
   --lg-chart-1: #1963d9;
   --lg-chart-2: #087d83;
   --lg-chart-3: #804fbe;
@@ -33,16 +35,16 @@
 :where([data-lq-theme="dark"], :root[data-lq-preference="dark"] [data-lq-theme="system"]) {
   color-scheme: dark;
   --lg-opacity: 80%;
-  --lq-rim-light: rgb(230 249 237 / 38%);
+  --lq-rim-light: rgb(226 242 255 / 38%);
   --lq-rim-low: rgb(2 9 17 / 52%);
-  --lg-bg: #101b17;
-  --lg-surface: #1a2a23;
-  --lg-foreground: #edf7ef;
-  --lg-muted: #afc2b5;
-  --lg-accent: #9edbb7;
-  --lg-accent-foreground: #10291b;
-  --lg-border: #617b6b;
-  --lg-focus: #94e6be;
+  --lg-bg: #091429;
+  --lg-surface: #132440;
+  --lg-foreground: #eff6ff;
+  --lg-muted: #afc4e3;
+  --lg-accent: #86bcff;
+  --lg-accent-foreground: #071c39;
+  --lg-border: #617fa8;
+  --lg-focus: #9bd2ff;
   --lg-danger: #ff9db0;
   --lg-success: #7de2bb;
   --lg-shadow: 0 12px 35px rgb(0 0 0 / 36%);
@@ -63,16 +65,16 @@
   ) {
     color-scheme: dark;
     --lg-opacity: 80%;
-    --lq-rim-light: rgb(230 249 237 / 38%);
+    --lq-rim-light: rgb(226 242 255 / 38%);
     --lq-rim-low: rgb(2 9 17 / 52%);
-    --lg-bg: #101b17;
-    --lg-surface: #1a2a23;
-    --lg-foreground: #edf7ef;
-    --lg-muted: #afc2b5;
-    --lg-accent: #9edbb7;
-    --lg-accent-foreground: #10291b;
-    --lg-border: #617b6b;
-    --lg-focus: #94e6be;
+    --lg-bg: #091429;
+    --lg-surface: #132440;
+    --lg-foreground: #eff6ff;
+    --lg-muted: #afc4e3;
+    --lg-accent: #86bcff;
+    --lg-accent-foreground: #071c39;
+    --lg-border: #617fa8;
+    --lg-focus: #9bd2ff;
     --lg-danger: #ff9db0;
     --lg-success: #7de2bb;
     --lg-shadow: 0 12px 35px rgb(0 0 0 / 36%);
@@ -92,8 +94,10 @@
 [data-lq-portal] {
   display: contents !important;
 }
-:where([data-lq-theme], [data-lq]:not(:is([data-lq], [data-lq-theme]) *)) {
-  font-family: var(--lg-font-sans, inherit);
+/* Standalone controls must also override the Glisse font reset. */
+:where([data-lq-theme]),
+[data-lq]:not(:is([data-lq], [data-lq-theme]) *) {
+  font-family: var(--lg-font-sans, "Pretendard Variable", Pretendard, sans-serif);
 }
 :where([data-lq-portal]) {
   font-family: var(--lq-source-font, var(--lg-font-sans, inherit));

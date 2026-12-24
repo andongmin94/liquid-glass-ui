@@ -35,6 +35,15 @@ const cases = {
     const host = page.locator("[data-lq-portal].consumer-panel");
     const trigger = page.getByRole("button", { name: "Preferences" });
     await host.waitFor({ state: "attached" });
+    const font = (el) => getComputedStyle(el).fontFamily;
+    assert.equal(
+      await page.getByRole("button", { name: "Host button" }).evaluate(font),
+      "monospace",
+    );
+    assert.match(
+      await page.getByRole("button", { name: "Standalone button" }).evaluate(font),
+      /^"?Pretendard Variable"?(?:,|$)/,
+    );
     assert.equal(await host.evaluate((el) => el.getBoundingClientRect().height), 0);
     assert.ok(await page.locator("main .consumer-panel").evaluate((el) => el.offsetHeight >= 180));
     await trigger.press("Enter");
@@ -42,6 +51,7 @@ const cases = {
     await dialog.waitFor();
     const accent = (el) => getComputedStyle(el).getPropertyValue("--lg-accent").trim();
     assert.equal(await dialog.evaluate(accent), "#ff0050");
+    assert.equal(await dialog.evaluate(font), "serif");
     assert.equal(
       await dialog.getByRole("heading").evaluate((el) => getComputedStyle(el).fontWeight),
       "800",
@@ -54,8 +64,8 @@ const cases = {
           .trim() === "#1457d3",
     );
     for (const [mode, color] of [
-      ["dark", "#1a2a23"],
-      ["light", "#fbfcf8"],
+      ["dark", "#132440"],
+      ["light", "#f9fbff"],
     ]) {
       await page.evaluate((value) => {
         document.documentElement.dataset.lqPreference = value;

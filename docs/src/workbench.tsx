@@ -24,18 +24,18 @@ type WorkbenchValues = {
   motion: number;
 };
 const lightDefaults: WorkbenchValues = {
-  accent: "#16664e",
+  accent: "#145bdb",
   opacity: 66,
   blur: 14,
-  border: "#82958a",
+  border: "#7187a8",
   radius: 14,
   shadow: 14,
   motion: 220,
 };
 const darkDefaults = {
   ...lightDefaults,
-  accent: "#9edbb7",
-  border: "#617b6b",
+  accent: "#86bcff",
+  border: "#617fa8",
   opacity: 80,
   shadow: 36,
 };
@@ -53,11 +53,12 @@ function accentText(hex: string) {
 export default function Workbench({ mode }: { mode: GlassMode }) {
   const [edits, setEdits] = useState<Partial<WorkbenchValues>>({});
   const values = { ...(mode === "dark" ? darkDefaults : lightDefaults), ...edits };
-  const shadowColor = mode === "dark" ? "0 0 0" : "19 54 40";
+  const shadowColor = mode === "dark" ? "0 0 0" : "20 64 142";
   const [saved, setSaved] = useState(false);
   const tokens = {
     "--lg-accent": values.accent,
-    "--lg-accent-foreground": accentText(values.accent),
+    "--lg-accent-foreground":
+      values.accent === darkDefaults.accent ? "#071c39" : accentText(values.accent),
     "--lg-opacity": `${values.opacity}%`,
     "--lg-blur": `${values.blur}px`,
     "--lg-border": values.border,

@@ -142,7 +142,7 @@ test("documents honor dark preferences before the app runs", async (t) => {
       await systemPage
         .locator(".site-shell")
         .evaluate((node) => getComputedStyle(node).backgroundColor),
-      "rgb(18, 27, 24)",
+      "rgb(10, 18, 35)",
     );
   }
   await systemPage.goto(new URL("/components/popover", origin).href);
@@ -150,7 +150,7 @@ test("documents honor dark preferences before the app runs", async (t) => {
     await systemPage
       .locator(".site-shell")
       .evaluate((node) => getComputedStyle(node).backgroundColor),
-    "rgb(18, 27, 24)",
+    "rgb(10, 18, 35)",
   );
   await systemPage.goto(new URL("/preview/template-blog", origin).href);
   assert.equal(
@@ -173,7 +173,7 @@ test("documents honor dark preferences before the app runs", async (t) => {
     await savedPage
       .locator(".site-shell")
       .evaluate((node) => getComputedStyle(node).backgroundColor),
-    "rgb(18, 27, 24)",
+    "rgb(10, 18, 35)",
   );
   await savedPage.close();
 });
@@ -218,7 +218,7 @@ test("the full-screen blog applies the query theme before hydration and preserve
       font: getComputedStyle(node).fontFamily,
     }));
     assert.equal(initial.container, "inline-size");
-    assert.match(initial.font, /Georgia/);
+    assert.match(initial.font, /^"?Pretendard Variable"?(?:,|$)/);
     await heading.evaluate((node) => {
       window.initialHeading = node;
     });

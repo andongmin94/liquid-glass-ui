@@ -102,7 +102,7 @@ async function captureItem(page, category, slug) {
   const stage = page.locator(full ? ".fullscreen-preview:not([data-lq-portal])" : ".item-stage");
   await stage.waitFor();
   await stage
-    .locator(full ? ":scope > :not(.demo-message)" : ".demo-scope > :not(.demo-message)")
+    .locator(full ? ":scope > fieldset:enabled > *" : ".demo-scope > :not(.demo-message)")
     .first()
     .waitFor();
   await stage.locator(".demo-message").waitFor({ state: "detached" });
@@ -136,10 +136,9 @@ async function captureItem(page, category, slug) {
     canvas.width = 600;
     canvas.height = 360;
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle =
-      getComputedStyle(document.querySelector(".site-shell") ?? document.body).getPropertyValue(
-        "--site-bg",
-      ) || "#f8f8f4";
+    ctx.fillStyle = getComputedStyle(
+      document.querySelector(".site-shell") ?? document.documentElement,
+    ).backgroundColor;
     ctx.fillRect(0, 0, 600, 360);
     const scale = Math.min(600 / image.width, 360 / image.height);
     const width = image.width * scale,
