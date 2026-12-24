@@ -1,5 +1,7 @@
 "use client";
 
+import { PreviewControls } from "./preview-controls";
+
 import { useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import { CatalogView } from "./catalog-view";
@@ -124,7 +126,9 @@ export default function Home() {
             </a>
           </div>
         </div>
-        <MaterialStudio />
+        <PreviewControls>
+          <MaterialStudio />
+        </PreviewControls>
       </section>
       <CatalogView home />
       <section className="home-install" id="installation">

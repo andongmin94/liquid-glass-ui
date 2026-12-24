@@ -1,5 +1,7 @@
 "use client";
 
+import { PreviewControls } from "./preview-controls";
+
 import { lazy } from "react";
 import { GlassTheme } from "@liquid-glass/registry/components/glass-theme";
 import { templateExamples } from "./demos/templates";
@@ -26,7 +28,9 @@ export function FullPreview({ slug }: { slug: string }) {
   const Screen = screens[slug];
   return (
     <GlassTheme className="fullscreen-preview">
-      <Screen />
+      <PreviewControls>
+        <Screen />
+      </PreviewControls>
     </GlassTheme>
   );
 }

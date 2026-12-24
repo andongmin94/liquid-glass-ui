@@ -1,5 +1,7 @@
 "use client";
 
+import { PreviewControls } from "./preview-controls";
+
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@liquid-glass/registry/components/button";
@@ -83,64 +85,66 @@ export default function Workbench({ mode }: { mode: GlassMode }) {
         <h1>Theme workbench</h1>
         <p>Tune the material and copy its scoped CSS for your app.</p>
       </div>
-      <div className="theme-grid">
-        <section className="theme-controls" aria-label="Theme tokens">
-          {(["accent", "border"] as const).map((key) => (
-            <label key={key}>
-              {key === "accent" ? "Accent color" : "Border color"}
-              <input
-                type="color"
-                value={values[key]}
-                onChange={(event) => setEdits({ ...edits, [key]: event.target.value })}
-              />
-            </label>
-          ))}
-          {controls.map(({ key, title, unit, min, max }) => (
-            <label key={key}>
-              {title}
-              <span className="token-value" aria-hidden="true">
-                {values[key]}
-                {unit}
-              </span>
-              <input
-                type="range"
-                aria-label={title}
-                min={min}
-                max={max}
-                value={values[key]}
-                onChange={(event) => setEdits({ ...edits, [key]: event.target.valueAsNumber })}
-              />
-            </label>
-          ))}
-          <button type="button" className="secondary-action" onClick={() => setEdits({})}>
-            Reset tokens
-          </button>
-        </section>
-        <div className="theme-result">
-          <MaterialStage scene>
-            <GlassTheme mode={mode} style={mode === "system" ? undefined : tokens}>
-              <GlassSurface className="workbench-sample">
-                <span className="workbench-label">Theme preview</span>
-                <h2>Workspace settings</h2>
-                <label>
-                  Workspace name
-                  <input defaultValue="Northstar 서울" onChange={() => setSaved(false)} />
-                </label>
-                <Button
-                  variant="primary"
-                  className="workbench-action"
-                  complete={saved}
-                  completeLabel="Saved"
-                  onClick={() => setSaved(true)}
-                >
-                  Save changes
-                </Button>
-              </GlassSurface>
-            </GlassTheme>
-          </MaterialStage>
-          <CopyBlock text={css} label="Copy theme CSS" />
+      <PreviewControls>
+        <div className="theme-grid">
+          <section className="theme-controls" aria-label="Theme tokens">
+            {(["accent", "border"] as const).map((key) => (
+              <label key={key}>
+                {key === "accent" ? "Accent color" : "Border color"}
+                <input
+                  type="color"
+                  value={values[key]}
+                  onChange={(event) => setEdits({ ...edits, [key]: event.target.value })}
+                />
+              </label>
+            ))}
+            {controls.map(({ key, title, unit, min, max }) => (
+              <label key={key}>
+                {title}
+                <span className="token-value" aria-hidden="true">
+                  {values[key]}
+                  {unit}
+                </span>
+                <input
+                  type="range"
+                  aria-label={title}
+                  min={min}
+                  max={max}
+                  value={values[key]}
+                  onChange={(event) => setEdits({ ...edits, [key]: event.target.valueAsNumber })}
+                />
+              </label>
+            ))}
+            <button type="button" className="secondary-action" onClick={() => setEdits({})}>
+              Reset tokens
+            </button>
+          </section>
+          <div className="theme-result">
+            <MaterialStage scene>
+              <GlassTheme mode={mode} style={mode === "system" ? undefined : tokens}>
+                <GlassSurface className="workbench-sample">
+                  <span className="workbench-label">Theme preview</span>
+                  <h2>Workspace settings</h2>
+                  <label>
+                    Workspace name
+                    <input defaultValue="Northstar 서울" onChange={() => setSaved(false)} />
+                  </label>
+                  <Button
+                    variant="primary"
+                    className="workbench-action"
+                    complete={saved}
+                    completeLabel="Saved"
+                    onClick={() => setSaved(true)}
+                  >
+                    Save changes
+                  </Button>
+                </GlassSurface>
+              </GlassTheme>
+            </MaterialStage>
+            <CopyBlock text={css} label="Copy theme CSS" />
+          </div>
         </div>
-      </div>
+      </PreviewControls>
       <section className="detail-section">
         <h2>Apply the theme</h2>
         <p>In a project set up with shadcn, install Button. It includes GlassTheme.</p>

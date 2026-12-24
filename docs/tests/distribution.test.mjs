@@ -241,6 +241,36 @@ test("the full-screen blog applies the query theme before hydration and preserve
   assert.deepEqual(errors, []);
 });
 
+test("the first analytics filters persist while the template hydrates", async (t) => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const period = page.getByRole("combobox", { name: "Reporting period" });
+  let resume;
+  const scripts = new Promise((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/assets/*.js", async (route) => {
+    await scripts;
+    await route.continue();
+  });
+  try {
+    await page.goto(new URL("/preview/template-analytics", origin).href, { waitUntil: "commit" });
+    await period.waitFor();
+    assert.ok(await period.isDisabled());
+    const details = page.locator("details").first();
+    await details.locator("summary").click();
+    await details.locator("table").waitFor();
+    await details.locator("summary").click();
+  } finally {
+    resume();
+  }
+  await period.selectOption("7");
+  await page.getByRole("combobox", { name: "Acquisition channel" }).selectOption("channel:Organic");
+  await page.getByText("4,578", { exact: true }).first().waitFor();
+  assert.equal(await period.inputValue(), "7");
+});
+
 test("mobile navigation, slug search and pagination work with a keyboard", async (t) => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
   t.after(() => browser.close());
