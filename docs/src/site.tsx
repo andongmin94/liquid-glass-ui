@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
+// Home and the theme editor render on the server before their controls hydrate.
+import "@liquid-glass/registry/components/component-materials.css";
+import "@liquid-glass/registry/components/control-state.css";
+import "@liquid-glass/registry/components/slider.css";
+import "./site.css";
+import { lazy, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -42,9 +47,8 @@ type DemoEntry = {
   examplePackages?: string[];
 };
 
-type Screen =
-  | { kind: "home" | "preview"; Screen: ComponentType }
-  | { kind: "theme"; Screen: ComponentType<{ mode: GlassMode }> };
+const Home = lazy(() => import("./home"));
+const Workbench = lazy(() => import("./workbench"));
 
 async function loadDemo(category: Category, slug: string): Promise<DemoEntry> {
   if (category === "charts" || slug === "chart")
@@ -279,9 +283,16 @@ function DemoContent({ demo }: { demo: DemoEntry | null | undefined }) {
     );
   if (!demo?.Demo)
     return (
-      <p className="demo-message" role="status">
-        Demo unavailable.
-      </p>
+      <div className="demo-message" role="alert">
+        <p>Demo unavailable.</p>
+        <button
+          type="button"
+          className="mt-3 min-h-11 rounded-full border px-4 font-medium"
+          onClick={() => window.location.reload()}
+        >
+          Reload page
+        </button>
+      </div>
     );
   return <demo.Demo />;
 }
@@ -482,14 +493,6 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
   );
 }
 
-function FullPreview({ Screen }: { Screen: ComponentType }) {
-  return (
-    <GlassTheme className="fullscreen-preview">
-      <Screen />
-    </GlassTheme>
-  );
-}
-
 function Footer() {
   return (
     <footer className="site-footer">
@@ -507,12 +510,11 @@ function Footer() {
   );
 }
 
-export function App({ page, screen }: { page: ReturnType<typeof pageFor>; screen?: Screen }) {
+export function App({ page }: { page: ReturnType<typeof pageFor> }) {
   const [browserMode, setMode] = useState<GlassMode>();
   const mode = browserMode ?? "light";
-  const { path, category, entry, listing, preview } = page;
+  const { path, category, entry, listing } = page;
   useLayoutEffect(() => {
-    if (preview) return;
     const system = matchMedia("(prefers-color-scheme: dark)");
     function updateMode() {
       const preferred = document.documentElement.dataset.lqPreference;
@@ -527,8 +529,7 @@ export function App({ page, screen }: { page: ReturnType<typeof pageFor>; screen
     updateMode();
     system.addEventListener("change", updateMode);
     return () => system.removeEventListener("change", updateMode);
-  }, [preview]);
-  if (screen?.kind === "preview") return <FullPreview Screen={screen.Screen} />;
+  }, []);
   return (
     <div className="site-shell" data-site-mode={mode}>
       <a className="skip-link" href="#main">
@@ -546,10 +547,10 @@ export function App({ page, screen }: { page: ReturnType<typeof pageFor>; screen
           setMode(next);
         }}
       />
-      {screen?.kind === "home" ? (
-        <screen.Screen />
-      ) : screen?.kind === "theme" ? (
-        <screen.Screen mode={browserMode ?? "system"} />
+      {path === "/" ? (
+        <Home />
+      ) : path === "/theme" ? (
+        <Workbench mode={browserMode ?? "system"} />
       ) : category && entry ? (
         <Detail category={category} entry={entry} mode={browserMode} />
       ) : listing ? (

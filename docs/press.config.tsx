@@ -1,10 +1,6 @@
 import { createPress, type WakuPlugin } from "fumapress";
 import glisseStyles from "glisse/styles.css?url";
 import { catalog, documentPaths, pageFor } from "./src/catalog-data";
-import { templateExamples } from "./src/demos/templates";
-import Home from "./src/home";
-import { App } from "./src/site";
-import Workbench from "./src/workbench";
 
 const themeScript = `
 (() => {
@@ -20,11 +16,10 @@ const themeScript = `
 async function CatalogPage({ path }: { path: string }) {
   const page = pageFor(path);
   if (page.preview) {
-    const Screen = await templateExamples[page.preview.slug].load();
-    return <App page={page} screen={{ kind: "preview", Screen }} />;
+    const { FullPreview } = await import("./src/full-preview");
+    return <FullPreview slug={page.preview.slug} />;
   }
-  if (path === "/") return <App page={page} screen={{ kind: "home", Screen: Home }} />;
-  if (path === "/theme") return <App page={page} screen={{ kind: "theme", Screen: Workbench }} />;
+  const { App } = await import("./src/site");
   return <App page={page} />;
 }
 

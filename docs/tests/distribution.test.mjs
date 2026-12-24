@@ -211,6 +211,14 @@ test("the full-screen blog applies the query theme before hydration and preserve
         getComputedStyle(document.querySelector("#root .fullscreen-preview")).colorScheme ===
         "dark",
     );
+    // The template and its heading must already have their layout and typography
+    // while the JavaScript request is still on hold.
+    const initial = await heading.evaluate((node) => ({
+      container: getComputedStyle(node.closest(".lq-workspace")).containerType,
+      font: getComputedStyle(node).fontFamily,
+    }));
+    assert.equal(initial.container, "inline-size");
+    assert.match(initial.font, /Georgia/);
     await heading.evaluate((node) => {
       window.initialHeading = node;
     });
