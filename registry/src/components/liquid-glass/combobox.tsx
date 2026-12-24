@@ -13,7 +13,7 @@ const Combobox = Primitive.Root;
 const ComboboxValue = Primitive.Value;
 
 const iconControl =
-  "relative inline-grid size-9 shrink-0 place-items-center rounded-[var(--lq-small-radius)] text-[var(--lg-muted)] outline-none hover:bg-[var(--lq-soft)] hover:text-[var(--lg-foreground)] active:bg-[var(--lq-selected)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--lg-focus)] data-disabled:pointer-events-none data-disabled:opacity-40";
+  "relative inline-grid size-9 shrink-0 place-items-center rounded-[var(--lq-small-radius)] text-[var(--lg-muted)] outline-none hover:bg-[var(--lq-soft)] hover:text-[var(--lg-foreground)] active:bg-[var(--lq-selected)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--lg-focus)] data-disabled:pointer-events-none data-disabled:opacity-40";
 
 function ComboboxTrigger({
   className,

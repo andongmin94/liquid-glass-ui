@@ -125,7 +125,7 @@ function ContextMenuTrigger({
       }}
       className={(state) =>
         cn(
-          "select-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--lg-focus)]",
+          "select-none outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[color:var(--lg-focus)]",
           typeof className === "function" ? className(state) : className,
         )
       }

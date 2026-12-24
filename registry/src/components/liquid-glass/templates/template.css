@@ -355,7 +355,9 @@
   white-space: normal;
 }
 .lq-workspace .lq-workspace-pick.lq-button[data-lq][aria-pressed="true"] {
-  box-shadow: inset 2px 0 var(--lg-accent);
+  --lq-button-fill: var(--lq-selected);
+  --lq-button-hover: var(--lq-selected);
+  font-weight: 650;
 }
 .lq-workspace .lq-workspace-pick .lq-button-state {
   justify-content: flex-start;

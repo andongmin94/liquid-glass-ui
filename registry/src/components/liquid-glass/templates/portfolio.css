@@ -79,8 +79,6 @@
 .lq-portfolio-outcome {
   width: fit-content;
   max-inline-size: 37ch;
-  padding-inline-start: 0.6rem;
-  border-inline-start: 2px solid var(--lg-accent);
   font-size: 0.875rem;
   font-weight: 600;
 }

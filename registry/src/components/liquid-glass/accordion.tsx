@@ -24,7 +24,7 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
       data-lq=""
       data-slot="accordion-item"
       className={mergeClassName<AccordionPrimitive.Item.State>(
-        "mb-2 overflow-hidden rounded-[var(--lg-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] data-[open]:rounded-[var(--lq-panel-radius)] data-[open]:[box-shadow:var(--lq-inset-shadow)] last:mb-0",
+        "mb-2 overflow-hidden rounded-[var(--lg-radius)] border border-[color:var(--lq-glass-edge)] bg-[var(--lg-surface)] data-[open]:rounded-[var(--lq-panel-radius)] data-[open]:[box-shadow:var(--lq-control-shadow)] last:mb-0",
         className,
       )}
       {...props}
@@ -34,12 +34,12 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
 
 function AccordionTrigger({ className, children, ...props }: AccordionPrimitive.Trigger.Props) {
   return (
-    <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Header className="flex rounded-[inherit]">
       <AccordionPrimitive.Trigger
         data-lq=""
         data-slot="accordion-trigger"
         className={mergeClassName<AccordionPrimitive.Trigger.State>(
-          "group/accordion-trigger flex min-w-0 flex-1 items-center justify-between gap-4 px-4 py-3.5 text-left text-sm font-semibold text-[var(--lg-foreground)] outline-none [overflow-wrap:anywhere] transition-[color,background-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none hover:bg-[var(--lq-soft)] aria-expanded:text-[var(--lg-accent)] active:bg-[var(--lq-selected)] active:shadow-[var(--lq-inset-shadow)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--lg-focus)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+          "group/accordion-trigger flex min-w-0 flex-1 items-center justify-between gap-4 rounded-[inherit] px-4 py-3.5 text-left text-sm font-semibold text-[var(--lg-foreground)] outline-none [overflow-wrap:anywhere] transition-[color,background-color,box-shadow] duration-[var(--lq-duration)] motion-reduce:transition-none hover:bg-[var(--lq-soft)] aria-expanded:text-[var(--lg-accent)] active:bg-[var(--lq-selected)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--lg-focus)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
           className,
         )}
         {...props}

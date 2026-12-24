@@ -261,7 +261,7 @@ function Sidebar({
           "border-[color:var(--lg-border)] bg-[var(--lg-surface)]",
           side === "left" ? "border-r" : "border-l",
         )
-      : "m-2 rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] [box-shadow:var(--lg-shadow)]";
+      : "m-2 rounded-[var(--lq-panel-radius)] border border-[color:var(--lq-glass-edge)] bg-[var(--lg-surface)] [box-shadow:var(--lq-glass-depth)]";
 
   return (
     <aside
@@ -271,7 +271,10 @@ function Sidebar({
       data-side={side}
       data-variant={variant}
       data-collapsible={collapsible}
-      style={{ width, ...style }}
+      style={{
+        width: variant === "sidebar" || offcanvasHidden ? width : `calc(${width} + 1rem)`,
+        ...style,
+      }}
       ref={ref}
       className={cn(
         "group/sidebar hidden min-h-0 shrink-0 overflow-hidden transition-[width,opacity] duration-[var(--lq-duration)] motion-reduce:transition-none md:flex",
@@ -286,7 +289,7 @@ function Sidebar({
         data-lq=""
         data-slot="sidebar-inner"
         className={cn(
-          "flex h-full min-h-0 shrink-0 flex-col overflow-hidden text-[var(--lg-foreground)]",
+          "flex min-h-0 shrink-0 flex-col overflow-hidden text-[var(--lg-foreground)]",
           collapsed && collapsible === "icon"
             ? "w-[var(--sidebar-width-icon)]"
             : "w-[var(--sidebar-width)]",
@@ -361,7 +364,7 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
       data-lq=""
       data-slot="sidebar-header"
       className={cn(
-        "flex min-h-14 shrink-0 items-center gap-2 overflow-hidden border-b border-[var(--lg-border)] px-3 py-2",
+        "flex min-h-14 shrink-0 items-center gap-2 overflow-hidden border-b border-[color:var(--lq-glass-edge)] px-3 py-2 max-md:min-h-18 max-md:pe-16",
         className,
       )}
       {...props}
@@ -456,9 +459,8 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 
 function menuClassName(collapsed: boolean, isActive: boolean, className?: string) {
   return cn(
-    "flex h-9 w-full min-w-0 items-center gap-2 overflow-hidden rounded-[var(--lg-radius)] px-3 text-left text-sm font-medium text-[var(--lg-foreground)] outline-none transition-[background-color,box-shadow,color] duration-[var(--lq-duration)] motion-reduce:transition-none hover:bg-[var(--lq-soft)] active:bg-[var(--lq-selected)] active:shadow-[var(--lq-inset-shadow)] focus-visible:ring-2 focus-visible:ring-[var(--lg-focus)] disabled:pointer-events-none disabled:opacity-50",
-    isActive &&
-      "bg-[var(--lq-soft)] text-[var(--lg-accent)] [box-shadow:inset_2px_0_var(--lg-accent)] rtl:[box-shadow:inset_-2px_0_var(--lg-accent)]",
+    "flex h-9 w-full min-w-0 items-center gap-2 overflow-hidden rounded-[var(--lg-radius)] px-3 text-left text-sm font-medium text-[var(--lg-foreground)] outline-none transition-[background-color,box-shadow,color] duration-[var(--lq-duration)] motion-reduce:transition-none hover:bg-[var(--lq-soft)] active:bg-[var(--lq-selected)] active:shadow-[var(--lq-inset-shadow)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[color:var(--lg-focus)] disabled:pointer-events-none disabled:opacity-50",
+    isActive && "bg-[var(--lq-soft)] font-semibold text-[var(--lg-accent)]",
     collapsed && "justify-center px-2 [&>span:last-child]:sr-only",
     className,
   );

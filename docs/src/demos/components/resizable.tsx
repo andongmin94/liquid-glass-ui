@@ -4,10 +4,7 @@ import * as Resizable from "@liquid-glass/registry/components/resizable";
 
 export default function ResizableDemo() {
   return (
-    <div
-      data-lq=""
-      className="h-40 w-full max-w-sm overflow-hidden rounded-xl border border-[var(--lg-border)]"
-    >
+    <div className="h-40 w-full max-w-sm">
       <Resizable.ResizablePanelGroup orientation="horizontal">
         <Resizable.ResizablePanel defaultSize="40%" minSize="25%">
           <div className="grid h-full place-items-center p-2 text-sm">Projects</div>

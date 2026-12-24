@@ -61,7 +61,7 @@ export default function SelectDemo() {
           </Select.SelectContent>
         </Select.Select>
       </div>
-      <div className="border-s-2 border-[color:var(--lg-accent)] ps-3">
+      <div>
         <p id={id + "-hint"} className="m-0 text-sm text-[var(--lg-muted)]">
           Preview endpoint
         </p>

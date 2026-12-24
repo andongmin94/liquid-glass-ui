@@ -11,7 +11,7 @@
   color: var(--site-ink);
   background: var(--site-bg);
 }
-.site-shell :where(a, button, input):focus-visible {
+.site-shell :where(:is(a, button, input):not([data-lq])):focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 3px;
 }

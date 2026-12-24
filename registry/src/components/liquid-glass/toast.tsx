@@ -49,7 +49,7 @@ function Toaster({
               <Primitive.Close
                 aria-label={closeLabel}
                 aria-hidden={false}
-                className="grid size-9 place-items-center rounded-[var(--lg-radius)] text-lg text-[var(--lg-foreground)] outline-none hover:bg-[var(--lq-soft)] active:bg-[var(--lq-selected)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--lg-focus)]"
+                className="grid size-9 place-items-center rounded-[var(--lg-radius)] text-lg text-[var(--lg-foreground)] outline-none hover:bg-[var(--lq-soft)] active:bg-[var(--lq-selected)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-[var(--lg-focus)]"
               >
                 <svg
                   aria-hidden="true"
