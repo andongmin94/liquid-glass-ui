@@ -131,16 +131,25 @@ const cases = {
       .getByRole("status")
       .filter({ hasText: "모바일앱신규사용자추천채널가입이벤트" });
     await tip.waitFor();
-    const axis = surface.locator("text").filter({ hasText: "모바일" });
-    await axis.waitFor();
-    assert.ok((await axis.boundingBox()).x >= (await surface.boundingBox()).x - 1);
-    // The SVG and tooltip are resized in separate ResizeObserver callbacks.
+    // ResizeObserver can replace the ticks between two Playwright reads.
+    // Measure the axis and tooltip in the same frame at the new viewport size.
     await page.waitForFunction(
-      (element) => {
-        const box = element.getBoundingClientRect();
-        return box.width > 0 && box.left >= 0 && box.right <= innerWidth;
+      (region) => {
+        const svg = region.querySelector("svg.recharts-surface[tabindex]");
+        const tick = Array.from(svg?.querySelectorAll("text") ?? []).find((el) =>
+          el.textContent.includes("모바일"),
+        );
+        const label = tick?.getBoundingClientRect();
+        const box = region.querySelector('[role="status"]')?.getBoundingClientRect();
+        return (
+          label?.width > 0 &&
+          label.left >= svg.getBoundingClientRect().left - 1 &&
+          box?.width > 0 &&
+          box.left >= 0 &&
+          box.right <= innerWidth
+        );
       },
-      await tip.elementHandle(),
+      await mobile.elementHandle(),
     );
   },
 };
