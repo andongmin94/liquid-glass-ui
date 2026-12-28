@@ -60,7 +60,7 @@ export function pageFor(pathname: string) {
   const listing = category && slug === undefined ? category : undefined;
   const details = preview ?? entry ?? (listing ? groups[listing] : undefined);
   const name =
-    details?.title ??
+    (preview ? `${preview.title} preview` : details?.title) ??
     (path === "/theme" ? "Theme workbench" : path === "/" ? undefined : "Page not found");
   const description =
     details?.description ?? (path === "/theme" ? themeDescription : homeDescription);

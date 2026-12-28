@@ -5,6 +5,7 @@ import "@liquid-glass/registry/components/component-materials.css";
 import "@liquid-glass/registry/components/control-state.css";
 import "@liquid-glass/registry/components/slider.css";
 import "./site.css";
+import { Dialog } from "@base-ui/react/dialog";
 import { lazy, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import {
   ArrowLeft,
@@ -93,7 +94,8 @@ function isComposing(event: KeyboardEvent) {
   return event.isComposing || event.keyCode === 229;
 }
 
-function SearchDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | null> }) {
+function SearchDialog({ returnFocus }: { returnFocus: React.RefObject<HTMLElement | null> }) {
+  const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const needle = query.trim();
   const results = entries
@@ -102,64 +104,62 @@ function SearchDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | 
     .sort((a, b) => a.rank - b.rank)
     .slice(0, 12);
   return (
-    <dialog
-      ref={dialog}
-      className="site-search"
-      aria-label="Search the catalog"
-      onKeyDown={(event) => {
-        const links = Array.from(
-          event.currentTarget.querySelectorAll<HTMLAnchorElement>(".search-results a"),
-        );
-        if (
-          isComposing(event.nativeEvent) ||
-          (event.key !== "ArrowDown" && event.key !== "ArrowUp") ||
-          !links.length
-        )
-          return;
-        event.preventDefault();
-        const index = links.findIndex((link) => link === document.activeElement);
-        const target =
-          index < 0
-            ? event.key === "ArrowDown"
-              ? 0
-              : links.length - 1
-            : (index + (event.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
-        links[target].focus();
-      }}
-      onClose={() => setQuery("")}
-    >
-      <div className="search-head">
-        <Search size={20} />
-        <input
-          autoFocus
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !isComposing(event.nativeEvent) && results[0])
-              window.location.assign(detailUrl(results[0].category, results[0].entry));
-          }}
-          aria-label="Search the catalog"
-          placeholder="Search components, charts, templates…"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        <button
-          className="icon-button"
-          type="button"
-          aria-label="Close search"
-          onClick={() => dialog.current?.close()}
-        >
-          <X size={18} />
-        </button>
-      </div>
-      <div className="search-results">
-        {results.map(({ category, entry }) => (
-          <a key={entry.slug} href={detailUrl(category, entry)}>
-            <span>{entry.title}</span>
-            <small>{groups[category].title}</small>
-          </a>
-        ))}
-        {results.length === 0 && <p>No results for “{query}”.</p>}
-      </div>
-    </dialog>
+    <Dialog.Portal>
+      <Dialog.Backdrop className="site-search-backdrop" />
+      <Dialog.Popup
+        initialFocus={input}
+        finalFocus={() => returnFocus.current ?? true}
+        className="site-search"
+        aria-label="Search the catalog"
+        onKeyDown={(event) => {
+          const links = Array.from(
+            event.currentTarget.querySelectorAll<HTMLAnchorElement>(".search-results a"),
+          );
+          if (
+            isComposing(event.nativeEvent) ||
+            (event.key !== "ArrowDown" && event.key !== "ArrowUp") ||
+            !links.length
+          )
+            return;
+          event.preventDefault();
+          const index = links.findIndex((link) => link === document.activeElement);
+          const target =
+            index < 0
+              ? event.key === "ArrowDown"
+                ? 0
+                : links.length - 1
+              : (index + (event.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
+          links[target].focus();
+        }}
+      >
+        <div className="search-head">
+          <Search size={20} />
+          <input
+            ref={input}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !isComposing(event.nativeEvent) && results[0])
+                window.location.assign(detailUrl(results[0].category, results[0].entry));
+            }}
+            aria-label="Search the catalog"
+            placeholder="Search components, charts, templates…"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <Dialog.Close className="icon-button" aria-label="Close search">
+            <X size={18} />
+          </Dialog.Close>
+        </div>
+        <div className="search-results">
+          {results.map(({ category, entry }) => (
+            <a key={entry.slug} href={detailUrl(category, entry)}>
+              <span>{entry.title}</span>
+              <small>{groups[category].title}</small>
+            </a>
+          ))}
+          {results.length === 0 && <p>No results for “{query}”.</p>}
+        </div>
+      </Dialog.Popup>
+    </Dialog.Portal>
   );
 }
 
@@ -169,23 +169,28 @@ function Header({
   changeMode,
 }: {
   path: string;
-  mode: GlassMode;
+  mode?: GlassMode;
   changeMode: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const returnFocus = useRef<HTMLElement | null>(null);
   const mobileNav = useRef<HTMLElement>(null);
   useEffect(() => {
     function handleSearch(event: KeyboardEvent) {
       if (event.defaultPrevented || isComposing(event)) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        if (dialog.current?.open) dialog.current.close();
-        else dialog.current?.showModal();
+        if (!open) {
+          const active = document.activeElement;
+          returnFocus.current =
+            active instanceof HTMLElement && active !== document.body ? active : null;
+        }
+        setOpen(!open);
       }
     }
     window.addEventListener("keydown", handleSearch);
     return () => window.removeEventListener("keydown", handleSearch);
-  }, []);
+  }, [open]);
   const links = [
     ...categories.map((category) => ({ path: `/${category}`, title: groups[category].title })),
     { path: "/theme", title: "Theme" },
@@ -202,7 +207,7 @@ function Header({
       </a>
     ));
   return (
-    <>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
       <header className="site-header">
         <div className="site-header-inner">
           <Brand />
@@ -216,9 +221,12 @@ function Header({
                 mobileNav.current?.hidePopover();
             }}
           >
-            <button
+            <Dialog.Trigger
               className="search-trigger"
-              onClick={() => dialog.current?.showModal()}
+              disabled={!mode}
+              onClick={() => {
+                returnFocus.current = null;
+              }}
               aria-label="Search catalog"
             >
               <Search size={17} />
@@ -226,9 +234,10 @@ function Header({
               <kbd>
                 <Command size={12} /> K
               </kbd>
-            </button>
+            </Dialog.Trigger>
             <button
               className="icon-button"
+              disabled={!mode}
               onClick={changeMode}
               aria-label={mode === "dark" ? "Use light theme" : "Use dark theme"}
             >
@@ -254,8 +263,8 @@ function Header({
           </div>
         </div>
       </header>
-      <SearchDialog dialog={dialog} />
-    </>
+      {open && <SearchDialog returnFocus={returnFocus} />}
+    </Dialog.Root>
   );
 }
 
@@ -367,6 +376,7 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
             <div role="group" aria-label="Demo view">
               <button
                 type="button"
+                disabled={!mode}
                 aria-pressed={panel === "preview"}
                 onClick={() => setPanel("preview")}
               >
@@ -374,6 +384,7 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
               </button>
               <button
                 type="button"
+                disabled={!mode}
                 aria-pressed={panel === "code"}
                 onClick={() => setPanel("code")}
               >
@@ -381,6 +392,7 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
               </button>
               <button
                 type="button"
+                disabled={!mode}
                 aria-pressed={panel === "source"}
                 onClick={() => setPanel("source")}
               >
@@ -400,6 +412,7 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
                       type="button"
                       aria-label="Photo backdrop"
                       title="Photo backdrop"
+                      disabled={!mode}
                       aria-pressed={scene}
                       onClick={() => setScene(!scene)}
                     >
@@ -411,6 +424,7 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
                     type="button"
                     aria-label="Mobile width"
                     title="Mobile width"
+                    disabled={!mode}
                     aria-pressed={narrow}
                     onClick={() => setNarrow(!narrow)}
                   >
@@ -534,7 +548,7 @@ export function App({ page }: { page: ReturnType<typeof pageFor> }) {
       </a>
       <Header
         path={path}
-        mode={mode}
+        mode={browserMode}
         changeMode={() => {
           const next = mode === "dark" ? "light" : "dark";
           document.documentElement.dataset.lqPreference = next;

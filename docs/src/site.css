@@ -1,4 +1,5 @@
-.site-shell {
+.site-shell,
+.site-search {
   --site-bg: light-dark(#f5f8ff, #0a1223);
   --site-panel: light-dark(#fff, #12213b);
   --site-ink: light-dark(#102343, #eef5ff);
@@ -7,11 +8,13 @@
   --site-soft: light-dark(#e5eeff, #1b3254);
   --site-accent: light-dark(#1257cf, #8cc0ff);
   --site-focus: light-dark(#105bd6, #9bd2ff);
+}
+.site-shell {
   min-height: 100vh;
   color: var(--site-ink);
   background: var(--site-bg);
 }
-.site-shell :where(:is(a, button, input):not([data-lq])):focus-visible {
+:is(.site-shell, .site-search) :where(:is(a, button, input):not([data-lq])):focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 3px;
 }
@@ -125,6 +128,9 @@
 
 .site-search {
   position: fixed;
+  z-index: 101;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   inset: 12vh 0 auto;
   width: min(540px, calc(100% - 2rem));
   max-height: 75dvh;
@@ -135,7 +141,10 @@
   background: var(--site-panel);
   box-shadow: 0 25px 85px #101e505b;
 }
-.site-search::backdrop {
+.site-search-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
   background: rgb(13 23 51 / 45%);
   backdrop-filter: blur(3px);
 }

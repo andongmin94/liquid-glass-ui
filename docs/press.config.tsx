@@ -1,4 +1,6 @@
-import { createPress, type WakuPlugin } from "fumapress";
+import { createPress, type HeadTag, type WakuPlugin } from "fumapress";
+import { robotsPlugin } from "fumapress/plugins/robots";
+import { sitemapPlugin } from "fumapress/plugins/sitemap";
 import glisseStyles from "glisse/styles.css?url";
 import { catalog, documentPaths, pageFor } from "./src/catalog-data";
 
@@ -40,10 +42,29 @@ const catalogPages: WakuPlugin = {
 };
 
 export default createPress({ files: [] }, { mode: "force-static" })
-  .plugins(catalogPages)
+  .plugins(catalogPages, sitemapPlugin(), robotsPlugin())
   .config({
     preset: [],
     site: { name: "Liquid Glass UI", baseUrl: catalog.registryOrigin },
+    head({ path }): HeadTag[] {
+      if (!path)
+        return [
+          { tag: "meta", attrs: { property: "og:type", content: "website" } },
+          { tag: "meta", attrs: { property: "og:site_name", content: "Liquid Glass UI" } },
+          {
+            tag: "meta",
+            attrs: { property: "og:image", content: catalog.registryOrigin + "/glass-mark.png" },
+          },
+          { tag: "meta", attrs: { name: "twitter:card", content: "summary" } },
+        ];
+      const { title, description } = pageFor(path);
+      return [
+        { tag: "meta", attrs: { property: "og:title", content: title } },
+        { tag: "meta", attrs: { property: "og:description", content: description } },
+        { tag: "meta", attrs: { name: "twitter:title", content: title } },
+        { tag: "meta", attrs: { name: "twitter:description", content: description } },
+      ];
+    },
     ui: {
       providerProps: { search: { enabled: false }, theme: { enabled: false } },
       renderRoot: ({ children, head }) => (
