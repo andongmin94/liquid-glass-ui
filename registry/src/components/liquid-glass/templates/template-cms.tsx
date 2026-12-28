@@ -88,13 +88,32 @@ export function CmsTemplate({
     draft.description !== original.description ||
     draft.body !== original.body ||
     draft.status !== original.status;
-  const shown = articles.filter(
-    (article) =>
-      (filter === "all" || filter === article.status) &&
-      `${article.title} ${article.description}`.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  function matches(article: CmsArticle, text: string, status: string) {
+    return (
+      (status === "all" || status === article.status) &&
+      `${article.title} ${article.description}`.toLowerCase().includes(text.trim().toLowerCase())
+    );
+  }
+  const shown = articles.filter((article) => matches(article, query, filter));
+  const outside = draft.id
+    ? !shown.some((article) => article.id === draft.id)
+    : Boolean(query.trim() || filter !== "all");
+
+  function changeFilters(text: string, status: string) {
+    setQuery(text);
+    setFilter(status);
+    if (dirty) return;
+    const results = articles.filter((article) => matches(article, text, status));
+    if (results.length && !results.some((article) => article.id === draft.id)) {
+      openArticle(results[0]);
+    }
+  }
 
   function openArticle(article: CmsDraft) {
+    if (!article.id) {
+      setQuery("");
+      setFilter("all");
+    }
     setDraft(article);
     setMode("edit");
     setState("idle");
@@ -128,6 +147,10 @@ export function CmsTemplate({
         description: draft.description.trim(),
       });
       setArticles((current) => reconcileSaved(current, saved, draft.id));
+      if (!matches(saved, query, filter)) {
+        setQuery("");
+        setFilter("all");
+      }
       setDraft(saved);
       setState("saved");
     } catch {
@@ -165,13 +188,18 @@ export function CmsTemplate({
             <Input
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              disabled={state === "saving"}
+              onChange={(event) => changeFilters(event.target.value, filter)}
               placeholder="Title or description"
             />
           </label>
           <label className="lq-workspace-field">
             <span>Publishing status</span>
-            <NativeSelect value={filter} onChange={(event) => setFilter(event.target.value)}>
+            <NativeSelect
+              value={filter}
+              disabled={state === "saving"}
+              onChange={(event) => changeFilters(query, event.target.value)}
+            >
               <NativeSelectOption value="all">All statuses</NativeSelectOption>
               {statuses.map((item) => (
                 <NativeSelectOption key={item}>{item}</NativeSelectOption>
@@ -202,26 +230,28 @@ export function CmsTemplate({
           )}
         </Panel>
         <Panel
-          title={draft.id ? "Article editor" : "New article"}
+          title={outside || draft.id ? "Article editor" : "New article"}
           action={
-            <div className="lq-workspace-pillbar" role="group" aria-label="Editor view">
-              <Button
-                size="sm"
-                variant={mode === "edit" ? "default" : "ghost"}
-                aria-pressed={mode === "edit"}
-                onClick={() => setMode("edit")}
-              >
-                Edit
-              </Button>
-              <Button
-                size="sm"
-                variant={mode === "preview" ? "default" : "ghost"}
-                aria-pressed={mode === "preview"}
-                onClick={() => setMode("preview")}
-              >
-                Preview
-              </Button>
-            </div>
+            !outside && (
+              <div className="lq-workspace-pillbar" role="group" aria-label="Editor view">
+                <Button
+                  size="sm"
+                  variant={mode === "edit" ? "default" : "ghost"}
+                  aria-pressed={mode === "edit"}
+                  onClick={() => setMode("edit")}
+                >
+                  Edit
+                </Button>
+                <Button
+                  size="sm"
+                  variant={mode === "preview" ? "default" : "ghost"}
+                  aria-pressed={mode === "preview"}
+                  onClick={() => setMode("preview")}
+                >
+                  Preview
+                </Button>
+              </div>
+            )
           }
         >
           <AlertDialog
@@ -247,7 +277,26 @@ export function CmsTemplate({
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-          {mode === "preview" ? (
+          {outside ? (
+            <div className="lq-workspace-form">
+              <p role="status">
+                {dirty
+                  ? "Your unsaved draft is outside these filters. Clear filters to resume editing."
+                  : "No matching article selected."}
+              </p>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setQuery("");
+                  setFilter("all");
+                  setMode("edit");
+                  requestAnimationFrame(() => titleField.current?.focus());
+                }}
+              >
+                Clear filters
+              </Button>
+            </div>
+          ) : mode === "preview" ? (
             <article className="lq-workspace-copy">
               <div>
                 <Badge variant="outline">{draft.status}</Badge>
@@ -334,9 +383,11 @@ export function CmsTemplate({
               </div>
             </form>
           )}
-          <p className="lq-workspace-status" role="status" data-error={state === "error"}>
-            {status}
-          </p>
+          {!outside && (
+            <p className="lq-workspace-status" role="status" data-error={state === "error"}>
+              {status}
+            </p>
+          )}
         </Panel>
       </div>
     </Workspace>

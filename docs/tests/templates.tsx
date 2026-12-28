@@ -81,6 +81,7 @@ const periods = ["September", "October"].map((label, index) => ({
 export default function TemplatesFixture() {
   const [posts, setPosts] = useState([original, latest]);
   const [csv, setCsv] = useState("");
+  const [reportRows, setReportRows] = useState(records);
   const [concurrent, setConcurrent] = useState(false);
   const [refreshed, setRefreshed] = useState(false);
   const [articleSaves, setArticleSaves] = useState(0);
@@ -134,7 +135,25 @@ export default function TemplatesFixture() {
         />
       </section>
       <section aria-label="Analytics fixture">
-        <AnalyticsTemplate records={records} locale="de-DE" onExport={setCsv} />
+        <button
+          type="button"
+          onClick={() => setReportRows([...records, { ...records[0], date: "2026-02-30" }])}
+        >
+          Import impossible date
+        </button>
+        <button
+          type="button"
+          onClick={() => setReportRows([...records, { ...records[0], visits: 2, converted: 13 }])}
+        >
+          Import invalid counts
+        </button>
+        <button
+          type="button"
+          onClick={() => setReportRows([{ ...records[0], date: "2024-02-29T23:15:00-02:00" }])}
+        >
+          Import timestamp
+        </button>
+        <AnalyticsTemplate records={reportRows} locale="de-DE" onExport={setCsv} />
         <output aria-label="Exported CSV">{csv}</output>
       </section>
       <section aria-label="CMS fixture">

@@ -10,7 +10,7 @@ import { ChartRevenueTarget } from "../charts/chart-revenue-target";
 import { NativeSelect, NativeSelectOption } from "../select";
 import { Empty, Metrics, Panel, Workspace } from "./workspace";
 
-/** Each record is an observation for one channel. Use an ISO date or an ISO timestamp with a UTC offset. */
+/** One observation per channel. Dates are ISO dates or timestamps with an explicit UTC offset. Visits and conversions are whole counts, with at most one conversion per visit. */
 export type AnalyticsRecord = {
   date: string;
   channel: string;
@@ -44,6 +44,19 @@ const dayMilliseconds = 86_400_000;
 
 function dateKey(timestamp: number) {
   return new Date(timestamp).toISOString().slice(0, 10);
+}
+
+function observationDay(value: string) {
+  const date =
+    /^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))?$/.exec(
+      value,
+    )?.[1];
+  if (!date) return null;
+  const midnight = Date.parse(date);
+  // Date.parse rolls February 30 into March. Validate the local date before applying the offset.
+  if (!Number.isFinite(midnight) || dateKey(midnight) !== date) return null;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? dateKey(timestamp) : null;
 }
 
 function downloadReport(csv: string, filename: string) {
@@ -115,10 +128,36 @@ export function AnalyticsTemplate({
 }: AnalyticsTemplateProps) {
   const [days, setDays] = useState(14);
   const [channel, setChannel] = useState<string | undefined>();
-  const observations = records.flatMap((record) => {
-    const timestamp = Date.parse(record.date);
-    return Number.isFinite(timestamp) ? [{ ...record, date: dateKey(timestamp) }] : [];
-  });
+  const observations: AnalyticsRecord[] = [];
+  for (const [index, record] of records.entries()) {
+    const date = observationDay(record.date);
+    if (
+      !date ||
+      !Number.isFinite(record.revenue) ||
+      !Number.isFinite(record.target) ||
+      !Number.isSafeInteger(record.visits) ||
+      !Number.isSafeInteger(record.converted) ||
+      record.visits < 0 ||
+      record.converted < 0 ||
+      record.converted > record.visits
+    ) {
+      return (
+        <Workspace
+          brand="Signal Reports"
+          title="Performance overview"
+          description="Review the source data to continue."
+        >
+          <p role="alert" className="lq-workspace-status" data-error="true">
+            Invalid observation at row {index + 1}.{" "}
+            {!date
+              ? "Use a valid ISO date or a timestamp with a UTC offset."
+              : "Check the amounts and whole visit counts. Converted visits cannot exceed visits."}
+          </p>
+        </Workspace>
+      );
+    }
+    observations.push({ ...record, date });
+  }
   const sortedDates = observations.map((record) => record.date).sort();
   const lastDate = sortedDates.at(-1);
   const channelOptions = [...new Set(observations.map((record) => record.channel))].sort();

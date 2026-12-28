@@ -87,6 +87,21 @@ export async function verifyTemplates(page) {
   assert.equal(await analytics.locator(".lq-workspace-metric-value").first().textContent(), total);
   assert.equal(await revenue.locator(".lq-chart-metrics strong").first().textContent(), total);
 
+  const exportButton = analytics.getByRole("button", { name: "Export CSV" });
+  for (const [name, message] of [
+    ["Import impossible date", /row 7.*ISO date/],
+    ["Import invalid counts", /row 7.*cannot exceed/],
+  ]) {
+    await resolveFixture(analytics.getByRole("button", { name }));
+    const alert = analytics.getByRole("alert");
+    await alert.filter({ hasText: message }).waitFor();
+    assert.equal(await exportButton.count(), 0);
+    assert.equal(await analytics.locator(".lq-workspace-metric-value").count(), 0);
+  }
+  await resolveFixture(analytics.getByRole("button", { name: "Import timestamp" }));
+  await exportButton.click();
+  await csv.filter({ hasText: "2024-03-01,1.01,1,10,1" }).waitFor();
+
   const standalone = page.getByRole("region", { name: "Standalone revenue chart" });
   await standalone.getByText("2 of 3 comparable periods", { exact: true }).waitFor();
   await standalone.getByText("View exact data", { exact: true }).click();
