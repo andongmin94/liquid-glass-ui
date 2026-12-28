@@ -1,5 +1,7 @@
 "use client";
 
+import { useFormReset } from "./use-form-reset";
+
 import { useGlassPortal } from "./glass-theme";
 import { Combobox as Primitive } from "@base-ui/react/combobox";
 import { useDirection } from "@base-ui/react/direction-provider";
@@ -9,7 +11,16 @@ import { mergeClassName } from "./component-utils";
 import { tactilePress } from "./tactile-press";
 import "./glass-overlay.css";
 
-const Combobox = Primitive.Root;
+function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>(
+  props: Primitive.Root.Props<Value, Multiple, Item>,
+) {
+  const reset = useFormReset<HTMLInputElement>(
+    props.value !== undefined || props.inputValue !== undefined,
+    props.inputRef,
+    props.form,
+  );
+  return <Primitive.Root<Value, Multiple, Item> key={reset.key} {...props} inputRef={reset.ref} />;
+}
 const ComboboxValue = Primitive.Value;
 
 const iconControl =

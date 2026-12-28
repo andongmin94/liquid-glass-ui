@@ -1,5 +1,7 @@
 "use client";
 
+import { compareDates, TemplateDate } from "./date";
+
 import { useRef, useState, type FormEvent, type RefObject } from "react";
 import {
   AlertDialog,
@@ -96,12 +98,6 @@ const demoRecords: WorkspaceRecord[] = [
 ];
 
 const emptyDraft: RecordDraft = { name: "", owner: "", status: "Active" };
-const dateFormat = new Intl.DateTimeFormat("en", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 async function saveLocalRecord(draft: RecordDraft): Promise<WorkspaceRecord> {
   await localSave();
@@ -301,7 +297,7 @@ export function DataManagerTemplate({
     )
     .sort((a, b) =>
       order === "updated"
-        ? Date.parse(b.updated) - Date.parse(a.updated)
+        ? compareDates(a.updated, b.updated, -1)
         : a[order].localeCompare(b[order]),
     );
   const selectedRecords = visible.filter((record) => selected.has(record.id));
@@ -422,7 +418,10 @@ export function DataManagerTemplate({
             variant="ghost"
             size="sm"
             disabled={!selectedRecords.length}
-            onClick={() => setSelected(new Set())}
+            onClick={() => {
+              setSelected(new Set());
+              searchField.current?.focus();
+            }}
           >
             Clear selection
           </Button>
@@ -534,9 +533,7 @@ export function DataManagerTemplate({
                     <Badge variant="outline">{record.status}</Badge>
                   </TableCell>
                   <TableCell>
-                    <time dateTime={record.updated}>
-                      {dateFormat.format(new Date(record.updated))}
-                    </time>
+                    <TemplateDate value={record.updated} month="short" />
                   </TableCell>
                   <TableCell>
                     <RecordEditor record={record} save={persist} fallbackFocus={searchField} />

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { dateKey, parseTimestamp } from "./date";
+
+import { useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { Button } from "../button";
 import { ChartChannel, type ChannelPoint } from "../charts/chart-channel";
@@ -41,23 +43,6 @@ const demoRecords: AnalyticsRecord[] = Array.from({ length: 30 }, (_, index) => 
   );
 
 const dayMilliseconds = 86_400_000;
-
-function dateKey(timestamp: number) {
-  return new Date(timestamp).toISOString().slice(0, 10);
-}
-
-function observationDay(value: string) {
-  const date =
-    /^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))?$/.exec(
-      value,
-    )?.[1];
-  if (!date) return null;
-  const midnight = Date.parse(date);
-  // Date.parse rolls February 30 into March. Validate the local date before applying the offset.
-  if (!Number.isFinite(midnight) || dateKey(midnight) !== date) return null;
-  const timestamp = Date.parse(value);
-  return Number.isFinite(timestamp) ? dateKey(timestamp) : null;
-}
 
 function downloadReport(csv: string, filename: string) {
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -126,13 +111,14 @@ export function AnalyticsTemplate({
   currency = "USD",
   onExport = downloadReport,
 }: AnalyticsTemplateProps) {
+  const periodField = useRef<HTMLSelectElement>(null);
   const [days, setDays] = useState(14);
   const [channel, setChannel] = useState<string | undefined>();
   const observations: AnalyticsRecord[] = [];
   for (const [index, record] of records.entries()) {
-    const date = observationDay(record.date);
+    const timestamp = parseTimestamp(record.date);
     if (
-      !date ||
+      timestamp === null ||
       !Number.isFinite(record.revenue) ||
       !Number.isFinite(record.target) ||
       !Number.isSafeInteger(record.visits) ||
@@ -149,14 +135,14 @@ export function AnalyticsTemplate({
         >
           <p role="alert" className="lq-workspace-status" data-error="true">
             Invalid observation at row {index + 1}.{" "}
-            {!date
+            {timestamp === null
               ? "Use a valid ISO date or a timestamp with a UTC offset."
               : "Check the amounts and whole visit counts. Converted visits cannot exceed visits."}
           </p>
         </Workspace>
       );
     }
-    observations.push({ ...record, date });
+    observations.push({ ...record, date: dateKey(timestamp) });
   }
   const sortedDates = observations.map((record) => record.date).sort();
   const lastDate = sortedDates.at(-1);
@@ -215,7 +201,11 @@ export function AnalyticsTemplate({
         <div className="lq-workspace-filters">
           <label className="lq-workspace-field">
             <span>Reporting period</span>
-            <NativeSelect value={days} onChange={(event) => setDays(Number(event.target.value))}>
+            <NativeSelect
+              ref={periodField}
+              value={days}
+              onChange={(event) => setDays(Number(event.target.value))}
+            >
               {[7, 14, 30].map((value) => (
                 <NativeSelectOption key={value} value={value}>
                   {value} days
@@ -248,6 +238,7 @@ export function AnalyticsTemplate({
             onClick={() => {
               setDays(14);
               setChannel(undefined);
+              periodField.current?.focus();
             }}
           >
             Reset filters

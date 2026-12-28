@@ -27,6 +27,8 @@
 
 "use client";
 
+import { useFormReset } from "./use-form-reset";
+
 import * as React from "react";
 import { OTPInput, OTPInputContext } from "input-otp";
 
@@ -40,8 +42,10 @@ function InputOTP({
 }: React.ComponentProps<typeof OTPInput> & {
   containerClassName?: string;
 }) {
+  const reset = useFormReset<HTMLInputElement>(props.value !== undefined, props.ref, props.form);
   return (
     <OTPInput
+      key={reset.key}
       data-lq=""
       data-slot="input-otp"
       containerClassName={cn(
@@ -51,6 +55,7 @@ function InputOTP({
       spellCheck={false}
       className={cn("disabled:cursor-not-allowed", className)}
       {...props}
+      ref={reset.ref}
       onPasteCapture={(event) => {
         onPasteCapture?.(event);
         if (event.currentTarget.readOnly) event.stopPropagation();

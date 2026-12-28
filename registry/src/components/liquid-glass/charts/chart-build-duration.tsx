@@ -42,7 +42,7 @@ export function ChartBuildDuration({
     style: "unit",
     unit: "second",
     unitDisplay: "short",
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 6,
   });
   const count = formatNumber(locale);
   const plot = rows.map((row) => ({ ...row, saved: row.coldSeconds - row.cachedSeconds }));

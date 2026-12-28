@@ -1,11 +1,13 @@
 "use client";
 
+import { compareDates, parseTimestamp, TemplateDate } from "./date";
+
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "../button";
 import { Input } from "../input";
 import { NativeSelect, NativeSelectOption } from "../select";
-import { demoPosts, formatPublishedDate, type BlogPost } from "./blog-data";
+import { demoPosts, type BlogPost } from "./blog-data";
 import { BlogPostTemplate } from "./template-blog-post";
 import { Empty, Pages, Workspace } from "./workspace";
 import "./editorial.css";
@@ -61,14 +63,19 @@ export function BlogTemplate({
     .sort((a, b) =>
       order === "title"
         ? a.title.localeCompare(b.title)
-        : dateDirection * (Date.parse(a.published) - Date.parse(b.published)),
+        : compareDates(a.published, b.published, dateDirection),
     );
   const pages = Math.max(1, Math.ceil(matches.length / 4));
   const currentPage = Math.min(page, pages - 1);
   if (currentPage !== page) setPage(currentPage);
   const visible = matches.slice(currentPage * 4, currentPage * 4 + 4);
   const feature =
-    currentPage === 0 && topic === null && query.trim() === "" && order === "newest"
+    currentPage === 0 &&
+    topic === null &&
+    query.trim() === "" &&
+    order === "newest" &&
+    visible[0] &&
+    parseTimestamp(visible[0].published) !== null
       ? visible[0]
       : undefined;
 
@@ -142,7 +149,7 @@ export function BlogTemplate({
             <p>{feature.summary}</p>
             <div className="lq-journal-byline">
               <span>{feature.author}</span>
-              <time dateTime={feature.published}>{formatPublishedDate(feature.published)}</time>
+              <TemplateDate value={feature.published} />
               <span>{feature.readingMinutes} min read</span>
             </div>
           </div>
@@ -235,7 +242,7 @@ export function BlogTemplate({
               <article className="lq-journal-entry" key={post.slug}>
                 <div className="lq-journal-meta">
                   <span>{post.topic}</span>
-                  <time dateTime={post.published}>{formatPublishedDate(post.published)}</time>
+                  <TemplateDate value={post.published} />
                 </div>
                 <div className="lq-journal-entry-copy">
                   <h3>{articleButton(post)}</h3>

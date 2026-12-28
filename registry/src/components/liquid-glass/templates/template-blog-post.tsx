@@ -1,8 +1,10 @@
 "use client";
 
+import { TemplateDate } from "./date";
+
 import { useEffect, useId, useRef } from "react";
 import { ArrowLeft } from "lucide-react";
-import { demoPosts, formatPublishedDate, type BlogPost } from "./blog-data";
+import { demoPosts, type BlogPost } from "./blog-data";
 import { Workspace } from "./workspace";
 import "./editorial.css";
 
@@ -63,7 +65,7 @@ export function BlogPostTemplate({
           <p className="lq-reader-dek">{post.summary}</p>
           <div className="lq-journal-byline">
             <strong>{post.author}</strong>
-            <time dateTime={post.published}>{formatPublishedDate(post.published)}</time>
+            <TemplateDate value={post.published} />
           </div>
         </header>
       }

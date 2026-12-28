@@ -96,6 +96,8 @@ const services = [
   },
 ];
 
+const emptyInquiry: PortfolioInquiry = { name: "", email: "", brief: "" };
+
 function Inquiry({
   submitInquiry,
 }: {
@@ -103,7 +105,7 @@ function Inquiry({
 }) {
   const saving = useRef(false);
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<PortfolioInquiry>({ name: "", email: "", brief: "" });
+  const [draft, setDraft] = useState<PortfolioInquiry>(emptyInquiry);
   const [state, setState] = useState<"idle" | "saving" | "sent" | "error">("idle");
 
   async function send(event: FormEvent<HTMLFormElement>) {
@@ -131,7 +133,7 @@ function Inquiry({
       onOpenChange={(next) => {
         if (saving.current) return;
         if (next) {
-          setDraft({ name: "", email: "", brief: "" });
+          if (state === "sent") setDraft(emptyInquiry);
           setState("idle");
         }
         setOpen(next);
@@ -194,7 +196,10 @@ function Inquiry({
                 : ""}
           </p>
           <div className="lq-template-dialog-footer">
-            <DialogClose render={<Button variant="outline" disabled={state === "saving"} />}>
+            <DialogClose
+              onClick={() => setDraft(emptyInquiry)}
+              render={<Button variant="outline" disabled={state === "saving"} />}
+            >
               {state === "sent" ? "Close" : "Cancel"}
             </DialogClose>
             <Button

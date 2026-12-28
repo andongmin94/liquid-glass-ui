@@ -1,17 +1,26 @@
 "use client";
 
+import { useFormReset } from "./use-form-reset";
+
 import { NumberField as Primitive } from "@base-ui/react/number-field";
 import { mergeClassName } from "./component-utils";
 import { tactilePress } from "./tactile-press";
 import "./control-state.css";
 
 function NumberField({ className, ...props }: Primitive.Root.Props) {
+  const reset = useFormReset<HTMLInputElement>(
+    props.value !== undefined,
+    props.inputRef,
+    props.form,
+  );
   return (
     <Primitive.Root
       data-lq=""
       data-slot="number-field"
       className={mergeClassName<Primitive.Root.State>("grid min-w-0 gap-2", className)}
+      key={reset.key}
       {...props}
+      inputRef={reset.ref}
     />
   );
 }

@@ -245,6 +245,7 @@ export function DashboardTemplate({
                   size="sm"
                   onClick={() => {
                     setWorkstream(undefined);
+                    searchField.current?.focus();
                     setPage(0);
                   }}
                 >

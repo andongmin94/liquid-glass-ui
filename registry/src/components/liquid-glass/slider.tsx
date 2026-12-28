@@ -1,5 +1,7 @@
 "use client";
 
+import { useFormReset } from "./use-form-reset";
+
 import * as React from "react";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { Glass } from "glisse";
@@ -31,6 +33,7 @@ function Slider<Value extends number | readonly number[]>({
   value,
   ...props
 }: SliderProps<Value>) {
+  const reset = useFormReset<HTMLDivElement>(value !== undefined, props.ref, props.form);
   const values = React.useMemo(
     () =>
       Array.isArray(value)
@@ -47,6 +50,7 @@ function Slider<Value extends number | readonly number[]>({
 
   return (
     <SliderPrimitive.Root
+      key={reset.key}
       data-lq=""
       data-slot="slider"
       defaultValue={defaultValue}
@@ -62,6 +66,7 @@ function Slider<Value extends number | readonly number[]>({
         className,
       )}
       {...props}
+      ref={reset.ref}
     >
       <SliderPrimitive.Control
         data-lq=""
