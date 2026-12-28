@@ -54,7 +54,7 @@ function DataTable<TFeatures extends DataTableFeatures, TData extends RowData>({
     <section
       data-lq=""
       data-slot="data-table"
-      className={cn("grid min-w-0 w-full gap-4", className)}
+      className={cn("@container grid min-w-0 w-full gap-4", className)}
     >
       {children}
       <Table containerProps={{ role: "region", "aria-label": caption, tabIndex: 0 }}>
@@ -68,6 +68,7 @@ function DataTable<TFeatures extends DataTableFeatures, TData extends RowData>({
                 const sorted = column.getIsSorted();
                 return (
                   <TableHead
+                    className="@max-sm:px-1.5"
                     key={header.id}
                     colSpan={header.colSpan}
                     scope={header.colSpan > 1 ? "colgroup" : "col"}
@@ -102,7 +103,7 @@ function DataTable<TFeatures extends DataTableFeatures, TData extends RowData>({
                   data-state={visibleRow.getIsSelected() ? "selected" : undefined}
                 >
                   {visibleRow.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
+                    <TableCell className="@max-sm:px-1.5" key={cell.id}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
@@ -137,7 +138,7 @@ function DataTableColumnHeader<
       data-lq-sort-trigger=""
       variant="ghost"
       size="sm"
-      className="-ms-3 gap-2 text-inherit"
+      className="-ms-3 min-w-max gap-2 text-inherit @max-sm:-mx-1 @max-sm:[--lq-button-pad:0.25rem]"
       onClick={sortingColumn.getToggleSortingHandler()}
     >
       {title}

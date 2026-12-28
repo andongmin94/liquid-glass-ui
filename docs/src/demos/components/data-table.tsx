@@ -91,7 +91,7 @@ const columns: TanStack.ColumnDef<typeof features, Deployment>[] = [
   {
     accessorKey: "seconds",
     header: ({ column }) => <DataTableColumnHeader column={column} title="Time" />,
-    cell: ({ row }) => `${row.original.seconds} s`,
+    cell: ({ row }) => <span className="whitespace-nowrap">{row.original.seconds} s</span>,
   },
 ];
 

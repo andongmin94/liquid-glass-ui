@@ -28,9 +28,9 @@
   "dependencies": {
     "@liquid-glass/registry": "0.1.0",
     "@tanstack/react-table": "9.3.1",
-    "fumadocs-core": "16.20.6",
-    "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.6",
-    "fumapress": "2.1.0",
+    "fumadocs-core": "17.0.7",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@17.0.7",
+    "fumapress": "2.2.1",
     "glisse": "1.0.2",
     "lucide-react": "^1.93.0",
     "react": "19.3.1",

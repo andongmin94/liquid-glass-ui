@@ -13,7 +13,28 @@ export default defineConfig({
   define: { __COMPONENT_DEPENDENCIES__: JSON.stringify(getComponentDependencies()) },
   environments: {
     // Discover dependencies of lazy demos up front so switching demos never reloads Vite.
-    client: { optimizeDeps: { entries: ["src/**/*.tsx"] } },
+    client: {
+      optimizeDeps: { entries: ["src/**/*.tsx"] },
+      build: {
+        rolldownOptions: {
+          output: {
+            codeSplitting: {
+              groups: [
+                { name: "react", test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+                {
+                  name: "navigation",
+                  test: /[\\/]@base-ui[\\/]react[\\/](navigation-menu|dialog|popover|collapsible)[\\/]/,
+                },
+                {
+                  name: "docs-shell",
+                  test: /[\\/]src[\\/](doc-surfaces|catalog-view)\.tsx$/,
+                },
+              ],
+            },
+          },
+        },
+      },
+    },
   },
   plugins: [
     press(),
