@@ -1,6 +1,15 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type RefObject } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+} from "../alert-dialog";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
@@ -115,7 +124,14 @@ function RecordEditor({
   const submitting = useRef(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<RecordDraft>(record ?? emptyDraft);
+  const baseline = record ?? emptyDraft;
+  const [draft, setDraft] = useState<RecordDraft>(baseline);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const dirty =
+    draft.name !== baseline.name ||
+    draft.owner !== baseline.owner ||
+    draft.status !== baseline.status;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -157,8 +173,12 @@ function RecordEditor({
       open={open}
       onOpenChange={(next) => {
         if (submitting.current) return;
+        if (!next && dirty) {
+          setConfirmDiscard(true);
+          return;
+        }
         if (next) {
-          setDraft(record ?? emptyDraft);
+          setDraft(baseline);
           setError("");
         }
         setOpen(next);
@@ -192,6 +212,7 @@ function RecordEditor({
             <span>Record name</span>
             <Input
               required
+              ref={nameInput}
               maxLength={120}
               pattern=".*\S.*"
               value={draft.name}
@@ -236,6 +257,18 @@ function RecordEditor({
             </Button>
           </div>
         </form>
+        <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
+          <AlertDialogContent finalFocus={nameInput}>
+            <AlertDialogTitle>Discard changes?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Closing the editor will discard your unsaved changes to this record.
+            </AlertDialogDescription>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep editing</AlertDialogCancel>
+              <AlertDialogAction onClick={() => setOpen(false)}>Discard changes</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </DialogContent>
     </Dialog>
   );
@@ -271,6 +304,7 @@ export function DataManagerTemplate({
         ? Date.parse(b.updated) - Date.parse(a.updated)
         : a[order].localeCompare(b[order]),
     );
+  const selectedRecords = visible.filter((record) => selected.has(record.id));
   const pageCount = Math.max(1, Math.ceil(visible.length / 5));
   const pageIndex = Math.min(page, pageCount - 1);
   if (page !== pageIndex) setPage(pageIndex);
@@ -291,18 +325,18 @@ export function DataManagerTemplate({
   async function persist(draft: RecordDraft) {
     const saved = await onSave(draft);
     setRecords((current) => reconcileSaved(current, saved, draft.id));
-    if (draft.id && saved.id !== draft.id) check([draft.id], false);
+    if (draft.id) check([draft.id], false);
     setNotice(`${saved.name} saved.`);
   }
 
   async function remove() {
-    if (deletion.current || !selected.size) return;
+    if (deletion.current || !selectedRecords.length) return;
     deletion.current = true;
     setDeleteBusy(true);
     setDeleteError("");
-    const snapshot = new Set(selected);
+    const snapshot = new Set(selectedRecords.map((record) => record.id));
     try {
-      await onDelete(records.filter((record) => snapshot.has(record.id)));
+      await onDelete(selectedRecords);
       setRecords((current) => current.filter((record) => !snapshot.has(record.id)));
       check([...snapshot], false);
       setNotice(`Removed ${snapshot.size} ${snapshot.size === 1 ? "record" : "records"}.`);
@@ -346,6 +380,7 @@ export function DataManagerTemplate({
               placeholder="Search name, owner, or ID"
               onChange={(event) => {
                 setQuery(event.target.value);
+                setSelected(new Set());
                 setPage(0);
               }}
             />
@@ -356,6 +391,7 @@ export function DataManagerTemplate({
               value={status}
               onChange={(event) => {
                 setStatus(event.target.value);
+                setSelected(new Set());
                 setPage(0);
               }}
             >
@@ -381,11 +417,11 @@ export function DataManagerTemplate({
           </label>
         </div>
         <div className="lq-workspace-inline">
-          <span aria-live="polite">{selected.size} selected</span>
+          <span aria-live="polite">{selectedRecords.length} selected</span>
           <Button
             variant="ghost"
             size="sm"
-            disabled={!selected.size}
+            disabled={!selectedRecords.length}
             onClick={() => setSelected(new Set())}
           >
             Clear selection
@@ -393,27 +429,40 @@ export function DataManagerTemplate({
           <Dialog
             open={deleteOpen}
             onOpenChange={(next) => {
-              if (!deletion.current && (!next || selected.size)) {
+              if (!deletion.current && (!next || selectedRecords.length)) {
                 setDeleteOpen(next);
                 setDeleteError("");
               }
             }}
           >
             <DialogTrigger
-              render={<Button size="sm" variant="outline" aria-disabled={!selected.size} />}
+              render={
+                <Button size="sm" variant="outline" aria-disabled={!selectedRecords.length} />
+              }
             >
               Delete selected
             </DialogTrigger>
             <DialogContent showCloseButton={!deleteBusy}>
               <DialogHeader className="pe-12">
                 <DialogTitle>
-                  Delete {selected.size} {selected.size === 1 ? "record" : "records"}?
+                  Delete {selectedRecords.length}{" "}
+                  {selectedRecords.length === 1 ? "record" : "records"}?
                 </DialogTitle>
                 <DialogDescription>
-                  This removes the selected {selected.size === 1 ? "record" : "records"} from your
-                  workspace.
+                  This removes the selected {selectedRecords.length === 1 ? "record" : "records"}{" "}
+                  from your workspace.
                 </DialogDescription>
               </DialogHeader>
+              <ul
+                className="max-h-40 overflow-y-auto text-sm [overflow-wrap:anywhere]"
+                aria-label="Records to delete"
+              >
+                {selectedRecords.map((record) => (
+                  <li key={record.id}>
+                    {record.name} ({record.id})
+                  </li>
+                ))}
+              </ul>
               <p className="lq-template-dialog-error" role="status">
                 {deleteError}
               </p>

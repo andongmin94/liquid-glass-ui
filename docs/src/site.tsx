@@ -105,6 +105,11 @@ function isComposing(event: KeyboardEvent) {
 function SearchDialog({ returnFocus }: { returnFocus: React.RefObject<HTMLElement | null> }) {
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const current = useRef<HTMLAnchorElement>(null);
+  useLayoutEffect(() => {
+    current.current?.scrollIntoView({ block: "nearest" });
+  }, [active, query]);
   const needle = query.trim();
   const results = entries
     .map((item) => ({ ...item, rank: searchRank(item.entry, needle) }))
@@ -119,53 +124,67 @@ function SearchDialog({ returnFocus }: { returnFocus: React.RefObject<HTMLElemen
         finalFocus={() => returnFocus.current ?? true}
         className="site-search"
         aria-label="Search the catalog"
-        onKeyDown={(event) => {
-          const links = Array.from(
-            event.currentTarget.querySelectorAll<HTMLAnchorElement>(".search-results a"),
-          );
-          if (
-            isComposing(event.nativeEvent) ||
-            (event.key !== "ArrowDown" && event.key !== "ArrowUp") ||
-            !links.length
-          )
-            return;
-          event.preventDefault();
-          const index = links.findIndex((link) => link === document.activeElement);
-          const target =
-            index < 0
-              ? event.key === "ArrowDown"
-                ? 0
-                : links.length - 1
-              : (index + (event.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
-          links[target].focus();
-        }}
       >
         <div className="search-head">
           <Search size={20} />
           <input
             ref={input}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={results.length > 0}
+            aria-controls="catalog-options"
+            aria-activedescendant={results[active] ? `catalog-option-${active}` : undefined}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !isComposing(event.nativeEvent) && results[0])
-                window.location.assign(detailUrl(results[0].category, results[0].entry));
+              if (event.defaultPrevented || isComposing(event.nativeEvent) || !results.length)
+                return;
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                const delta = event.key === "ArrowDown" ? 1 : -1;
+                setActive((index) => (index + delta + results.length) % results.length);
+              } else if (event.key === "Enter") {
+                event.preventDefault();
+                current.current?.click();
+              }
             }}
             aria-label="Search the catalog"
             placeholder="Search components, charts, templates…"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActive(0);
+            }}
           />
           <Dialog.Close className="icon-button" aria-label="Close search">
             <X size={18} />
           </Dialog.Close>
         </div>
-        <div className="search-results">
-          {results.map(({ category, entry }) => (
-            <a key={entry.slug} href={detailUrl(category, entry)}>
+        <div
+          className="search-results"
+          id="catalog-options"
+          role="listbox"
+          aria-label="Catalog results"
+          hidden={!results.length}
+        >
+          {results.map(({ category, entry }, index) => (
+            <a
+              key={entry.slug}
+              ref={index === active ? current : undefined}
+              id={`catalog-option-${index}`}
+              role="option"
+              aria-selected={index === active}
+              tabIndex={-1}
+              href={detailUrl(category, entry)}
+            >
               <span>{entry.title}</span>
               <small>{groups[category].title}</small>
             </a>
           ))}
-          {results.length === 0 && <p>No results for “{query}”.</p>}
         </div>
+        {!results.length && (
+          <p role="status" className="search-empty">
+            No results for “{query}”.
+          </p>
+        )}
       </Dialog.Popup>
     </Dialog.Portal>
   );
@@ -458,8 +477,8 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
               onLoad={syncPreviewTheme}
             />
           )}
-          {panel === "preview" ? (
-            category !== "templates" && (
+          {category !== "templates" && (
+            <div hidden={panel !== "preview"}>
               <MaterialStage
                 scene={scene}
                 className={`item-stage ${category === "charts" || entry.slug === "chart" ? "chart-stage" : ""}`}
@@ -471,16 +490,17 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
                   <DemoContent demo={demo} />
                 </GlassTheme>
               </MaterialStage>
-            )
-          ) : panel === "source" ? (
-            <RegistrySource slug={entry.slug} />
-          ) : demo ? (
-            <CopyBlock text={demo.code} />
-          ) : (
-            <p className="demo-message" role="status">
-              {demo === undefined ? "Loading code…" : "Usage code unavailable."}
-            </p>
+            </div>
           )}
+          {panel === "source" && <RegistrySource slug={entry.slug} />}
+          {panel === "code" &&
+            (demo ? (
+              <CopyBlock text={demo.code} />
+            ) : (
+              <p className="demo-message" role="status">
+                {demo === undefined ? "Loading code…" : "Usage code unavailable."}
+              </p>
+            ))}
         </div>
         <section className="detail-section">
           <h2>Installation</h2>

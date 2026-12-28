@@ -303,7 +303,7 @@ test("mobile navigation, slug search and pagination work with a keyboard", async
   await nav.waitFor({ state: "hidden" });
 
   await page.keyboard.press("Control+k");
-  const input = page.getByRole("textbox", { name: "Search the catalog" });
+  const input = page.getByRole("combobox", { name: "Search the catalog" });
   for (const [query, path] of [
     ["template-cms", "/templates/template-cms"],
     ["DropdownMenu", "/components/dropdown-menu"],
@@ -311,7 +311,7 @@ test("mobile navigation, slug search and pagination work with a keyboard", async
     await input.fill(query);
     await page.getByRole("dialog").locator(`a[href="${path}"]`).first().waitFor();
     assert.equal(
-      await page.getByRole("dialog").getByRole("link").first().getAttribute("href"),
+      await page.getByRole("dialog").getByRole("option", { selected: true }).getAttribute("href"),
       path,
     );
   }
@@ -323,6 +323,39 @@ test("mobile navigation, slug search and pagination work with a keyboard", async
   assert.equal(await page.locator(".catalog-tile").count(), 1);
   await page.setViewportSize({ width: 720, height: 860 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test("deletion lists only records selected under the current filters", async (t) => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(new URL("/preview/template-data-manager", origin).href);
+  await page.locator("[data-lq-portal].fullscreen-preview").waitFor({ state: "attached" });
+  const aurora = page.getByRole("checkbox", { name: "Select Aurora research panel" });
+  const partner = page.getByRole("checkbox", { name: "Select Studio partner directory" });
+  const remove = page.getByRole("button", { name: "Delete selected" });
+  const filter = page.getByRole("combobox", { name: "Status", exact: true });
+  const search = page.getByRole("searchbox");
+  await aurora.check();
+  await filter.selectOption("Pending");
+  assert.ok(await remove.isDisabled());
+  await filter.selectOption("all");
+  assert.equal(await aurora.isChecked(), false);
+  await aurora.check();
+  await search.fill("Studio partner");
+  await partner.check();
+  await remove.click();
+  const confirmation = page.getByRole("dialog", { name: "Delete 1 record?" });
+  const names = confirmation.getByRole("list", { name: "Records to delete" });
+  await names.waitFor();
+  assert.deepEqual(await names.getByRole("listitem").allTextContents(), [
+    "Studio partner directory (R-129)",
+  ]);
+  await confirmation.getByRole("button", { name: "Delete records" }).click();
+  await page.getByText("Removed 1 record.").waitFor();
+  await search.clear();
+  await aurora.waitFor();
+  assert.equal(await partner.count(), 0);
 });
 
 test("a failed source request can be retried without leaving Source", async (t) => {
