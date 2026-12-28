@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
+import { useHydrated } from "./preview-controls";
 
 type RegistryFile = { path: string; content: string };
 
 export function RegistrySource({ slug }: { slug: string }) {
   const [files, setFiles] = useState<RegistryFile[] | null>();
   const [selected, setSelected] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const abort = new AbortController();
     fetch("/r/" + slug + ".json", { signal: abort.signal })
@@ -18,12 +20,28 @@ export function RegistrySource({ slug }: { slug: string }) {
         if (!abort.signal.aborted) setFiles(null);
       });
     return () => abort.abort();
-  }, [slug]);
+  }, [slug, attempt]);
   const file = files?.[selected];
   if (!file)
     return (
       <p role="status" className="demo-message">
-        {files === undefined ? "Loading source…" : "Source unavailable."}
+        {files === undefined ? (
+          "Loading source…"
+        ) : (
+          <>
+            Source unavailable.{" "}
+            <button
+              type="button"
+              className="underline"
+              onClick={() => {
+                setFiles(undefined);
+                setAttempt((value) => value + 1);
+              }}
+            >
+              Retry source
+            </button>
+          </>
+        )}
       </p>
     );
   return (
@@ -45,6 +63,7 @@ export function RegistrySource({ slug }: { slug: string }) {
 
 export function CopyBlock({ text, label = "Copy code" }: { text: string; label?: string }) {
   const [result, setResult] = useState<{ text: string; copied: boolean }>();
+  const ready = useHydrated();
   const request = useRef(0);
   const copied = result?.text === text && result.copied;
   const failed = result?.text === text && !result.copied;
@@ -73,6 +92,7 @@ export function CopyBlock({ text, label = "Copy code" }: { text: string; label?:
         type="button"
         aria-label={copied ? "Copied" : label}
         title={copied ? "Copied" : label}
+        disabled={!ready}
         onClick={copy}
       >
         {copied ? <Check size={16} /> : <Copy size={16} />}

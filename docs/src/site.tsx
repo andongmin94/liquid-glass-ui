@@ -6,7 +6,15 @@ import "@liquid-glass/registry/components/control-state.css";
 import "@liquid-glass/registry/components/slider.css";
 import "./site.css";
 import { Dialog } from "@base-ui/react/dialog";
-import { lazy, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
+import {
+  lazy,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -305,6 +313,13 @@ function DemoContent({ demo }: { demo: DemoEntry | null | undefined }) {
 
 function Detail({ category, entry, mode }: { category: Category; entry: Entry; mode?: GlassMode }) {
   const demo = useDemo(category, entry.slug);
+  const preview = useRef<HTMLIFrameElement>(null);
+  // Switching themes should update the same document, including any unsaved edits.
+  const syncPreviewTheme = useCallback(() => {
+    const root = preview.current?.contentDocument?.documentElement;
+    if (root && mode) root.dataset.lqPreference = mode;
+  }, [mode]);
+  useLayoutEffect(syncPreviewTheme, [syncPreviewTheme]);
   const [panel, setPanel] = useState<"preview" | "code" | "source">("preview");
   const [narrow, setNarrow] = useState(false);
   const [scene, setScene] = useState(
@@ -434,13 +449,17 @@ function Detail({ category, entry, mode }: { category: Category; entry: Entry; m
               )
             )}
           </div>
+          {category === "templates" && (
+            <iframe
+              ref={preview}
+              hidden={panel !== "preview"}
+              title={`${entry.title} template preview`}
+              src={`/preview/${entry.slug}`}
+              onLoad={syncPreviewTheme}
+            />
+          )}
           {panel === "preview" ? (
-            category === "templates" ? (
-              <iframe
-                title={`${entry.title} template preview`}
-                src={mode ? `/preview/${entry.slug}?mode=${mode}` : undefined}
-              />
-            ) : (
+            category !== "templates" && (
               <MaterialStage
                 scene={scene}
                 className={`item-stage ${category === "charts" || entry.slug === "chart" ? "chart-stage" : ""}`}

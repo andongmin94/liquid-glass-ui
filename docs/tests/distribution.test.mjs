@@ -325,6 +325,27 @@ test("mobile navigation, slug search and pagination work with a keyboard", async
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 
+test("a failed source request can be retried without leaving Source", async (t) => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  let attempts = 0;
+  await page.route("**/r/button.json", (route) => {
+    attempts++;
+    return attempts === 1 ? route.fulfill({ status: 503 }) : route.continue();
+  });
+  await page.goto(new URL("/components/button", origin).href);
+  const source = page.getByRole("button", { name: "Source", exact: true });
+  await source.tap();
+  const retry = page.getByRole("button", { name: "Retry source" });
+  await retry.tap();
+  await page.getByRole("button", { name: "Copy source file" }).waitFor();
+  assert.equal(attempts, 2);
+  assert.equal(await source.getAttribute("aria-pressed"), "true");
+  assert.match(await page.locator(".source-browser pre").innerText(), /Button/);
+  assert.equal(await retry.count(), 0);
+});
+
 test("copy feedback follows the latest request and the current theme CSS", async (t) => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
   t.after(() => browser.close());

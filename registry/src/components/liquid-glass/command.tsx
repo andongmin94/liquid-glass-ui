@@ -98,6 +98,30 @@ function CommandDialog({
   );
 }
 
+// cmdk can publish the previous option id while a filtered list is committing.
+// Keep the input linked to the option that cmdk actually selected.
+function syncActiveOption(wrapper: HTMLDivElement | null) {
+  const root = wrapper?.closest("[cmdk-root]");
+  const input = wrapper?.querySelector("input");
+  if (!root || !input) return;
+  const sync = () => {
+    const list = input.ownerDocument.getElementById(input.getAttribute("aria-controls") ?? "");
+    const selected = list?.querySelector('[role="option"][aria-selected="true"]');
+    const id = selected?.id ?? null;
+    if (input.getAttribute("aria-activedescendant") === id) return;
+    if (id) input.setAttribute("aria-activedescendant", id);
+    else input.removeAttribute("aria-activedescendant");
+  };
+  sync();
+  const observer = new MutationObserver(sync);
+  observer.observe(root, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ["aria-selected", "aria-activedescendant"],
+  });
+  return () => observer.disconnect();
+}
+
 function CommandInput({
   className,
   "aria-label": ariaLabel,
@@ -107,6 +131,7 @@ function CommandInput({
   return (
     <div
       data-lq=""
+      ref={syncActiveOption}
       data-slot="command-input-wrapper"
       className="lq-command-field mx-3 mt-3 flex min-h-11 shrink-0 items-center gap-2.5 px-3"
     >
