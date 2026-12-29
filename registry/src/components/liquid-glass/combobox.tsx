@@ -1,5 +1,6 @@
 "use client";
 
+import { guardInputComposition } from "./input-composition";
 import { useFormReset } from "./use-form-reset";
 
 import { useGlassPortal } from "./glass-theme";
@@ -74,6 +75,10 @@ function ComboboxInput({ className, ...props }: Primitive.Input.Props) {
         className,
       )}
       {...props}
+      onKeyDownCapture={(event) => {
+        guardInputComposition(event);
+        props.onKeyDownCapture?.(event);
+      }}
     />
   );
 }

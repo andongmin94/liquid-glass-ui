@@ -222,6 +222,34 @@
   }
 }
 
+/* Keep the positioning anchor still. Glisse writes inline transforms while pressed. */
+[data-lq].lg-button:is(
+    [data-slot="select-trigger"],
+    [data-slot="dropdown-menu-trigger"],
+    [data-lq-popover-trigger]
+  ) {
+  --lg-press-stretch: none;
+  scale: none !important;
+  translate: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-lq].lg-button:is(
+      [data-slot="select-trigger"],
+      [data-slot="dropdown-menu-trigger"],
+      [data-lq-popover-trigger]
+    )
+    :is(.lq-button-grid, [data-slot="select-value"]) {
+    transition: scale var(--lg-motion) cubic-bezier(0.22, 0.83, 0.32, 1.16);
+  }
+  [data-lq].lg-button:is(
+      [data-slot="select-trigger"],
+      [data-slot="dropdown-menu-trigger"],
+      [data-lq-popover-trigger]
+    ):is(:active, [data-pressed], [data-lq-touch-pressed]):not(:disabled, [aria-disabled="true"])
+    :is(.lq-button-grid, [data-slot="select-value"]) {
+    scale: 0.96;
+  }
+}
 [data-lq][data-slot="select-trigger"].lg-button {
   --lq-select-glass: color-mix(
     in srgb,
@@ -566,11 +594,6 @@
   }
   [data-lq][data-lq-overlay]:is([data-starting-style], [data-ending-style]) {
     transform: none;
-  }
-  [data-lq][data-slot="select-trigger"].lg-button {
-    --lg-press-stretch: none;
-    scale: none !important;
-    translate: none !important;
   }
   [data-lq]:is(
     [data-slot="combobox-trigger"],

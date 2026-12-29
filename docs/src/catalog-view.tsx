@@ -1,3 +1,4 @@
+import { guardInputComposition } from "@liquid-glass/registry/components/input";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
 import {
@@ -92,6 +93,7 @@ export function CatalogView({
           <Search size={15} aria-hidden="true" />
           <input
             type="search"
+            onKeyDownCapture={guardInputComposition}
             value={query}
             aria-label={"Filter " + category}
             placeholder={"Find " + category}

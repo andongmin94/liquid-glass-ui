@@ -1,5 +1,6 @@
 "use client";
 
+import { guardInputComposition } from "./input-composition";
 import { Field as Primitive } from "@base-ui/react/field";
 import { mergeClassName } from "./component-utils";
 
@@ -36,6 +37,10 @@ function FieldControl({ className, ...props }: Primitive.Control.Props) {
         className,
       )}
       {...props}
+      onKeyDownCapture={(event) => {
+        guardInputComposition(event);
+        props.onKeyDownCapture?.(event);
+      }}
     />
   );
 }
