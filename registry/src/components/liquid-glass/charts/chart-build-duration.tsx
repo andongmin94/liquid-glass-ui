@@ -34,9 +34,18 @@ export function ChartBuildDuration({
   groups = [{ label: "Recent builds", data: sample }],
   title = "Build duration",
   locale = "en-US",
-  budgetSeconds = 220,
+  budgetSeconds: requestedBudget = 220,
 }: BuildDurationProps) {
-  const { rows, selector } = useChartData(data, groups, "Period");
+  const { rows: supplied, selector } = useChartData(data, groups, "Period");
+  const rows = supplied.filter(
+    (row) =>
+      Number.isFinite(row.coldSeconds) &&
+      row.coldSeconds >= 0 &&
+      Number.isFinite(row.cachedSeconds) &&
+      row.cachedSeconds >= 0,
+  );
+  const budgetSeconds =
+    Number.isFinite(requestedBudget) && requestedBudget >= 0 ? requestedBudget : 220;
   const [series, setSeries] = useState<(typeof options)[number]["value"]>("both");
   const seconds = formatNumber(locale, {
     style: "unit",

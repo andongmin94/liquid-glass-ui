@@ -173,6 +173,10 @@ function Carousel({
       const target = event.target as HTMLElement;
       if (
         event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
         event.nativeEvent.isComposing ||
         target.closest('[data-slot="carousel"]') !== event.currentTarget ||
         (target !== event.currentTarget &&

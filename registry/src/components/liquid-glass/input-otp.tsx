@@ -37,6 +37,7 @@ import { cn } from "./component-utils";
 function InputOTP({
   className,
   containerClassName,
+  onPaste,
   onPasteCapture,
   ...props
 }: React.ComponentProps<typeof OTPInput> & {
@@ -58,7 +59,9 @@ function InputOTP({
       ref={reset.ref}
       onPasteCapture={(event) => {
         onPasteCapture?.(event);
-        if (event.currentTarget.readOnly) event.stopPropagation();
+        // input-otp transforms the clipboard before calling its own onPaste.
+        if (!event.currentTarget.readOnly && !event.isPropagationStopped()) onPaste?.(event);
+        if (event.currentTarget.readOnly || event.defaultPrevented) event.stopPropagation();
       }}
     />
   );

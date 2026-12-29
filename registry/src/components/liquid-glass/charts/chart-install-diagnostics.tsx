@@ -47,14 +47,15 @@ export function ChartInstallDiagnostics({
   title = "Installation trace",
   locale = "en-US",
 }: InstallDiagnosticsProps) {
-  const { rows, selector } = useChartData(data, groups, "Environment");
+  const { rows: supplied, selector } = useChartData(data, groups, "Environment");
+  const rows = supplied.filter((row) => Number.isFinite(row.durationMs) && row.durationMs >= 0);
   const [unit, setUnit] = useState<(typeof options)[number]["value"]>("millisecond");
   const scale = unit === "second" ? 1000 : 1;
   const duration = formatNumber(locale, {
     style: "unit",
     unit,
     unitDisplay: "short",
-    maximumFractionDigits: 3,
+    maximumFractionDigits: 6,
   });
   const percent = formatNumber(locale, { style: "percent", maximumFractionDigits: 2 });
   const total = sum(rows, (row) => row.durationMs);

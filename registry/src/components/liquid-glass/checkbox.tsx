@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { cn } from "./component-utils";
-import { commitCheckedChange, prepareCheckedChange } from "./checked-change";
+import { commitCheckedChange, prepareCheckedChange, useCheckedRef } from "./checked-change";
 import { tactilePress } from "./tactile-press";
 import "./control-state.css";
 
@@ -31,31 +31,9 @@ function Checkbox({
   ref,
   ...props
 }: CheckboxProps) {
-  const inputRef = React.useRef<HTMLInputElement>(null);
   const isIndeterminate = checked === "indeterminate";
-
-  React.useLayoutEffect(() => {
-    if (inputRef.current) {
-      inputRef.current.indeterminate = isIndeterminate;
-    }
-  }, [isIndeterminate]);
-
-  const setRef = React.useCallback(
-    (node: HTMLInputElement | null) => {
-      inputRef.current = node;
-
-      const cleanup = typeof ref === "function" ? ref(node) : undefined;
-      if (ref && typeof ref !== "function") ref.current = node;
-
-      return () => {
-        inputRef.current = null;
-        if (typeof cleanup === "function") cleanup();
-        else if (typeof ref === "function") ref(null);
-        else if (ref) ref.current = null;
-      };
-    },
-    [ref],
-  );
+  const isChecked = checked === "indeterminate" ? false : checked;
+  const setRef = useCheckedRef(isChecked, ref, isIndeterminate);
 
   return (
     <span
@@ -69,7 +47,7 @@ function Checkbox({
         data-lq=""
         data-slot="checkbox"
         className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer appearance-none rounded-[var(--lq-small-radius)] opacity-0 disabled:cursor-not-allowed"
-        checked={checked === "indeterminate" ? false : checked}
+        checked={isChecked}
         defaultChecked={checked === undefined ? defaultChecked : undefined}
         disabled={disabled}
         readOnly={readOnly}

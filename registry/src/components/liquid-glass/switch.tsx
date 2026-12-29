@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { cn } from "./component-utils";
-import { commitCheckedChange, prepareCheckedChange } from "./checked-change";
+import { commitCheckedChange, prepareCheckedChange, useCheckedRef } from "./checked-change";
 import { tactilePress } from "./tactile-press";
 import "./switch.css";
 
@@ -36,8 +36,10 @@ function Switch({
   onCheckedChange,
   onClickCapture,
   readOnly,
+  ref,
   ...props
 }: SwitchProps) {
+  const setRef = useCheckedRef(props.checked, ref);
   const gesture = React.useRef<SwitchDrag | null>(null);
   const dragRelease = React.useRef<{ x: number; y: number } | null>(null);
   const press = tactilePress<HTMLInputElement>(props);
@@ -124,6 +126,7 @@ function Switch({
   return (
     <span data-lq="" data-slot="switch-root" className={cn("lq-switch", className)}>
       <input
+        ref={setRef}
         type="checkbox"
         role="switch"
         data-lq=""
