@@ -25,7 +25,7 @@ function Table({
       data-slot="table-container"
       style={{ ...scrollEdges, ...containerProps?.style }}
       className={cn(
-        "relative w-full min-w-0 overflow-x-auto rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] [box-shadow:var(--lq-control-shadow)] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--lg-focus)]",
+        "relative w-full min-w-0 overflow-x-auto has-focus-visible:scroll-px-[40%] rounded-[var(--lq-panel-radius)] border border-[color:var(--lg-border)] bg-[var(--lg-surface)] [box-shadow:var(--lq-control-shadow)] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--lg-focus)]",
         containerProps?.className,
       )}
     >

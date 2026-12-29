@@ -236,6 +236,41 @@ async function audit(page) {
     ]),
   ).toEqual([]);
 }
+test("keyboard focus reveals the entire sort button in a scrolling table", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 520 });
+  const { preview, errors } = await open(page, components.get("data-table"));
+  const container = preview.locator('[data-slot="table-container"]').first();
+  const table = container.getByRole("table");
+  // A wider data set also exercises compact tables that otherwise fit the demo.
+  await table.evaluate((el) => {
+    el.style.minWidth = "280px";
+  });
+  const head = table.locator("thead");
+  const controls = head.getByRole("checkbox").or(head.getByRole("button"));
+  const sort = head.getByRole("button").last();
+  for (const dir of ["ltr", "rtl"]) {
+    await container.evaluate((el, dir) => {
+      el.dir = dir;
+      el.scrollLeft = 0;
+    }, dir);
+    await expect.poll(() => container.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await controls.nth(-2).press("Tab");
+    await expect(sort).toBeFocused();
+    await expect
+      .poll(() =>
+        sort.evaluate((el) => {
+          const bounds = el.closest('[data-slot="table-container"]').getBoundingClientRect();
+          const { left, right } = el.getBoundingClientRect();
+          return left >= bounds.left - 1 && right <= bounds.right + 1;
+        }),
+      )
+      .toBe(true);
+    await page.keyboard.press("Shift+Tab");
+    await expect(controls.nth(-2)).toBeFocused();
+  }
+  expect(errors).toEqual([]);
+});
+
 test("reverse tabbing reveals the focused demo button below the sticky header", async ({
   page,
 }) => {
