@@ -80,6 +80,7 @@
 }
 .lq-editorial-story-link {
   display: inline;
+  text-wrap: balance;
   padding: 0;
   border: 0;
   color: inherit;
