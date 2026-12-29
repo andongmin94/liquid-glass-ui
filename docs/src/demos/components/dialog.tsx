@@ -24,13 +24,9 @@ export default function DialogDemo() {
               Choose a name your teammates can recognize in their workspace switcher.
             </Dialog.DialogDescription>
           </Dialog.DialogHeader>
-          <Label.Label>
+          <Label.Label className="grid">
             Workspace name
-            <Input.Input
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              className="mt-2"
-            />
+            <Input.Input value={draft} onChange={(event) => setDraft(event.target.value)} />
           </Label.Label>
           <Dialog.DialogFooter>
             <Dialog.DialogClose render={<Button.Button variant="outline" />}>

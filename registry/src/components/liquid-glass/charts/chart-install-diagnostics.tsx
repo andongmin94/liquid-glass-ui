@@ -51,6 +51,8 @@ export function ChartInstallDiagnostics({
   const rows = supplied.filter((row) => Number.isFinite(row.durationMs) && row.durationMs >= 0);
   const [unit, setUnit] = useState<(typeof options)[number]["value"]>("millisecond");
   const scale = unit === "second" ? 1000 : 1;
+  const symbol = unit === "second" ? "s" : "ms";
+  const value = formatNumber(locale, { maximumFractionDigits: 6 });
   const duration = formatNumber(locale, {
     style: "unit",
     unit,
@@ -100,12 +102,12 @@ export function ChartInstallDiagnostics({
           </>
         )
       }
-      columns={["Stage", "Start", "Duration", "Elapsed", "Share"]}
+      columns={["Stage", `Start (${symbol})`, `Duration (${symbol})`, `End (${symbol})`, "Share"]}
       rows={plot.map((row) => [
         row.label,
-        duration(row.offset),
-        duration(row.duration),
-        duration(row.elapsed),
+        value(row.offset),
+        value(row.duration),
+        value(row.elapsed),
         percent(row.share),
       ])}
     >

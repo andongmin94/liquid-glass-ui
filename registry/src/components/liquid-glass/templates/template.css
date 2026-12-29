@@ -266,6 +266,9 @@
   color: var(--lg-muted);
   font-weight: 650;
 }
+.lq-workspace-table .lq-button {
+  min-inline-size: max-content;
+}
 .lq-workspace-table .lq-workspace-name {
   inline-size: 40%;
   max-inline-size: 21rem;

@@ -40,10 +40,18 @@ const cases = {
       await page.getByRole("button", { name: "Host button" }).evaluate(font),
       "monospace",
     );
-    assert.match(
-      await page.getByRole("button", { name: "Standalone button" }).evaluate(font),
-      /^"?Pretendard Variable"?(?:,|$)/,
-    );
+    const standalone = page.getByRole("button", { name: "Standalone button" });
+    const metrics = (el) => {
+      const style = getComputedStyle(el);
+      return [
+        style.borderTopLeftRadius,
+        style.paddingInlineStart,
+        style.fontSize,
+        style.fontWeight,
+      ];
+    };
+    assert.deepEqual(await trigger.evaluate(metrics), await standalone.evaluate(metrics));
+    assert.match(await standalone.evaluate(font), /^"?Pretendard Variable"?(?:,|$)/);
     assert.equal(await host.evaluate((el) => el.getBoundingClientRect().height), 0);
     assert.ok(await page.locator("main .consumer-panel").evaluate((el) => el.offsetHeight >= 180));
     await trigger.press("Enter");

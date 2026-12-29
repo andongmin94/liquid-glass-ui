@@ -141,6 +141,9 @@
   }
 }
 @container lq-workspace (max-width: 26rem) {
+  .lq-dashboard-statuses button {
+    padding-inline: 0.5rem;
+  }
   .lq-dashboard-task {
     grid-template-columns: auto minmax(0, 1fr);
   }

@@ -386,6 +386,7 @@
 
 .lq-chart-table table {
   width: 100%;
+  overflow-wrap: normal;
   border-collapse: collapse;
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
@@ -394,7 +395,7 @@
 .lq-chart-table th,
 .lq-chart-table td {
   border-bottom: 1px solid var(--lq-plot-line);
-  padding: 0.55rem 0.45rem;
+  padding: 0.55rem clamp(0.225rem, 1.1vw, 0.45rem);
   text-align: end;
   font-weight: inherit;
 }
@@ -407,9 +408,25 @@
   font-weight: 600;
 }
 
+.lq-chart-table td {
+  white-space: nowrap;
+}
+
 .lq-chart-table tr > :first-child {
+  max-width: 14rem;
+  padding-inline-start: 0;
   text-align: start;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+.lq-chart-table tr > :last-child {
+  padding-inline-end: 0;
+}
+
+@media (max-width: 375px) {
+  .lq-chart {
+    padding-inline: 0.5rem;
+  }
 }
 
 @media (forced-colors: active) {

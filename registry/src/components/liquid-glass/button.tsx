@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { Button as GlassButton, Spinner } from "glisse";
-import { cn, mergeClassName } from "./component-utils";
+import { cn } from "./component-utils";
 import { tactilePress } from "./tactile-press";
 import "./control-state.css";
 
@@ -139,7 +139,6 @@ function Button({
       {...tactilePress(props)}
       render={renderedButton}
       nativeButton={nativeButton}
-      className={mergeClassName("lq-button", buttonProps.className)}
     >
       {content}
     </ButtonPrimitive>

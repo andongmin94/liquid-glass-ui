@@ -362,7 +362,9 @@
   flex-basis: 100%;
 }
 
-@layer components {
+/* A registry import can precede Tailwind. Match Preflight's layer so the scoped
+   button class wins in either order and utilities can still override defaults. */
+@layer base {
   .lq-button {
     --lq-button-radius: min(calc(var(--lg-radius) + 6px), calc(var(--lq-button-size, 2.5rem) / 2));
     position: relative;

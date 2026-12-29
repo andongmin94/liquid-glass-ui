@@ -459,6 +459,16 @@ test("production smoke checks the registry, Popover theme, switch value and keyb
     await popup.evaluate((el) => el.closest("[data-lq-portal]").dataset.lqTheme),
     "dark",
   );
+  // The shell can load before Tailwind. Its reset must not flatten the two native buttons.
+  for (const control of [trigger, popup.getByRole("button", { name: "Done" })]) {
+    assert.deepEqual(
+      await control.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.borderTopLeftRadius, style.paddingInlineStart, style.fontWeight];
+      }),
+      ["20px", "16px", "650"],
+    );
+  }
   const toggle = popup.getByRole("switch", { name: "Daily digest" });
   await toggle.tap();
   await page.keyboard.press("Escape");
