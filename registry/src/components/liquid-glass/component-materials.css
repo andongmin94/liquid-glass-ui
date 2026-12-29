@@ -374,7 +374,7 @@
     min-inline-size: 0;
     max-inline-size: 100%;
     padding-inline: var(--lq-button-pad, 1rem);
-    block-size: var(--lq-button-size, 2.5rem);
+    min-block-size: var(--lq-button-size, 2.5rem);
     border: 1px solid var(--lq-glass-edge);
     border-radius: var(--lq-button-radius);
     color: var(--lq-button-ink, var(--lg-foreground));
@@ -436,7 +436,7 @@
   font-size: var(--lq-button-font, 0.875rem);
   line-height: 1.2;
   font-weight: 650;
-  block-size: var(--lq-button-size, 2.5rem);
+  block-size: auto;
   padding-inline: var(--lq-button-pad, 1rem);
   border-radius: var(--lq-button-radius);
   background-color: var(--lg-field-glass);
@@ -556,6 +556,8 @@
 
 .lq-button-grid {
   display: inline-grid;
+  padding-block: 0.25rem;
+  text-wrap: balance;
   min-inline-size: 0;
   place-items: center;
 }
