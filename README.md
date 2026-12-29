@@ -106,7 +106,7 @@ Keep overrides in your own stylesheet and use a token class on `GlassTheme`. The
 
 ## Develop locally
 
-Use Node.js 24 and npm. The registry and Fumapress documentation share one workspace lockfile. Run these commands from the repository root.
+Use Node.js 26.15.1 and npm. The registry and Fumapress documentation share one workspace lockfile. Run these commands from the repository root.
 
 ```sh
 npm ci
@@ -153,6 +153,6 @@ The generated registry defaults to `https://liquid-glass-ui.andongmin.com`. Set 
 
 Cloudflare Workers serves `docs/dist/public/` on `liquid-glass-ui.andongmin.com`. Fumapress renders documentation and preview routes from the catalog into static HTML and navigation payloads. React loads each interactive demo in the browser. The site serves extensionless page URLs and registry JSON under `/r/`. Missing routes and assets return HTTP 404. [Wrangler configuration](docs/wrangler.jsonc)
 
-Each push to `main` triggers Cloudflare Workers Builds. It runs `npm run build` from the repository root with Node.js 24, then publishes the site and registry with `npm run deploy:cloudflare`. The Cloudflare check on the GitHub commit links to the build log.
+Each push to `main` triggers Cloudflare Workers Builds. Set `NODE_VERSION=26.15.1` in Workers Builds to match the root `.nvmrc`. The build runs `npm run build` from the repository root, then publishes the site and registry with `npm run deploy:cloudflare`. The Cloudflare check on the GitHub commit links to the build log.
 
 The project uses the [MIT license](LICENSE). See [third-party notices](registry/THIRD_PARTY_NOTICES.md) for Glisse and adapted shadcn and reference code.
