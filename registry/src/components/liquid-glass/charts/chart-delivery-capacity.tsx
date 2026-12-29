@@ -46,12 +46,18 @@ export function ChartDeliveryCapacity({
   title = "Delivery capacity",
   locale = "en-US",
 }: DeliveryCapacityProps) {
-  const { rows, selector } = useChartData(data, groups, "Team");
+  const { rows: supplied, selector } = useChartData(data, groups, "Team");
+  const rows = supplied.filter(
+    ({ planned, delivered }) =>
+      Number.isFinite(planned) && planned >= 0 && Number.isFinite(delivered) && delivered >= 0,
+  );
   const [view, setView] = useState<(typeof options)[number]["value"]>("compare");
-  const count = formatNumber(locale);
-  const signed = formatNumber(locale, { signDisplay: "exceptZero" });
+  const maximumFractionDigits = 6;
+  const count = formatNumber(locale, { maximumFractionDigits });
+  const signed = formatNumber(locale, { maximumFractionDigits, signDisplay: "exceptZero" });
   const planned = sum(rows, (row) => row.planned);
   const delivered = sum(rows, (row) => row.delivered);
+  const net = Number((delivered - planned).toFixed(maximumFractionDigits));
   const plot = rows.map(({ period, planned, delivered }) => ({
     label: period,
     planned,
@@ -65,11 +71,7 @@ export function ChartDeliveryCapacity({
   const totals = [
     ["Delivered", count(delivered)],
     ["Planned", count(planned)],
-    [
-      "Net variance",
-      signed(delivered - planned),
-      delivered < planned ? "caution" : delivered > planned ? "positive" : undefined,
-    ],
+    ["Net variance", signed(net), net < 0 ? "caution" : net > 0 ? "positive" : undefined],
   ] as const;
 
   return (

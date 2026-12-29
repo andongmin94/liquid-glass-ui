@@ -6,6 +6,7 @@ import {
   ChartFrame,
   ChartSelect,
   formatNumber,
+  isCount,
   rate,
   sum,
   useChartData,
@@ -33,7 +34,10 @@ export function ChartChannel({
   title = "Acquisition mix",
   locale = "en-US",
 }: ChannelProps) {
-  const { rows, selector } = useChartData(data, groups, "Period");
+  const { rows: supplied, selector } = useChartData(data, groups, "Period");
+  const rows = supplied.filter(
+    ({ visits, converted }) => isCount(visits) && isCount(converted) && converted <= visits,
+  );
   const [metric, setMetric] = useState<(typeof options)[number]["value"]>("visits");
   const count = formatNumber(locale);
   const percent = formatNumber(locale, { style: "percent", maximumFractionDigits: 2 });

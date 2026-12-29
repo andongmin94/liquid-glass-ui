@@ -321,7 +321,7 @@ export function DataManagerTemplate({
   async function persist(draft: RecordDraft) {
     const saved = await onSave(draft);
     setRecords((current) => reconcileSaved(current, saved, draft.id));
-    if (draft.id) check([draft.id], false);
+    check(draft.id ? [draft.id, saved.id] : [saved.id], false);
     setNotice(`${saved.name} saved.`);
   }
 

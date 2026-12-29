@@ -43,7 +43,8 @@ export function ChartWorkAllocation({
   title = "Work allocation",
   locale = "en-US",
 }: WorkAllocationProps) {
-  const { rows, selector } = useChartData(data, groups, "Period");
+  const { rows: supplied, selector } = useChartData(data, groups, "Period");
+  const rows = supplied.filter(({ hours }) => Number.isFinite(hours) && hours >= 0);
   const [selection, setSelection] = useState("");
   const hours = formatNumber(locale, {
     style: "unit",

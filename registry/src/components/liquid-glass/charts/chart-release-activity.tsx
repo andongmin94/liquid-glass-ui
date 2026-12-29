@@ -6,6 +6,7 @@ import {
   ChartFrame,
   ChartSelect,
   formatNumber,
+  isCount,
   palette,
   rate,
   sum,
@@ -51,13 +52,7 @@ export function ChartReleaseActivity({
   locale = "en-US",
 }: ReleaseActivityProps) {
   const { rows: supplied, selector } = useChartData(data, groups, "Period");
-  const rows = supplied.filter(
-    (row) =>
-      Number.isSafeInteger(row.installs) &&
-      row.installs >= 0 &&
-      Number.isSafeInteger(row.updates) &&
-      row.updates >= 0,
-  );
+  const rows = supplied.filter(({ installs, updates }) => isCount(installs) && isCount(updates));
   const [view, setView] = useState<(typeof options)[number]["value"]>("count");
   const count = formatNumber(locale);
   const percent = formatNumber(locale, { style: "percent", maximumFractionDigits: 2 });

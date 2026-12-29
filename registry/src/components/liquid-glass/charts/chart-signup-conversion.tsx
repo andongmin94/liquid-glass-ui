@@ -4,6 +4,7 @@ import {
   CartesianPlot,
   ChartFrame,
   formatNumber,
+  isCount,
   palette,
   rate,
   useChartData,
@@ -41,6 +42,16 @@ export function ChartSignupConversion({
   locale = "en-US",
 }: SignupConversionProps) {
   const { rows, selector } = useChartData(data, groups, "Cohort");
+  // Omitting a stage would compare the wrong steps or change the conversion endpoint.
+  if (rows.some(({ people }) => !isCount(people))) {
+    return (
+      <section data-lq="" className="lq-chart">
+        <h3>{title}</h3>
+        {selector}
+        <p role="status">Each stage needs a non-negative whole number of people.</p>
+      </section>
+    );
+  }
   const count = formatNumber(locale);
   const percent = formatNumber(locale, { style: "percent", maximumFractionDigits: 2 });
   const first = rows[0]?.people;

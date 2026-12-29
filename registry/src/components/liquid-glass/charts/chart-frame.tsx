@@ -59,6 +59,10 @@ export function currencyUnits(currency: string) {
   return { scale, decimal, toMinorUnits };
 }
 
+export function isCount(value: number | null): value is number {
+  return value !== null && Number.isSafeInteger(value) && value >= 0;
+}
+
 export function rate(part: number | null | undefined, whole: number | null | undefined) {
   return part != null && whole ? part / whole : null;
 }

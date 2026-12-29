@@ -6,6 +6,7 @@ import {
   ChartFrame,
   ChartSelect,
   formatNumber,
+  isCount,
   rate,
   sum,
   useChartData,
@@ -39,8 +40,14 @@ export function ChartConversion({
   const [scale, setScale] = useState<(typeof scales)[number]["value"]>("detail");
   const percent = formatNumber(locale, { style: "percent", maximumFractionDigits: 2 });
   const whole = formatNumber(locale);
-  const plot = rows.map((row) => ({ ...row, conversion: rate(row.converted, row.visits) }));
-  const comparable = rows.filter(({ visits, converted }) => visits != null && converted != null);
+  // Preserve the timeline and any measured value when its counterpart is missing.
+  const plot = rows.map((row) => {
+    const visits = isCount(row.visits) ? row.visits : null;
+    const converted =
+      isCount(row.converted) && (visits === null || row.converted <= visits) ? row.converted : null;
+    return { label: row.label, visits, converted, conversion: rate(converted, visits) };
+  });
+  const comparable = plot.filter(({ visits, converted }) => visits != null && converted != null);
   const visits = sum(comparable, (row) => row.visits);
   const converted = sum(comparable, (row) => row.converted);
   const average = rate(converted, visits);
@@ -73,11 +80,11 @@ export function ChartConversion({
         </>
       }
       columns={["Period", "Visits", "Converted", "Conversion rate"]}
-      rows={rows.map((row) => [
+      rows={plot.map((row) => [
         row.label,
         whole(row.visits),
         whole(row.converted),
-        percent(rate(row.converted, row.visits)),
+        percent(row.conversion),
       ])}
       hasPlot={plot.some((row) => row.conversion != null)}
     >

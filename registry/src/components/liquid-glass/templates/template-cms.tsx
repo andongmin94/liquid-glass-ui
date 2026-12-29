@@ -120,12 +120,17 @@ export function CmsTemplate({
   }
 
   function select(article: CmsDraft) {
-    if (guard.current || article.id === draft.id) return;
-    if (dirty) {
-      setPendingSelection(article);
-      return;
+    if (guard.current) return;
+    if (article.id === draft.id) {
+      // Return from preview without replacing the draft with its saved version.
+      setMode("edit");
+    } else {
+      if (dirty) {
+        setPendingSelection(article);
+        return;
+      }
+      openArticle(article);
     }
-    openArticle(article);
     // Preview mode mounts the title field only after switching back to edit.
     requestAnimationFrame(() => titleField.current?.focus());
   }

@@ -58,11 +58,9 @@ export function ChartRevenueTarget({
   const signedMinorUnits = (amount: number | null) =>
     signed(amount == null ? null : amount / scale);
   const count = formatNumber(locale);
-  const hasRevenue = rows.some(({ revenue }) => revenue != null);
-  const hasTarget = rows.some(({ target }) => target != null);
   const plot = rows.map(({ label, revenue, target }) => {
-    const revenueUnits = revenue == null ? null : toMinorUnits(revenue);
-    const targetUnits = target == null ? null : toMinorUnits(target);
+    const revenueUnits = revenue != null && Number.isFinite(revenue) ? toMinorUnits(revenue) : null;
+    const targetUnits = target != null && Number.isFinite(target) ? toMinorUnits(target) : null;
     return {
       label,
       revenueUnits,
@@ -73,6 +71,8 @@ export function ChartRevenueTarget({
         revenueUnits == null || targetUnits == null ? null : revenueUnits - targetUnits,
     };
   });
+  const hasRevenue = plot.some(({ revenue }) => revenue != null);
+  const hasTarget = plot.some(({ target }) => target != null);
   const comparable = plot.filter((row) => row.varianceUnits != null);
   const varianceUnits = sum(comparable, (row) => row.varianceUnits);
   const periodsMet = comparable.filter(

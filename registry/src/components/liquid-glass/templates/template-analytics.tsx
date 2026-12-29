@@ -7,7 +7,7 @@ import { Download } from "lucide-react";
 import { Button } from "../button";
 import { ChartChannel, type ChannelPoint } from "../charts/chart-channel";
 import { ChartConversion } from "../charts/chart-conversion";
-import { currencyUnits, sum } from "../charts/chart-frame";
+import { currencyUnits, isCount, sum } from "../charts/chart-frame";
 import { ChartRevenueTarget } from "../charts/chart-revenue-target";
 import { NativeSelect, NativeSelectOption } from "../select";
 import { Empty, Metrics, Panel, Workspace } from "./workspace";
@@ -121,10 +121,8 @@ export function AnalyticsTemplate({
       timestamp === null ||
       !Number.isFinite(record.revenue) ||
       !Number.isFinite(record.target) ||
-      !Number.isSafeInteger(record.visits) ||
-      !Number.isSafeInteger(record.converted) ||
-      record.visits < 0 ||
-      record.converted < 0 ||
+      !isCount(record.visits) ||
+      !isCount(record.converted) ||
       record.converted > record.visits
     ) {
       return (
