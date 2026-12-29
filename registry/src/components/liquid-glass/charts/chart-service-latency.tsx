@@ -44,9 +44,17 @@ export function ChartServiceLatency({
   groups = sample,
   title = "Service latency",
   locale = "en-US",
-  budgetMs = 300,
+  budgetMs: limit = 300,
 }: ServiceLatencyProps) {
-  const { rows, selector } = useChartData(data, groups, "Service");
+  const { rows: supplied, selector } = useChartData(data, groups, "Service");
+  const budgetMs = Number.isFinite(limit) && limit >= 0 ? limit : 300;
+  const rows = supplied.filter(
+    (row) =>
+      Number.isFinite(row.p50Ms) &&
+      row.p50Ms >= 0 &&
+      Number.isFinite(row.p95Ms) &&
+      row.p95Ms >= row.p50Ms,
+  );
   const ms = formatNumber(locale, { style: "unit", unit: "millisecond", unitDisplay: "short" });
   const signed = formatNumber(locale, {
     style: "unit",

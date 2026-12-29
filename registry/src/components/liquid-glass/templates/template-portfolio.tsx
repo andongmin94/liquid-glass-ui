@@ -175,13 +175,12 @@ function Inquiry({
               rows={4}
               readOnly={state === "saving" || state === "sent"}
               value={draft.brief}
-              onChange={(event) => {
-                const brief = event.currentTarget.value;
-                event.currentTarget.setCustomValidity(
-                  brief && !brief.trim() ? "Describe your project before sending." : "",
+              ref={(field) => {
+                field?.setCustomValidity(
+                  draft.brief && !draft.brief.trim() ? "Describe your project before sending." : "",
                 );
-                setDraft({ ...draft, brief });
               }}
+              onChange={(event) => setDraft({ ...draft, brief: event.currentTarget.value })}
             />
           </label>
           <p
