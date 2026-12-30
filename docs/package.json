@@ -9,6 +9,7 @@
     "prebuild": "npm run build --workspace @liquid-glass/registry",
     "build": "npm run build:site",
     "build:site": "node scripts/write-build-info.mjs && fumapress build",
+    "postbuild:site": "node scripts/asset-headers.mjs",
     "start": "fumapress start",
     "deploy:cloudflare": "wrangler deploy",
     "preview": "fumapress start --host 127.0.0.1 --port 4173",
