@@ -55,12 +55,18 @@ export function ChartServiceLatency({
       Number.isFinite(row.p95Ms) &&
       row.p95Ms >= row.p50Ms,
   );
-  const ms = formatNumber(locale, { style: "unit", unit: "millisecond", unitDisplay: "short" });
+  const ms = formatNumber(locale, {
+    style: "unit",
+    unit: "millisecond",
+    unitDisplay: "short",
+    maximumFractionDigits: 20,
+  });
   const signed = formatNumber(locale, {
     style: "unit",
     unit: "millisecond",
     unitDisplay: "short",
     signDisplay: "exceptZero",
+    maximumSignificantDigits: 9,
   });
   const count = formatNumber(locale);
   const plot = rows.map((row) => ({ ...row, budgetDelta: row.p95Ms - budgetMs }));

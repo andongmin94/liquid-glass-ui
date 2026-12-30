@@ -3,6 +3,7 @@
 import { useFormReset } from "./use-form-reset";
 
 import * as React from "react";
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { Glass } from "glisse";
 
@@ -48,7 +49,7 @@ function Slider<Value extends number | readonly number[]>({
     [defaultValue, min, value],
   );
 
-  return (
+  const slider = (
     <SliderPrimitive.Root
       key={reset.key}
       data-lq=""
@@ -69,6 +70,10 @@ function Slider<Value extends number | readonly number[]>({
       ref={reset.ref}
     >
       <SliderPrimitive.Control
+        onPointerDownCapture={(event) => {
+          // A disabled fieldset disables the native thumb but not the track.
+          if (event.currentTarget.querySelector("input:disabled")) event.preventDefault();
+        }}
         data-lq=""
         data-slot="slider-control"
         className="relative flex grow touch-none items-center select-none data-[orientation=horizontal]:h-11 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-11 data-[orientation=vertical]:justify-center"
@@ -102,6 +107,11 @@ function Slider<Value extends number | readonly number[]>({
         ))}
       </SliderPrimitive.Control>
     </SliderPrimitive.Root>
+  );
+  return props.dir === "rtl" || props.dir === "ltr" ? (
+    <DirectionProvider direction={props.dir}>{slider}</DirectionProvider>
+  ) : (
+    slider
   );
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { commitCheckedChange, prepareCheckedChange } from "./checked-change";
 
 import { cn } from "./component-utils";
 import { tactilePress } from "./tactile-press";
@@ -153,6 +154,7 @@ function RadioGroupItem({
   disabled,
   required,
   onChange,
+  onClickCapture,
   value,
   ...props
 }: RadioGroupItemProps) {
@@ -181,13 +183,14 @@ function RadioGroupItem({
         checked={isChecked}
         disabled={isDisabled}
         required={required || context.required}
+        onClickCapture={(event) => {
+          onClickCapture?.(event);
+          prepareCheckedChange(event);
+        }}
         onChange={(event) => {
-          if (event.nativeEvent.defaultPrevented) return;
-          onChange?.(event);
-
-          if (!event.defaultPrevented && event.currentTarget.checked) {
-            context.onValueChange(value);
-          }
+          commitCheckedChange(event, onChange, (checked) => {
+            if (checked) context.onValueChange(value);
+          });
         }}
         {...props}
         {...tactilePress(props)}

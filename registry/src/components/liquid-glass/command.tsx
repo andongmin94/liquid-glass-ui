@@ -29,6 +29,7 @@
 
 import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
+import { guardInputComposition } from "./input-composition";
 import { Search } from "lucide-react";
 
 import { cn } from "./component-utils";
@@ -146,6 +147,10 @@ function CommandInput({
           className,
         )}
         {...props}
+        onKeyDownCapture={(event) => {
+          guardInputComposition(event);
+          props.onKeyDownCapture?.(event);
+        }}
       />
     </div>
   );
@@ -216,7 +221,9 @@ function CommandSeparator({
 
 function CommandItem({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>) {
   return (
+    // Re-register when availability changes so cmdk moves off a disabled selection.
     <CommandPrimitive.Item
+      key={props.disabled ? "disabled" : "enabled"}
       data-lq=""
       data-slot="command-item"
       className={cn(

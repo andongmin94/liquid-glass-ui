@@ -43,12 +43,20 @@ export function ChartSignupConversion({
 }: SignupConversionProps) {
   const { rows, selector } = useChartData(data, groups, "Cohort");
   // Omitting a stage would compare the wrong steps or change the conversion endpoint.
-  if (rows.some(({ people }) => !isCount(people))) {
+  const invalidCount = rows.some(({ people }) => !isCount(people));
+  if (
+    invalidCount ||
+    rows.some(({ people }, index) => index > 0 && people > rows[index - 1].people)
+  ) {
     return (
       <section data-lq="" className="lq-chart">
         <h3>{title}</h3>
         {selector}
-        <p role="status">Each stage needs a non-negative whole number of people.</p>
+        <p role="status">
+          {invalidCount
+            ? "Each stage needs a non-negative whole number of people."
+            : "Stage counts cannot increase within a single cohort."}
+        </p>
       </section>
     );
   }
