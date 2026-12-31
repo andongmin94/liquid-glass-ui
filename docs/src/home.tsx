@@ -110,9 +110,7 @@ export default function Home() {
           <p className="hero-context">
             React <span>/</span> shadcn registry
           </p>
-          <h1>
-            Liquid <span>Glass</span> UI
-          </h1>
+          <h1>Liquid Glass UI</h1>
           <p className="optical-intro">
             Glass controls, charts and complete screens for React. Preview the material, then
             install the source in your project.

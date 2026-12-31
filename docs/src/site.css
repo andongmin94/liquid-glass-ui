@@ -270,8 +270,14 @@
   font: 750 clamp(2rem, 15.5cqi, 5.5rem)/1.08 var(--site-sans);
   letter-spacing: -0.055em;
 }
-.optical-copy h1 span {
-  color: #b9e2ff;
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  .optical-copy h1 {
+    width: fit-content;
+    padding-inline-end: 0.055em;
+    background-image: linear-gradient(90deg, #edffff, #72e2ff);
+    background-clip: text;
+    color: transparent;
+  }
 }
 .optical-intro {
   max-width: 32rem;
