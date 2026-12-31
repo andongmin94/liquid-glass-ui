@@ -306,10 +306,7 @@
 }
 .optical-actions a:first-child {
   padding: 0.56rem 1rem;
-  color: #103376;
-  background: #edf6ff;
-  border: 1px solid #ffffffad;
-  box-shadow: 0 2px 5px #02174644;
+  border: 1px solid transparent;
 }
 .optical-actions a:hover {
   text-decoration: underline;
@@ -370,8 +367,11 @@
   color: #091e43;
 }
 .optics-presets button[aria-pressed="true"] {
-  background: #f4faffef;
-  box-shadow: 0 1px 4px #123e8445;
+  color: #084e7f;
+  background: #d6f2ff;
+  box-shadow:
+    0 1px 5px #1065a354,
+    inset 0 1px 1px #fff;
 }
 .optics-slider > div:first-child {
   display: flex;
@@ -465,9 +465,16 @@
   color: var(--site-muted);
   cursor: pointer;
 }
+.optical-actions a:first-child,
 .catalog-filters button[aria-pressed="true"] {
-  background: var(--site-ink);
-  color: var(--site-bg);
+  background: linear-gradient(155deg, #ffffff30, transparent 50%, #0054b832) #149fe5;
+  border-color: #ffffff5c;
+  box-shadow:
+    inset 0 1px 1px #ffffffa3,
+    inset 0 -1px 1px #0e5c9f26,
+    0 3px 8px #00599d26;
+  color: #fff;
+  text-shadow: 0 1px 2px #0f2a5d52;
 }
 .catalog-filters button:not([aria-pressed="true"]):hover {
   border-color: var(--site-edge);
