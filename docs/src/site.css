@@ -474,7 +474,6 @@
     inset 0 -1px 1px #0e5c9f26,
     0 3px 8px #00599d26;
   color: #fff;
-  text-shadow: 0 1px 2px #0f2a5d52;
 }
 .catalog-filters button:not([aria-pressed="true"]):hover {
   border-color: var(--site-edge);
